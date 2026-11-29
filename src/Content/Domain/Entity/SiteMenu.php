@@ -1,6 +1,6 @@
 <?php
 
-namespace App\ContentManagement\Domain\Entity;
+namespace App\Content\Domain\Entity;
 
 use App\Shared\Domain\ValueObject\Slug;
 use Doctrine\Common\Collections\ArrayCollection;

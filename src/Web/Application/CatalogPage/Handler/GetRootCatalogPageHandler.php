@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Application\CatalogPage\Handler;
 
-use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
+use App\Content\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
 use App\Shared\Domain\ValueObject\Slug;
 use App\Web\Application\CatalogPage\CatalogPageComposer;
 use App\Web\Application\CatalogPage\Input\CatalogPageFilters;

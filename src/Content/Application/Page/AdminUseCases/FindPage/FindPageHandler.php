@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\FindPage;
+namespace App\Content\Application\Page\AdminUseCases\FindPage;
 
-use App\ContentManagement\Application\Page\AdminUseCases\Exception\PageNotFoundException;
-use App\ContentManagement\Application\Page\AdminUseCases\Output\PageViewDTO;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\AdminUseCases\Exception\PageNotFoundException;
+use App\Content\Application\Page\AdminUseCases\Output\PageViewDTO;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 
 final readonly class FindPageHandler
 {

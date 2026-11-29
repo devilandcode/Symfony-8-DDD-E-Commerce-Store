@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Domain\ValueObject;
+namespace App\Tests\Content\Domain\ValueObject;
 
 use App\Shared\Domain\ValueObject\Slug;
 use PHPUnit\Framework\Attributes\DataProvider;

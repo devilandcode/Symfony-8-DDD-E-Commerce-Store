@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Web;
 
-use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageContentRepositoryInterface;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
 use App\Setting\Domain\Entity\SettingSection;

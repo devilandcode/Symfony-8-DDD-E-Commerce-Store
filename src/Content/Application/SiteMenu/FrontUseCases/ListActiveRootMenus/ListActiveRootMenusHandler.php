@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\FrontUseCases\ListActiveRootMenus;
+namespace App\Content\Application\SiteMenu\FrontUseCases\ListActiveRootMenus;
 
-use App\ContentManagement\Domain\Entity\SiteMenu;
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Domain\Entity\SiteMenu;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 
 final readonly class ListActiveRootMenusHandler
 {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\SavePageContent;
+namespace App\Content\Application\Page\AdminUseCases\SavePageContent;
 
-use App\ContentManagement\Application\Page\AdminUseCases\Exception\PageNotFoundException;
-use App\ContentManagement\Domain\Entity\PageContent;
-use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
-use App\ContentManagement\Domain\ValueObject\PageContentData;
+use App\Content\Application\Page\AdminUseCases\Exception\PageNotFoundException;
+use App\Content\Domain\Entity\PageContent;
+use App\Content\Domain\Repository\PageContentRepositoryInterface;
+use App\Content\Domain\Repository\PageRepositoryInterface;
+use App\Content\Domain\ValueObject\PageContentData;
 use App\Shared\Application\FlusherInterface;
 
 final readonly class SavePageContentHandler

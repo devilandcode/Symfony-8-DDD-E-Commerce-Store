@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\Output;
+namespace App\Content\Application\Page\AdminUseCases\Output;
 
 final readonly class PageContentEditorDTO
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Application\HomePage\Output;
 
-use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
+use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
 
 final readonly class ViewHomePageDTO
 {

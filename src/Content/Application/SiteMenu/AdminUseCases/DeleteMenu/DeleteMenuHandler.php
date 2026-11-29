@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\AdminUseCases\DeleteMenu;
+namespace App\Content\Application\SiteMenu\AdminUseCases\DeleteMenu;
 
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 use App\Shared\Application\FlusherInterface;
 
 final readonly class DeleteMenuHandler

@@ -22,14 +22,14 @@ services:
     App\Customer\Domain\Repository\UserRepositoryInterface:
         alias: App\Customer\Infrastructure\Persistence\Doctrine\UserRepository
 
-    App\ContentManagement\Domain\Repository\PageRepositoryInterface:
-        alias: App\ContentManagement\Infrastructure\Persistence\Doctrine\PageRepository
+    App\Content\Domain\Repository\PageRepositoryInterface:
+        alias: App\Content\Infrastructure\Persistence\Doctrine\PageRepository
 
-    App\ContentManagement\Domain\Repository\PageContentRepositoryInterface:
-        alias: App\ContentManagement\Infrastructure\Persistence\Doctrine\PageContentRepository
+    App\Content\Domain\Repository\PageContentRepositoryInterface:
+        alias: App\Content\Infrastructure\Persistence\Doctrine\PageContentRepository
 
-    App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface:
-        alias: App\ContentManagement\Infrastructure\Persistence\Doctrine\SiteMenuRepository
+    App\Content\Domain\Repository\SiteMenuRepositoryInterface:
+        alias: App\Content\Infrastructure\Persistence\Doctrine\SiteMenuRepository
 
     App\Catalog\Domain\Repository\CategoryRepositoryInterface:
         alias: App\Catalog\Infrastructure\Persistence\Doctrine\CategoryRepository

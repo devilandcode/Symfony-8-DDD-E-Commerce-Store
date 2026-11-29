@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Domain\Repository;
+namespace App\Content\Domain\Repository;
 
-use App\ContentManagement\Domain\Entity\Page;
+use App\Content\Domain\Entity\Page;
 use App\Shared\Domain\ValueObject\Slug;
 
 interface PageRepositoryInterface

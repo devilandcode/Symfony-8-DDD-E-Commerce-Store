@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\FrontUseCases\Output;
+namespace App\Content\Application\Page\FrontUseCases\Output;
 
-use App\ContentManagement\Application\Page\FrontUseCases\Output\PageContentView;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Entity\PageContent;
+use App\Content\Application\Page\FrontUseCases\Output\PageContentView;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Entity\PageContent;
 
 final readonly class ViewPageDTO
 {

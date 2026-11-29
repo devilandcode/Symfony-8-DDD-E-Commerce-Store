@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Application\CatalogPage;
 
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
-use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
+use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
 use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
 use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
 use App\Web\Application\CatalogPage\Input\PageNumber;

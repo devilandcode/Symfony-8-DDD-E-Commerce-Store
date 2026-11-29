@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Domain\Entity;
+namespace App\Content\Domain\Entity;
 
-use App\ContentManagement\Domain\ValueObject\PageContentData;
+use App\Content\Domain\ValueObject\PageContentData;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]

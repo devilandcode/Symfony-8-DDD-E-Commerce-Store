@@ -1,8 +1,8 @@
 <?php
 
-namespace App\ContentManagement\Domain\Repository;
+namespace App\Content\Domain\Repository;
 
-use App\ContentManagement\Domain\Entity\SiteMenu;
+use App\Content\Domain\Entity\SiteMenu;
 use App\Shared\Domain\ValueObject\Slug;
 
 interface SiteMenuRepositoryInterface

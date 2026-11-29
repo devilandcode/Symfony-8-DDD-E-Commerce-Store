@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Infrastructure\Persistence\Doctrine;
+namespace App\Content\Infrastructure\Persistence\Doctrine;
 
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 use Doctrine\ORM\EntityManagerInterface;
 

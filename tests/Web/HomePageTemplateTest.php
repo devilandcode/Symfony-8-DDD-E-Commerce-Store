@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Web;
 
-use App\ContentManagement\Application\Page\FrontUseCases\Output\PageContentView;
-use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
+use App\Content\Application\Page\FrontUseCases\Output\PageContentView;
+use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
 use App\Web\Application\HomePage\Output\HomePageBrandView;
 use App\Web\Application\HomePage\Output\HomePageProductView;
 use App\Web\Application\HomePage\Output\ViewHomePageCatalogDTO;

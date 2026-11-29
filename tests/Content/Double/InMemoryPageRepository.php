@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Double;
+namespace App\Tests\Content\Double;
 
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 
 final class InMemoryPageRepository implements PageRepositoryInterface

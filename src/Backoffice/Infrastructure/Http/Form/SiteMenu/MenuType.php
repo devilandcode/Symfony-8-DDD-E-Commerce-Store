@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Infrastructure\Http\Form\SiteMenu;
 
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;

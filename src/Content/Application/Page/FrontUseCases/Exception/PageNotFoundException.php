@@ -1,6 +1,6 @@
 <?php
 
-namespace App\ContentManagement\Application\Page\FrontUseCases\Exception;
+namespace App\Content\Application\Page\FrontUseCases\Exception;
 
 final class PageNotFoundException extends \RuntimeException
 {

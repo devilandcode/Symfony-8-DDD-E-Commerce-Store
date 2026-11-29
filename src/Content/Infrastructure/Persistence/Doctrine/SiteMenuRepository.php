@@ -1,9 +1,9 @@
 <?php
 
-namespace App\ContentManagement\Infrastructure\Persistence\Doctrine;
+namespace App\Content\Infrastructure\Persistence\Doctrine;
 
-use App\ContentManagement\Domain\Entity\SiteMenu;
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Domain\Entity\SiteMenu;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 use Doctrine\ORM\EntityManagerInterface;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\AdminUseCases\Output;
+namespace App\Content\Application\SiteMenu\AdminUseCases\Output;
 
-use App\ContentManagement\Domain\Entity\SiteMenu;
+use App\Content\Domain\Entity\SiteMenu;
 
 final readonly class SiteMenuViewDTO
 {

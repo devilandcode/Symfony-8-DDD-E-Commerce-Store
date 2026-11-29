@@ -9,7 +9,7 @@ use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
 use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
 use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
-use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
+use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
 use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
 
 final readonly class ViewCatalogPageDTO

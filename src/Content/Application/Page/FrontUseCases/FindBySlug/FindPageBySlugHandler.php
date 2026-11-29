@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\FrontUseCases\FindBySlug;
+namespace App\Content\Application\Page\FrontUseCases\FindBySlug;
 
-use App\ContentManagement\Application\Page\FrontUseCases\Exception\PageNotFoundException;
-use App\ContentManagement\Application\Page\FrontUseCases\Output\PageContentView;
-use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
-use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\FrontUseCases\Exception\PageNotFoundException;
+use App\Content\Application\Page\FrontUseCases\Output\PageContentView;
+use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
+use App\Content\Domain\Repository\PageContentRepositoryInterface;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 
 final readonly class FindPageBySlugHandler

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Application;
+namespace App\Tests\Content\Application;
 
-use App\ContentManagement\Application\SiteMenu\FrontUseCases\ListActiveRootMenus\ListActiveRootMenusHandler;
-use App\ContentManagement\Domain\Entity\SiteMenu;
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Application\SiteMenu\FrontUseCases\ListActiveRootMenus\ListActiveRootMenusHandler;
+use App\Content\Domain\Entity\SiteMenu;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
 use PHPUnit\Framework\TestCase;
 

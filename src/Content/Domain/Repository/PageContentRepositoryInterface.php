@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Domain\Repository;
+namespace App\Content\Domain\Repository;
 
-use App\ContentManagement\Domain\Entity\PageContent;
+use App\Content\Domain\Entity\PageContent;
 
 interface PageContentRepositoryInterface
 {

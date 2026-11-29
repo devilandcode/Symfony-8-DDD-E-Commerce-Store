@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Domain;
+namespace App\Tests\Content\Domain;
 
-use App\ContentManagement\Domain\ValueObject\PageContentData;
+use App\Content\Domain\ValueObject\PageContentData;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 

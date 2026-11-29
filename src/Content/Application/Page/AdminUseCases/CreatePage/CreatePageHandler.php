@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\CreatePage;
+namespace App\Content\Application\Page\AdminUseCases\CreatePage;
 
-use App\ContentManagement\Application\Page\AdminUseCases\Exception\PageSlugAlreadyInUseException;
-use App\ContentManagement\Application\Page\AdminUseCases\Input\PageDataDTO;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\AdminUseCases\Exception\PageSlugAlreadyInUseException;
+use App\Content\Application\Page\AdminUseCases\Input\PageDataDTO;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Application\FlusherInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\AdminUseCases\Exception;
+namespace App\Content\Application\SiteMenu\AdminUseCases\Exception;
 
 final class MenuSlugAlreadyInUseException extends \RuntimeException
 {

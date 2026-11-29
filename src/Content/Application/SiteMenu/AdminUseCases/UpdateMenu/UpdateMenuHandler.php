@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\AdminUseCases\UpdateMenu;
+namespace App\Content\Application\SiteMenu\AdminUseCases\UpdateMenu;
 
-use App\ContentManagement\Application\SiteMenu\AdminUseCases\Exception\MenuSlugAlreadyInUseException;
-use App\ContentManagement\Application\SiteMenu\AdminUseCases\Input\SiteMenuDataDTO;
-use App\ContentManagement\Domain\Entity\SiteMenu;
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Application\SiteMenu\AdminUseCases\Exception\MenuSlugAlreadyInUseException;
+use App\Content\Application\SiteMenu\AdminUseCases\Input\SiteMenuDataDTO;
+use App\Content\Domain\Entity\SiteMenu;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 use App\Shared\Application\FlusherInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 

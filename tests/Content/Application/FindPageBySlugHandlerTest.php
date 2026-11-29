@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Application;
+namespace App\Tests\Content\Application;
 
-use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Entity\PageContent;
-use App\ContentManagement\Domain\ValueObject\PageContentData;
+use App\Content\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Entity\PageContent;
+use App\Content\Domain\ValueObject\PageContentData;
 use App\Shared\Domain\ValueObject\Slug;
-use App\Tests\ContentManagement\Double\InMemoryPageContentRepository;
-use App\Tests\ContentManagement\Double\InMemoryPageRepository;
+use App\Tests\Content\Double\InMemoryPageContentRepository;
+use App\Tests\Content\Double\InMemoryPageRepository;
 use PHPUnit\Framework\TestCase;
 
 final class FindPageBySlugHandlerTest extends TestCase

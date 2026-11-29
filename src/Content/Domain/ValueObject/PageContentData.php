@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Domain\ValueObject;
+namespace App\Content\Domain\ValueObject;
 
 /**
  * Generic presentational payload for a page.

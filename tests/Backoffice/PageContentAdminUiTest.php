@@ -6,7 +6,7 @@ namespace App\Tests\Backoffice;
 
 use App\Backoffice\Infrastructure\Http\Form\PageContent\HomePageContentType;
 use App\Backoffice\Infrastructure\Http\Form\PageContent\PageContentFormRegistry;
-use App\ContentManagement\Application\Page\AdminUseCases\Output\PageViewDTO;
+use App\Content\Application\Page\AdminUseCases\Output\PageViewDTO;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;

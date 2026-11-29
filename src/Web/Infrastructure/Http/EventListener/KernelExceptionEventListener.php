@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Infrastructure\Http\EventListener;
 
 use App\Catalog\Application\Category\FrontUseCases\Exception\CategoryNotFoundException;
-use App\ContentManagement\Application\Page\FrontUseCases\Exception\PageNotFoundException;
+use App\Content\Application\Page\FrontUseCases\Exception\PageNotFoundException;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

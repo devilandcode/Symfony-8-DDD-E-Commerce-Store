@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\SiteMenu\AdminUseCases\ListMenu;
+namespace App\Content\Application\SiteMenu\AdminUseCases\ListMenu;
 
-use App\ContentManagement\Application\SiteMenu\AdminUseCases\Output\SiteMenuViewDTO;
-use App\ContentManagement\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Content\Application\SiteMenu\AdminUseCases\Output\SiteMenuViewDTO;
+use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
 
 final readonly class ListMenuHandler
 {

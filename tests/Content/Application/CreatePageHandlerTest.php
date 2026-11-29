@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\ContentManagement\Application;
+namespace App\Tests\Content\Application;
 
-use App\ContentManagement\Application\Page\AdminUseCases\Input\PageDataDTO;
-use App\ContentManagement\Application\Page\AdminUseCases\CreatePage\CreatePageHandler;
-use App\ContentManagement\Application\Page\AdminUseCases\Exception\PageSlugAlreadyInUseException;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\AdminUseCases\Input\PageDataDTO;
+use App\Content\Application\Page\AdminUseCases\CreatePage\CreatePageHandler;
+use App\Content\Application\Page\AdminUseCases\Exception\PageSlugAlreadyInUseException;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Application\FlusherInterface;
 use App\Shared\Domain\ValueObject\Slug;
 use PHPUnit\Framework\TestCase;

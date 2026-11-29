@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Domain\Entity;
+namespace App\Content\Domain\Entity;
 
 use App\Shared\Domain\ValueObject\Slug;
 use Doctrine\ORM\Mapping as ORM;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\Exception;
+namespace App\Content\Application\Page\AdminUseCases\Exception;
 
 final class PageSlugAlreadyInUseException extends \RuntimeException
 {

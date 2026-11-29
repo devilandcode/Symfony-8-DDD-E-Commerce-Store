@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Application\CartPage\Handler;
 
 use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
-use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
+use App\Content\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
 use App\Shared\Domain\ValueObject\Slug;
 use App\Web\Application\CartPage\Output\ViewCartPageDTO;
 

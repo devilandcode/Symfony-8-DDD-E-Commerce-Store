@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\Input;
+namespace App\Content\Application\Page\AdminUseCases\Input;
 
 use App\Shared\Domain\ValueObject\Slug;
 

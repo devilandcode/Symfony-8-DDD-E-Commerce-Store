@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Application\Page\AdminUseCases\DeletePage;
+namespace App\Content\Application\Page\AdminUseCases\DeletePage;
 
-use App\ContentManagement\Application\Page\AdminUseCases\Exception\PageNotFoundException;
-use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
+use App\Content\Application\Page\AdminUseCases\Exception\PageNotFoundException;
+use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Application\FlusherInterface;
 
 final readonly class DeletePageHandler

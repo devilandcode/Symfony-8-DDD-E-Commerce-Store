@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\ContentManagement\Infrastructure\Persistence\Doctrine;
+namespace App\Content\Infrastructure\Persistence\Doctrine;
 
-use App\ContentManagement\Domain\Entity\PageContent;
-use App\ContentManagement\Domain\Entity\Page;
-use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
+use App\Content\Domain\Entity\PageContent;
+use App\Content\Domain\Entity\Page;
+use App\Content\Domain\Repository\PageContentRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class PageContentRepository implements PageContentRepositoryInterface
