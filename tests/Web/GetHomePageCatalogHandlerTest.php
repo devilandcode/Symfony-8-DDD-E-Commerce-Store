@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
-use App\Storefront\Application\HomePage\Handler\GetHomePageCatalogHandler;
-use App\Storefront\Application\HomePage\Interface\HomePageCatalogQueryInterface;
-use App\Storefront\Application\HomePage\Output\HomePageBrandView;
-use App\Storefront\Application\HomePage\Output\HomePageProductView;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
+use App\Web\Application\HomePage\Handler\GetHomePageCatalogHandler;
+use App\Web\Application\HomePage\Interface\HomePageCatalogQueryInterface;
+use App\Web\Application\HomePage\Output\HomePageBrandView;
+use App\Web\Application\HomePage\Output\HomePageProductView;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\ValueObject\ContentSettings;
 use PHPUnit\Framework\TestCase;
 
 final class GetHomePageCatalogHandlerTest extends TestCase

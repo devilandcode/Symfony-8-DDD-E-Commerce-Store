@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\StoreSettings\Application;
+namespace App\Tests\Setting\Application;
 
 use App\Shared\Application\FlusherInterface;
-use App\StoreSettings\Application\SettingsDataFactory;
-use App\StoreSettings\Application\AdminUseCases\SettingsManager\SettingsManager;
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
+use App\Setting\Application\SettingsDataFactory;
+use App\Setting\Application\AdminUseCases\SettingsManager\SettingsManager;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\ValueObject\ContentSettings;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsManagerTest extends TestCase

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\HomePage\Handler;
+namespace App\Web\Application\HomePage\Handler;
 
-use App\Storefront\Application\HomePage\Interface\HomePageCatalogQueryInterface;
-use App\Storefront\Application\HomePage\Output\ViewHomePageCatalogDTO;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Web\Application\HomePage\Interface\HomePageCatalogQueryInterface;
+use App\Web\Application\HomePage\Output\ViewHomePageCatalogDTO;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
 
 final readonly class GetHomePageCatalogHandler
 {

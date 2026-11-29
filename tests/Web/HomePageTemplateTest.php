@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
 use App\ContentManagement\Application\Page\FrontUseCases\Output\PageContentView;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
-use App\Storefront\Application\HomePage\Output\HomePageBrandView;
-use App\Storefront\Application\HomePage\Output\HomePageProductView;
-use App\Storefront\Application\HomePage\Output\ViewHomePageCatalogDTO;
-use App\Storefront\Application\HomePage\Output\ViewHomePageDTO;
+use App\Web\Application\HomePage\Output\HomePageBrandView;
+use App\Web\Application\HomePage\Output\HomePageProductView;
+use App\Web\Application\HomePage\Output\ViewHomePageCatalogDTO;
+use App\Web\Application\HomePage\Output\ViewHomePageDTO;
 use Imagick;
 use ImagickPixel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

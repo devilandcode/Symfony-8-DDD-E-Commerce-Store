@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\Request;
+namespace App\Web\Infrastructure\Http\Request;
 
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
-use App\Storefront\Application\CatalogPage\Input\PageNumber;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\PageNumber;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 

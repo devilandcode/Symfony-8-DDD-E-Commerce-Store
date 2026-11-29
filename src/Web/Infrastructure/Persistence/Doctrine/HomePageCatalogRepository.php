@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Persistence\Doctrine;
+namespace App\Web\Infrastructure\Persistence\Doctrine;
 
 use App\Catalog\Domain\Entity\Brand;
 use App\Catalog\Domain\Entity\Product;
-use App\Storefront\Application\HomePage\Interface\HomePageCatalogQueryInterface;
-use App\Storefront\Application\HomePage\Output\HomePageBrandView;
-use App\Storefront\Application\HomePage\Output\HomePageProductView;
-use App\Storefront\Infrastructure\Money\PriceFormatter;
+use App\Web\Application\HomePage\Interface\HomePageCatalogQueryInterface;
+use App\Web\Application\HomePage\Output\HomePageBrandView;
+use App\Web\Application\HomePage\Output\HomePageProductView;
+use App\Web\Infrastructure\Money\PriceFormatter;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class HomePageCatalogRepository implements HomePageCatalogQueryInterface

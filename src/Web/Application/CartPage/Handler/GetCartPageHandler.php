@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CartPage\Handler;
+namespace App\Web\Application\CartPage\Handler;
 
 use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
 use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
 use App\Shared\Domain\ValueObject\Slug;
-use App\Storefront\Application\CartPage\Output\ViewCartPageDTO;
+use App\Web\Application\CartPage\Output\ViewCartPageDTO;
 
 final readonly class GetCartPageHandler
 {

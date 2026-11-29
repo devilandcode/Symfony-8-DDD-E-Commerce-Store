@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Application\FrontUseCases\ListContactSettings;
+namespace App\Setting\Application\FrontUseCases\ListContactSettings;
 
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
 
 final readonly class ListContactSettingsHandler
 {

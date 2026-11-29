@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Infrastructure\Persistence\Doctrine;
+namespace App\Setting\Infrastructure\Persistence\Doctrine;
 
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class SettingSectionRepository implements SettingSectionRepositoryInterface

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Twig;
+namespace App\Web\Infrastructure\Twig;
 
-use App\Storefront\Infrastructure\Money\PriceFormatter;
+use App\Web\Infrastructure\Money\PriceFormatter;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 

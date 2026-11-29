@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
 use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
 use App\ContentManagement\Domain\Entity\Page;
 use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
 use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
-use App\Storefront\Application\CatalogPage\CatalogPageComposer;
-use App\Storefront\Application\CatalogPage\Handler\GetRootCatalogPageHandler;
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
-use App\Storefront\Application\CatalogPage\Input\PageNumber;
-use App\Storefront\Application\CatalogPage\Interface\CatalogPageQueryInterface;
-use App\Storefront\Application\CatalogPage\Output\CatalogProductPage;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\ValueObject\ContentSettings;
+use App\Web\Application\CatalogPage\CatalogPageComposer;
+use App\Web\Application\CatalogPage\Handler\GetRootCatalogPageHandler;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\PageNumber;
+use App\Web\Application\CatalogPage\Interface\CatalogPageQueryInterface;
+use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use PHPUnit\Framework\TestCase;
 
 final class GetRootCatalogPageHandlerTest extends TestCase

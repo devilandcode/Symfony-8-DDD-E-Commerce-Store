@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
-use App\Storefront\Infrastructure\Money\PriceFormatter;
+use App\Web\Infrastructure\Money\PriceFormatter;
 use PHPUnit\Framework\TestCase;
 
 final class PriceFormatterTest extends TestCase

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Domain\Enum;
+namespace App\Setting\Domain\Enum;
 
 enum SettingSectionKey: string
 {

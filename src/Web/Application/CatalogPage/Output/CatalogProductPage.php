@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CatalogPage\Output;
+namespace App\Web\Application\CatalogPage\Output;
 
 final readonly class CatalogProductPage
 {

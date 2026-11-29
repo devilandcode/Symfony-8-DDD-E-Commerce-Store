@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
-use App\Storefront\Application\CatalogPage\Output\CatalogBrandView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCategoryView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
-use App\Storefront\Application\CatalogPage\Output\CatalogProductPage;
-use App\Storefront\Application\CatalogPage\Output\CatalogProductView;
+use App\Web\Application\CatalogPage\Output\CatalogBrandView;
+use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
+use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogProductPage;
+use App\Web\Application\CatalogPage\Output\CatalogProductView;
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\PageContentView;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
-use App\Storefront\Application\CatalogPage\Output\ViewCatalogPageDTO;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Output\ViewCatalogPageDTO;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 

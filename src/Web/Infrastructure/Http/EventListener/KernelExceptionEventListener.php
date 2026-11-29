@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\EventListener;
+namespace App\Web\Infrastructure\Http\EventListener;
 
 use App\Catalog\Application\Category\FrontUseCases\Exception\CategoryNotFoundException;
 use App\ContentManagement\Application\Page\FrontUseCases\Exception\PageNotFoundException;

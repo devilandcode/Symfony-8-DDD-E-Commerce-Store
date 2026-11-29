@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\Request;
+namespace App\Web\Infrastructure\Http\Request;
 
 use App\Cart\Application\FrontUseCases\Input\RemoveFromCartDTO;
 use Symfony\Component\Validator\Constraints as Assert;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
-use App\Storefront\Infrastructure\Http\Request\CatalogPageQueryParameters;
+use App\Web\Infrastructure\Http\Request\CatalogPageQueryParameters;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 

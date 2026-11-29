@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
 use PHPUnit\Framework\TestCase;
 
 final class CatalogPageFiltersTest extends TestCase

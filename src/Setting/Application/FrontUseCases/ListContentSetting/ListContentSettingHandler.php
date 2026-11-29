@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Application\FrontUseCases\ListContentSetting;
+namespace App\Setting\Application\FrontUseCases\ListContentSetting;
 
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\ValueObject\ContentSettings;
 
 final readonly class ListContentSettingHandler
 {

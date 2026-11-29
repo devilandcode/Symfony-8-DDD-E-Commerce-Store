@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Domain\ValueObject;
+namespace App\Setting\Domain\ValueObject;
 
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Enum\SettingSectionKey;
 
 final readonly class ContactsSettings implements SettingsData
 {

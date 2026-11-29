@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\HomePage\Interface;
+namespace App\Web\Application\HomePage\Interface;
 
-use App\Storefront\Application\HomePage\Output\HomePageBrandView;
-use App\Storefront\Application\HomePage\Output\HomePageProductView;
+use App\Web\Application\HomePage\Output\HomePageBrandView;
+use App\Web\Application\HomePage\Output\HomePageProductView;
 
 interface HomePageCatalogQueryInterface
 {

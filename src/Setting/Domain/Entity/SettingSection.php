@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Domain\Entity;
+namespace App\Setting\Domain\Entity;
 
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\ValueObject\ContactsSettings;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
-use App\StoreSettings\Domain\ValueObject\MetricsSettings;
-use App\StoreSettings\Domain\ValueObject\SettingsData;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\ValueObject\ContactsSettings;
+use App\Setting\Domain\ValueObject\ContentSettings;
+use App\Setting\Domain\ValueObject\MetricsSettings;
+use App\Setting\Domain\ValueObject\SettingsData;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]

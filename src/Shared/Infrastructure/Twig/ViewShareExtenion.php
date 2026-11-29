@@ -10,8 +10,8 @@ use App\Catalog\Application\Category\FrontUseCases\ListCategory\ListActiveRootCa
 use App\ContentManagement\Application\SiteMenu\FrontUseCases\ListActiveRootMenus\ListActiveRootMenusHandler;
 use App\ContentManagement\Domain\Entity\SiteMenu;
 use App\Shared\Infrastructure\Image\ImageVariantProcessor;
-use App\StoreSettings\Application\FrontUseCases\ListContactSettings\ListContactSettingsHandler;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Setting\Application\FrontUseCases\ListContactSettings\ListContactSettingsHandler;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

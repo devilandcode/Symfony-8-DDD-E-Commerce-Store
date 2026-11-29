@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\StoreSettings\Domain;
+namespace App\Tests\Setting\Domain;
 
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\ValueObject\ContactsSettings;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\ValueObject\ContactsSettings;
+use App\Setting\Domain\ValueObject\ContentSettings;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsDataTest extends TestCase

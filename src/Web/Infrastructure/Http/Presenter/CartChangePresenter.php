@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\Presenter;
+namespace App\Web\Infrastructure\Http\Presenter;
 
 use App\Cart\Application\FrontUseCases\Output\CartChangeResultDTO;
 use App\Cart\Application\FrontUseCases\Output\CartItemDTO;
 use App\Cart\Application\FrontUseCases\Output\CartTotalDTO;
-use App\Storefront\Infrastructure\Money\PriceFormatter;
+use App\Web\Infrastructure\Money\PriceFormatter;
 
 /** Builds the JSON contract the cart page script uses to refresh itself; money is formatted here, once. */
 final readonly class CartChangePresenter

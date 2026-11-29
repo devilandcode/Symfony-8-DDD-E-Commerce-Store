@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CatalogPage\Output;
+namespace App\Web\Application\CatalogPage\Output;
 
-use App\Storefront\Application\CatalogPage\Output\CatalogBrandView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCategoryView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
-use App\Storefront\Application\CatalogPage\Output\CatalogProductPage;
+use App\Web\Application\CatalogPage\Output\CatalogBrandView;
+use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
+use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
 
 final readonly class ViewCatalogPageDTO
 {

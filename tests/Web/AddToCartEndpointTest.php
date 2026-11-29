@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
 use App\Cart\Application\FrontUseCases\Output\PurchasableProductDTO;
 use App\Cart\Application\Interface\PurchasableProductProviderInterface;

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CatalogPage;
+namespace App\Web\Application\CatalogPage;
 
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
-use App\Storefront\Application\CatalogPage\Input\PageNumber;
-use App\Storefront\Application\CatalogPage\Interface\CatalogPageQueryInterface;
-use App\Storefront\Application\CatalogPage\Output\ViewCatalogPageDTO;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\PageNumber;
+use App\Web\Application\CatalogPage\Interface\CatalogPageQueryInterface;
+use App\Web\Application\CatalogPage\Output\ViewCatalogPageDTO;
 
 /**
  * Assembles the parts shared by the root and category catalog pages:

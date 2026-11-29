@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
 use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
 use App\ContentManagement\Application\Page\FrontUseCases\Exception\PageNotFoundException;
@@ -11,7 +11,7 @@ use App\ContentManagement\Domain\Entity\Page;
 use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
 use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
-use App\Storefront\Application\CartPage\Handler\GetCartPageHandler;
+use App\Web\Application\CartPage\Handler\GetCartPageHandler;
 use App\Tests\Cart\Double\FakeCartProductProvider;
 use App\Tests\Cart\Double\FakeOwnerProvider;
 use App\Tests\Cart\Double\InMemoryCartRepository;

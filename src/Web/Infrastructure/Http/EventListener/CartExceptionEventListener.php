@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\EventListener;
+namespace App\Web\Infrastructure\Http\EventListener;
 
 use App\Cart\Application\FrontUseCases\Exception\ProductNotFoundException;
 use App\Cart\Application\FrontUseCases\Exception\ProductNotPurchasableException;

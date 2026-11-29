@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Money;
+namespace App\Web\Infrastructure\Money;
 
 use Symfony\Component\Intl\Currencies;
 

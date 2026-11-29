@@ -43,11 +43,11 @@ services:
     App\Catalog\Domain\Repository\ProductRepositoryInterface:
         alias: App\Catalog\Infrastructure\Persistence\Doctrine\ProductRepository
 
-    App\Storefront\Application\HomePage\Interface\HomePageCatalogQueryInterface:
-        alias: App\Storefront\Infrastructure\Persistence\Doctrine\HomePageCatalogRepository
+    App\Web\Application\HomePage\Interface\HomePageCatalogQueryInterface:
+        alias: App\Web\Infrastructure\Persistence\Doctrine\HomePageCatalogRepository
 
-    App\Storefront\Application\CatalogPage\Interface\CatalogPageQueryInterface:
-        alias: App\Storefront\Infrastructure\Persistence\Doctrine\CatalogPageQuery
+    App\Web\Application\CatalogPage\Interface\CatalogPageQueryInterface:
+        alias: App\Web\Infrastructure\Persistence\Doctrine\CatalogPageQuery
 
     App\Catalog\Application\Product\AdminUseCases\ListProducts\ProductIndexQueryInterface:
         alias: App\Catalog\Infrastructure\Persistence\Doctrine\DoctrineProductIndexQuery
@@ -70,7 +70,7 @@ services:
     App\Cart\Application\Interface\CartProductProviderInterface:
         alias: App\Cart\Infrastructure\Catalog\CatalogCartProductProvider
 
-    App\Storefront\Infrastructure\Http\EventListener\KernelExceptionEventListener:
+    App\Web\Infrastructure\Http\EventListener\KernelExceptionEventListener:
         tags:
             - {
                 name: kernel.event_listener,
@@ -78,7 +78,7 @@ services:
                 method: onKernelException
             }
 
-    App\Storefront\Infrastructure\Http\EventListener\CartExceptionEventListener:
+    App\Web\Infrastructure\Http\EventListener\CartExceptionEventListener:
         tags:
             - {
                 name: kernel.event_listener,

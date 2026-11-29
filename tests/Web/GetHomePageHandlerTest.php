@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Storefront;
+namespace App\Tests\Web;
 
 use App\ContentManagement\Application\Page\FrontUseCases\FindBySlug\FindPageBySlugHandler;
 use App\ContentManagement\Domain\Entity\Page;
 use App\ContentManagement\Domain\Repository\PageContentRepositoryInterface;
 use App\ContentManagement\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
-use App\StoreSettings\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
-use App\StoreSettings\Domain\Repository\SettingSectionRepositoryInterface;
-use App\StoreSettings\Domain\ValueObject\ContentSettings;
-use App\Storefront\Application\HomePage\Handler\GetHomePageCatalogHandler;
-use App\Storefront\Application\HomePage\Handler\GetHomePageHandler;
-use App\Storefront\Application\HomePage\Interface\HomePageCatalogQueryInterface;
+use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
+use App\Setting\Domain\ValueObject\ContentSettings;
+use App\Web\Application\HomePage\Handler\GetHomePageCatalogHandler;
+use App\Web\Application\HomePage\Handler\GetHomePageHandler;
+use App\Web\Application\HomePage\Interface\HomePageCatalogQueryInterface;
 use PHPUnit\Framework\TestCase;
 
 final class GetHomePageHandlerTest extends TestCase

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CatalogPage\Interface;
+namespace App\Web\Application\CatalogPage\Interface;
 
-use App\Storefront\Application\CatalogPage\Input\CatalogPageFilters;
-use App\Storefront\Application\CatalogPage\Input\PageNumber;
-use App\Storefront\Application\CatalogPage\Output\CatalogBrandView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCategoryView;
-use App\Storefront\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
-use App\Storefront\Application\CatalogPage\Output\CatalogProductPage;
+use App\Web\Application\CatalogPage\Input\CatalogPageFilters;
+use App\Web\Application\CatalogPage\Input\PageNumber;
+use App\Web\Application\CatalogPage\Output\CatalogBrandView;
+use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
+use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 
 interface CatalogPageQueryInterface
 {

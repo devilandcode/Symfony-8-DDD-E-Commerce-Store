@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\StoreSettings\Domain\Repository;
+namespace App\Setting\Domain\Repository;
 
-use App\StoreSettings\Domain\Entity\SettingSection;
-use App\StoreSettings\Domain\Enum\SettingSectionKey;
+use App\Setting\Domain\Entity\SettingSection;
+use App\Setting\Domain\Enum\SettingSectionKey;
 
 interface SettingSectionRepositoryInterface
 {

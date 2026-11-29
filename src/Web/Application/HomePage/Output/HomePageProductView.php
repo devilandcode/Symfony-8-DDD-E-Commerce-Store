@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\HomePage\Output;
+namespace App\Web\Application\HomePage\Output;
 
 final readonly class HomePageProductView
 {

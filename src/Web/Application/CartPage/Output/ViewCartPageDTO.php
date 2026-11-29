@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Application\CartPage\Output;
+namespace App\Web\Application\CartPage\Output;
 
 use App\Cart\Application\FrontUseCases\Output\CartDTO;
 use App\ContentManagement\Application\Page\FrontUseCases\Output\ViewPageDTO;

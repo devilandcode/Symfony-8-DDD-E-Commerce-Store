@@ -44,11 +44,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Shared/Domain'
                 prefix: 'App\Shared\Domain'
-            StoreSettings:
+            Setting:
                 type: attribute
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/StoreSettings/Domain'
-                prefix: 'App\StoreSettings\Domain'
+                dir: '%kernel.project_dir%/src/Setting/Domain'
+                prefix: 'App\Setting\Domain'
 
 when@test:
     doctrine:

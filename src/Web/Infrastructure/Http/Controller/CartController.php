@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Storefront\Infrastructure\Http\Controller;
+namespace App\Web\Infrastructure\Http\Controller;
 
 use App\Cart\Application\FrontUseCases\AddToCart\AddToCartHandler;
 use App\Cart\Application\FrontUseCases\RemoveFromCart\RemoveFromCartHandler;
 use App\Cart\Application\FrontUseCases\UpdateCartItemQuantity\UpdateCartItemQuantityHandler;
-use App\Storefront\Application\CartPage\Handler\GetCartPageHandler;
-use App\Storefront\Infrastructure\Http\Presenter\CartChangePresenter;
-use App\Storefront\Infrastructure\Http\Request\AddToCartParameters;
-use App\Storefront\Infrastructure\Http\Request\MapAddToCartPayload;
-use App\Storefront\Infrastructure\Http\Request\MapRemoveFromCartPayload;
-use App\Storefront\Infrastructure\Http\Request\MapUpdateCartItemPayload;
-use App\Storefront\Infrastructure\Http\Request\RemoveFromCartParameters;
-use App\Storefront\Infrastructure\Http\Request\UpdateCartItemParameters;
+use App\Web\Application\CartPage\Handler\GetCartPageHandler;
+use App\Web\Infrastructure\Http\Presenter\CartChangePresenter;
+use App\Web\Infrastructure\Http\Request\AddToCartParameters;
+use App\Web\Infrastructure\Http\Request\MapAddToCartPayload;
+use App\Web\Infrastructure\Http\Request\MapRemoveFromCartPayload;
+use App\Web\Infrastructure\Http\Request\MapUpdateCartItemPayload;
+use App\Web\Infrastructure\Http\Request\RemoveFromCartParameters;
+use App\Web\Infrastructure\Http\Request\UpdateCartItemParameters;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
