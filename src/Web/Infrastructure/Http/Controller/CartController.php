@@ -56,8 +56,8 @@ final class CartController extends AbstractController
         ]);
     }
 
-    #[Route('/cart/update', name: 'cart.update', methods: ['PUT'])]
-    #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'PUT', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    #[Route('/cart/update', name: 'cart.update', methods: ['PATCH'])]
+    #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'PATCH', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function updateCart(#[MapUpdateCartItemPayload] UpdateCartItemParameters $parameters): JsonResponse
     {
         $result = ($this->updateCartItemQuantity)($parameters->toDto());

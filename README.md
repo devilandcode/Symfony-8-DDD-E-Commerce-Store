@@ -17,6 +17,5 @@ When the project is finished, I will attach a database dump and a `docker-compos
 After configuring the database and applying migrations, create the first administrator:
 
 ```bash
-php bin/console doctrine:migrations:migrate
 php bin/console app:create-admin-user
 ```

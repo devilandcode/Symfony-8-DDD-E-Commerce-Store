@@ -43,7 +43,7 @@ $(document).ready(function() {
             timeout = setTimeout(function () {
                 let productId = input.data('product-id');
                 let count = value;
-                let method = 'PUT';
+                let method = 'PATCH';
                 let url = "/cart/update";
                 let data = {
                     productId: productId,
@@ -74,7 +74,7 @@ $(document).ready(function() {
             timeout = setTimeout(function () {
                 let productId = input.data('product-id');
                 let count = value;
-                let method = 'PUT';
+                let method = 'PATCH';
                 let url = "/cart/update";
                 let data = {
                     productId: productId,
