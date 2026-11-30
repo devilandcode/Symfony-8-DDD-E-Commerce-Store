@@ -41,32 +41,6 @@
                             <div class="w-image">
                                 <div class="w-absolute-content">
                                     <div class="row sm-gutters mb-10">
-                                        {# Travel-retail sticker: the catalog has no such product attribute yet.
-                                        <div class="col-auto mb-10">
-                                            <div class="round-sticker-default big color004 tippy-light" data-template="html_content_id_56789">
-                                                <div class="row align-items-center no-gutters">
-                                                    <div class="col-12 col">
-                                                        TRAVEL <br>
-                                                        RETAIL
-                                                    </div>
-                                                </div>
-                                                <div class="absolute-hovered-content">
-                                                    <div class="row align-items-center no-gutters">
-                                                        <div class="col-12 col">
-                                                            Можно<br>
-                                                            приобрести<br>
-                                                            при наличии<br>
-                                                            билета
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div id="html_content_id_56789" class="hidden">
-                                                    Если вы купите билет, зарегистрированный на международный рейс, и сделаете ещё что-нибудь... (этот текст мы можем вынести в админку и вы сможете его менять)
-                                                </div>
-                                            </div>
-                                            
-                                        </div>
-                                        #}
                                         <div class="col-auto col-sm-show">
                                             <div class="_js-desktop-content-dublicate product-page-product-sales-stickers-list">
                                             </div>
@@ -112,43 +86,43 @@
                         {% if product.description is not empty %}{% set tabs = tabs|merge(['description']) %}{% endif %}
                         {% if product.characteristics is not empty %}{% set tabs = tabs|merge(['details']) %}{% endif %}
                         {% if tabs is not empty %}
-                        <div class="_js-switchible-tabs id-tab-level_001 mt-20 md-mb-0 mb-20">
-                            <div class="_js-w-tabs id-tab-level_001">
-                                <div class="w-default-tabs _h6 semibold">
-                                    <div class="row">
+                            <div class="_js-switchible-tabs id-tab-level_001 mt-20 md-mb-0 mb-20">
+                                <div class="_js-w-tabs id-tab-level_001">
+                                    <div class="w-default-tabs _h6 semibold">
+                                        <div class="row">
+                                            {% for tab in tabs %}
+                                                <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
+                                                    <a href="" class="tab__link _js-change-tab{% if loop.first %} _active{% endif %}" data-tabs-id="id-tab-level_001">{{ tab == 'description' ? 'Description' : 'Details' }}</a>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="_js-w-tabs-content id-tab-level_001">
                                         {% for tab in tabs %}
-                                            <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
-                                                <a href="" class="tab__link _js-change-tab{% if loop.first %} _active{% endif %}" data-tabs-id="id-tab-level_001">{{ tab == 'description' ? 'Описание' : 'Детали' }}</a>
+                                            <div class="_js-tab-content id-tab-level_001{% if loop.first %} _active{% endif %}">
+                                                <div class="pt-20">
+                                                    <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
+                                                        {% if tab == 'description' %}
+                                                            <p>{{ product.description|nl2br }}</p>
+                                                        {% else %}
+                                                            <table style="width: 100%">
+                                                                <tbody>
+                                                                    {% for characteristic in product.characteristics %}
+                                                                        <tr>
+                                                                            <td><b>{{ characteristic.title }}</b></td>
+                                                                            <td>{{ characteristic.value }}{% if characteristic.measure is not empty %} {{ characteristic.measure }}{% endif %}</td>
+                                                                        </tr>
+                                                                    {% endfor %}
+                                                                </tbody>
+                                                            </table>
+                                                        {% endif %}
+                                                    </article>
+                                                </div>
                                             </div>
                                         {% endfor %}
                                     </div>
                                 </div>
-                                <div class="_js-w-tabs-content id-tab-level_001">
-                                    {% for tab in tabs %}
-                                        <div class="_js-tab-content id-tab-level_001{% if loop.first %} _active{% endif %}">
-                                            <div class="pt-20">
-                                                <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
-                                                    {% if tab == 'description' %}
-                                                        <p>{{ product.description|nl2br }}</p>
-                                                    {% else %}
-                                                        <table style="width: 100%">
-                                                            <tbody>
-                                                                {% for characteristic in product.characteristics %}
-                                                                    <tr>
-                                                                        <td><b>{{ characteristic.title }}</b></td>
-                                                                        <td>{{ characteristic.value }}{% if characteristic.measure is not empty %} {{ characteristic.measure }}{% endif %}</td>
-                                                                    </tr>
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    {% endif %}
-                                                </article>
-                                            </div>
-                                        </div>
-                                    {% endfor %}
-                                </div>
                             </div>
-                        </div>
                         {% endif %}
                         <!-- </div> -->
                     </div>
@@ -175,7 +149,7 @@
                                             {% if product.isHit %}
                                                 <div class="col-auto mb-10">
                                                     <div class="round-sticker-default medium color003">
-                                                        ХИТ
+                                                        HIT
                                                     </div>
                                                 </div>
                                             {% endif %}
@@ -188,121 +162,12 @@
                                 <div class="_js-desktop-content-dublicate" data-id="product-page-pagetitle">{{ product.h1 ?? product.title }}</div>
                             </div>
                             <div class="mb-20">
-                                <div class="mb-5">Бренд: <span class="color-gray">{{ product.brandTitle }}</span></div>
+                                <div class="mb-5">Brand: <span class="color-gray">{{ product.brandTitle }}</span></div>
                                 {% for characteristic in product.characteristics %}
                                     <div class="mb-5">{{ characteristic.title }}: <span class="color-gray">{{ characteristic.value }}{% if characteristic.measure is not empty %} {{ characteristic.measure }}{% endif %}</span></div>
                                 {% endfor %}
-                                <div class="mb-5">Наличие: <span class="color-gray">{{ product.isInStock ? 'В наличии' : 'Нет в наличии' }}</span></div>
+                                <div class="mb-5">Balance: <span class="color-gray">{{ product.isInStock ? 'In stock' : 'Out of stock' }}</span></div>
                             </div>
-
-                            {# Colour and volume switchers select product variants, which the catalog does not model yet.
-                            <div class="mb-20">
-                                <div class="mb-5">Цвет: <span class="color-gray">SANGRIA</span></div>
-                                <div class="w-product-features-switcher w-colors-switcher-list">
-                                    <div class="row row-product-features-switcher sm-gutters">
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name567" class="hidden selector" checked>
-                                                <div class="custom">
-                                                    <div class="w-color-roll">
-                                                        <div class="color-roll" style="background-color: red;"></div>
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name567" class="hidden selector">
-                                                <div class="custom">
-                                                    <div class="w-color-roll">
-                                                        <div class="color-roll" style="background-color: blue;"></div>
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name567" class="hidden selector" disabled>
-                                                <div class="custom">
-                                                    <div class="w-color-roll">
-                                                        <div class="color-roll" style="background-color: green;"></div>
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name567" class="hidden selector">
-                                                <div class="custom">
-                                                    <div class="w-color-roll">
-                                                        <div class="color-roll" style="background-color: #eda305;"></div>
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-20">
-                                <div class="mb-5">Объём / мл</div>
-                                <div class="w-product-features-switcher">
-                                    <div class="row row-product-features-switcher sm-gutters">
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name876" class="hidden selector" checked>
-                                                <div class="custom">
-                                                    <div class="product-size-switcher-item-frame">
-                                                        30
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name876" class="hidden selector">
-                                                <div class="custom">
-                                                    <div class="product-size-switcher-item-frame">
-                                                        50
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <label class="label block pointer">
-                                                <input type="radio" name="radio-name876" class="hidden selector" disabled>
-                                                <div class="custom">
-                                                    <div class="product-size-switcher-item-frame">
-                                                        70
-                                                    </div>
-                                                </div>
-                                            </label>
-                                        </div> 
-                                    </div>										
-                                </div>
-                            </div>
-                            #}
-
-                            <!-- <div class="mb-20">
-                                <div class="mb-5">Цвет: <span class="color-gray">1W - Fair Warm</span></div>
-                                <div class="w-colors-switcher-list">
-                                    <div class="row sm-gutters align-items-center">
-                                        <div class="col-auto col mb-5">
-                                            <div class="color-roll" style="background-color: red;"></div>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <div class="color-roll" style="background-color: blue;"></div>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <div class="color-roll" style="background-color: green;"></div>
-                                        </div>
-                                        <div class="col-auto col mb-5">
-                                            <div class="color-roll" style="background-color: #eda305;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> -->
-
                             <div class="w-price">
                                 <div class="row align-items-end xl-md-gutters sm-gutters">
                                     <div class="col-auto mb-10">
@@ -332,11 +197,11 @@
                                     <div class="row row-to-cart-btn sm-gutters">
                                         <div class="col-cart-btn col">
                                             {% if inCart %}
-                                                <a href="{{ path('cart.index') }}" class="button block btn-to-cart _active">В КОРЗИНЕ</a>
+                                                <a href="{{ path('cart.index') }}" class="button block btn-to-cart _active">IN CART</a>
                                             {% elseif product.isInStock %}
-                                                <button type="button" class="button block _js-preview-add-to-cart" data-product-id="{{ product.id }}" data-in-cart-label="В КОРЗИНЕ">ДОБАВИТЬ В КОРЗИНУ</button>
+                                                <button type="button" class="button block _js-preview-add-to-cart" data-product-id="{{ product.id }}" data-in-cart-label="IN CART">ADD TO CART</button>
                                             {% else %}
-                                                <button type="button" class="button block" disabled>НЕТ В НАЛИЧИИ</button>
+                                                <button type="button" class="button block" disabled>OUT OF STOCK</button>
                                             {% endif %}
                                         </div>
                                         <div class="col-fav-btn col">
@@ -367,31 +232,31 @@
     </section>
 
     {% if productPage.relatedProducts is not empty %}
-    <section class="s-line s-items-slider">
-        <div class="container pb-60">
-            <div class="_h2 upper fontCor semibold color-dblue align-center xl-mb-45 md-mb-30 mb-20">
-                наши рекомендации
-            </div>
-            <div class="owl-carousel owl-products-more-slider">
-                {% for related in productPage.relatedProducts %}
-                    <div class="slide">
-                        <div class="w-catalog-list-item-frame">
-                            {% include 'catalog/preview.html.twig' with {product: {
-                                id: related.id,
-                                slug: related.slug,
-                                title: related.title,
-                                brandTitle: related.brandTitle,
-                                image: related.image,
-                                price: related.priceMinorUnits|money(related.currencyCode),
-                                oldPrice: related.oldPriceMinorUnits is null ? null : related.oldPriceMinorUnits|money(related.currencyCode),
-                                isNew: related.isNew,
-                                isHit: related.isHit,
-                            }} only %}
+        <section class="s-line s-items-slider">
+            <div class="container pb-60">
+                <div class="_h2 upper fontCor semibold color-dblue align-center xl-mb-45 md-mb-30 mb-20">
+                    our recommendations
+                </div>
+                <div class="owl-carousel owl-products-more-slider">
+                    {% for related in productPage.relatedProducts %}
+                        <div class="slide">
+                            <div class="w-catalog-list-item-frame">
+                                {% include 'catalog/preview.html.twig' with {product: {
+                                    id: related.id,
+                                    slug: related.slug,
+                                    title: related.title,
+                                    brandTitle: related.brandTitle,
+                                    image: related.image,
+                                    price: related.priceMinorUnits|money(related.currencyCode),
+                                    oldPrice: related.oldPriceMinorUnits is null ? null : related.oldPriceMinorUnits|money(related.currencyCode),
+                                    isNew: related.isNew,
+                                    isHit: related.isHit,
+                                }} only %}
+                            </div>
                         </div>
-                    </div>
-                {% endfor %}
+                    {% endfor %}
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
     {% endif %}
 {% endblock %}
