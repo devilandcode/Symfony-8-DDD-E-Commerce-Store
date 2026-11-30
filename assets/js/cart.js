@@ -14,10 +14,11 @@ $(document).ready(function() {
 
         let button = $(this);
         let productId = button.data('product-id');
+        let quantity = parseInt(button.closest('._js-product-to-cart').find('._js-pcscontrolls input').val(), 10);
 
         sendToCart('/cart/add', 'POST', {
             productId: productId,
-            quantity: 1,
+            quantity: quantity > 0 ? quantity : 1,
         });
 
     });
@@ -186,7 +187,14 @@ $(document).ready(function() {
                 if (response.cartUrl) {
                     $('[data-cart-link]').addClass('_active').attr('href', response.cartUrl);
 
-                    $('._js-preview-add-to-cart[data-product-id="' + data.productId + '"]')
+                    let addButtons = $('._js-preview-add-to-cart[data-product-id="' + data.productId + '"]');
+
+                    addButtons.filter('[data-in-cart-label]').each(function () {
+                        $(this).text($(this).data('in-cart-label'));
+                    });
+                    addButtons.closest('._js-product-to-cart').find('._js-pcscontrolls').remove();
+
+                    addButtons
                         .removeClass('_js-preview-add-to-cart')
                         .addClass('_active btn-to-cart')
                         .attr('href', response.cartUrl)

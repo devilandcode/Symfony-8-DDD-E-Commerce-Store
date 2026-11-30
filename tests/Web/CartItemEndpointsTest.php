@@ -55,7 +55,7 @@ final class CartItemEndpointsTest extends WebTestCase
 
     public function testUpdateReturnsLineTotalsAndCartCount(): void
     {
-        $response = $this->send('PUT', '/cart/update', ['productId' => 1, 'quantity' => 3]);
+        $response = $this->send('PATCH', '/cart/update', ['productId' => 1, 'quantity' => 3]);
 
         self::assertResponseStatusCodeSame(200);
         self::assertTrue($response['success']);
@@ -77,7 +77,7 @@ final class CartItemEndpointsTest extends WebTestCase
 
     public function testQuantityAboveThePreviousFixedCapIsAllowedWhenStockPermits(): void
     {
-        $response = $this->send('PUT', '/cart/update', ['productId' => 1, 'quantity' => 150]);
+        $response = $this->send('PATCH', '/cart/update', ['productId' => 1, 'quantity' => 150]);
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(150, $response['item']['quantity']);
@@ -86,23 +86,23 @@ final class CartItemEndpointsTest extends WebTestCase
 
     public function testQuantityAboveStockIsUnprocessable(): void
     {
-        $this->send('PUT', '/cart/update', ['productId' => 2, 'quantity' => 4]);
+        $this->send('PATCH', '/cart/update', ['productId' => 2, 'quantity' => 4]);
 
         self::assertResponseStatusCodeSame(422);
     }
 
     public function testZeroOrNegativeQuantityIsRejectedByRequestValidation(): void
     {
-        $this->send('PUT', '/cart/update', ['productId' => 1, 'quantity' => 0]);
+        $this->send('PATCH', '/cart/update', ['productId' => 1, 'quantity' => 0]);
         self::assertResponseStatusCodeSame(422);
 
-        $this->send('PUT', '/cart/update', ['productId' => 1, 'quantity' => -1]);
+        $this->send('PATCH', '/cart/update', ['productId' => 1, 'quantity' => -1]);
         self::assertResponseStatusCodeSame(422);
     }
 
     public function testUpdateOfAProductNotInTheCartReturnsNotFound(): void
     {
-        $response = $this->send('PUT', '/cart/update', ['productId' => 3, 'quantity' => 1]);
+        $response = $this->send('PATCH', '/cart/update', ['productId' => 3, 'quantity' => 1]);
 
         self::assertResponseStatusCodeSame(404);
         self::assertFalse($response['success']);
@@ -138,7 +138,7 @@ final class CartItemEndpointsTest extends WebTestCase
 
     public function testBothEndpointsRejectAMissingCsrfToken(): void
     {
-        $this->send('PUT', '/cart/update', ['productId' => 1, 'quantity' => 3], csrfToken: '');
+        $this->send('PATCH', '/cart/update', ['productId' => 1, 'quantity' => 3], csrfToken: '');
         self::assertResponseStatusCodeSame(403);
 
         $this->send('DELETE', '/cart/remove', ['productId' => 1], csrfToken: '');

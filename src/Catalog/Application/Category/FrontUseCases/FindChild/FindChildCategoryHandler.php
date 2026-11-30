@@ -21,9 +21,8 @@ final readonly class FindChildCategoryHandler
 
         if (
             null === $category
-            || !$category->getIsActive()
             || null === $parent
-            || !$parent->getIsActive()
+            || !$category->isVisible()
             || $parent->getSlug()->toString() !== $parentSlug->toString()
         ) {
             throw CategoryNotFoundException::withSlug($slug->toString());

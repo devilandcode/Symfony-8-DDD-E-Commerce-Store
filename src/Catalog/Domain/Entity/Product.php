@@ -278,6 +278,12 @@ class Product
         return $this->isActive;
     }
 
+    /** A product is visible on the storefront only while it is active and its category is visible. */
+    public function isVisible(): bool
+    {
+        return $this->isActive && $this->category->isVisible();
+    }
+
     public function getCreatedAt(): \DateTime
     {
         return $this->created_at;
@@ -290,17 +296,7 @@ class Product
 
     public function assignCharacteristic(Characteristic $characteristic, string $value): void
     {
-        $isAssignedToCategory = false;
-        foreach ($this->category->getCharacteristicAssignments() as $categoryAssignment) {
-            if ($categoryAssignment->isActive()
-                && $categoryAssignment->getCharacteristic()->getIsActive()
-                && $this->sameCharacteristic($categoryAssignment->getCharacteristic(), $characteristic)) {
-                $isAssignedToCategory = true;
-                break;
-            }
-        }
-
-        if (!$isAssignedToCategory) {
+        if (!$this->isActiveInCategory($characteristic)) {
             throw new \InvalidArgumentException('Product characteristic must be active and assigned to its category.');
         }
 
@@ -330,6 +326,32 @@ class Product
     public function getCharacteristicAssignments(): array
     {
         return array_values($this->characteristicAssignments->toArray());
+    }
+
+    /**
+     * Values whose characteristic is still active and actively assigned to the product's category.
+     *
+     * @return list<ProductCharacteristic>
+     */
+    public function getActiveCharacteristicAssignments(): array
+    {
+        return array_values(array_filter(
+            $this->getCharacteristicAssignments(),
+            fn (ProductCharacteristic $assignment): bool => $this->isActiveInCategory($assignment->getCharacteristic()),
+        ));
+    }
+
+    private function isActiveInCategory(Characteristic $characteristic): bool
+    {
+        foreach ($this->category->getCharacteristicAssignments() as $categoryAssignment) {
+            if ($categoryAssignment->isActive()
+                && $categoryAssignment->getCharacteristic()->getIsActive()
+                && $this->sameCharacteristic($categoryAssignment->getCharacteristic(), $characteristic)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function sameCharacteristic(Characteristic $first, Characteristic $second): bool

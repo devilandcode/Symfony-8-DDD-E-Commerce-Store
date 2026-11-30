@@ -16,6 +16,22 @@ interface ProductRepositoryInterface
 
     public function findBySlug(Slug $slug): ?Product;
 
+    /**
+     * Visible products assigned directly to the category (the scope of its catalog page),
+     * excluding one product, in catalog order. See Product::isVisible().
+     *
+     * @return list<Product>
+     */
+    public function findVisibleInCategory(int $categoryId, int $excludedProductId, int $limit): array;
+
+    /**
+     * Visible products assigned directly to the other child categories of the parent category,
+     * excluding the given child category and the parent itself, in catalog order. See Product::isVisible().
+     *
+     * @return list<Product>
+     */
+    public function findVisibleInSiblingCategories(int $parentCategoryId, int $excludedCategoryId, int $limit): array;
+
     public function save(Product $product): void;
 
     public function delete(Product $product): void;

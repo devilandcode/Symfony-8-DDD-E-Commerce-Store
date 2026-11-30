@@ -15,6 +15,7 @@ final readonly class CatalogProductView
         public ?string $oldPrice,
         public bool $isNew,
         public bool $isHit,
+        public string $slug,
     ) {
     }
 }

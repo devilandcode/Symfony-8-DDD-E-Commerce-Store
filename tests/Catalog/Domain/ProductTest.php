@@ -203,4 +203,44 @@ final class ProductTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $product->assignCharacteristic(Characteristic::create('Resolution', 'MP', 0, true, $now), '24 MP');
     }
+
+    public function testActiveCharacteristicAssignmentsSkipDeactivatedCharacteristics(): void
+    {
+        $now = new \DateTime();
+        $category = Category::create('Cameras', new Slug('cameras'), null, null, 0, null, null, null, null, 0, true, $now);
+        $resolution = Characteristic::create('Resolution', 'MP', 0, true, $now);
+        $weight = Characteristic::create('Weight', 'g', 1, true, $now);
+        $category->assignCharacteristic($resolution, true, false, $now);
+        $category->assignCharacteristic($weight, true, false, $now);
+        $product = Product::create(
+            'Camera',
+            new Slug('camera'),
+            null,
+            null,
+            new Price(1000, 'BYN'),
+            null,
+            new Balance(5),
+            $category,
+            Brand::create('Acme', new Slug('acme'), null, null, null, null, 0, true, $now),
+            null,
+            null,
+            null,
+            null,
+            0,
+            false,
+            false,
+            true,
+            $now,
+        );
+        $product->assignCharacteristic($resolution, '24 MP');
+        $product->assignCharacteristic($weight, '500');
+
+        $weight->update('Weight', 'g', 1, false, $now);
+
+        self::assertCount(2, $product->getCharacteristicAssignments());
+        self::assertSame(['24 MP'], array_map(
+            static fn ($assignment): string => $assignment->getValue(),
+            $product->getActiveCharacteristicAssignments(),
+        ));
+    }
 }

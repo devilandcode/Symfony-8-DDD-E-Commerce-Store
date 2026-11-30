@@ -51,12 +51,79 @@ final readonly class ProductRepository implements ProductRepositoryInterface
 
     public function findBySlug(Slug $slug): ?Product
     {
-        $product = $this->entityManager->getRepository(Product::class)->findOneBy(['slug.value' => $slug->toString()]);
+        $product = $this->entityManager->createQueryBuilder()
+            ->select('product', 'category', 'parent', 'brand', 'assignments', 'characteristic', 'categoryAssignments', 'categoryCharacteristic')
+            ->from(Product::class, 'product')
+            ->join('product.category', 'category')
+            ->leftJoin('category.parent', 'parent')
+            ->join('product.brand', 'brand')
+            ->leftJoin('product.characteristicAssignments', 'assignments')
+            ->leftJoin('assignments.characteristic', 'characteristic')
+            ->leftJoin('category.characteristics', 'categoryAssignments')
+            ->leftJoin('categoryAssignments.characteristic', 'categoryCharacteristic')
+            ->where('product.slug.value = :slug')
+            ->setParameter('slug', $slug->toString())
+            ->getQuery()
+            ->getOneOrNullResult();
         if (null !== $product && !$product instanceof Product) {
             throw new LogicException('The product repository returned an unexpected entity.');
         }
 
         return $product;
+    }
+
+    public function findVisibleInCategory(int $categoryId, int $excludedProductId, int $limit): array
+    {
+        if ($limit <= 0) {
+            return [];
+        }
+
+        return $this->entityManager->createQueryBuilder()
+            ->select('product', 'brand')
+            ->from(Product::class, 'product')
+            ->join('product.brand', 'brand')
+            ->join('product.category', 'category')
+            ->leftJoin('category.parent', 'parent')
+            ->where('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('(parent.id IS NULL OR parent.is_active = true)')
+            ->andWhere('category.id = :categoryId')
+            ->andWhere('product.id <> :excludedProductId')
+            ->setParameter('categoryId', $categoryId)
+            ->setParameter('excludedProductId', $excludedProductId)
+            ->orderBy('product.pos', \SortDirection::Ascending)
+            ->addOrderBy('product.title', \SortDirection::Ascending)
+            ->addOrderBy('product.id', \SortDirection::Ascending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findVisibleInSiblingCategories(int $parentCategoryId, int $excludedCategoryId, int $limit): array
+    {
+        if ($limit <= 0) {
+            return [];
+        }
+
+        return $this->entityManager->createQueryBuilder()
+            ->select('product', 'brand')
+            ->from(Product::class, 'product')
+            ->join('product.brand', 'brand')
+            ->join('product.category', 'category')
+            ->join('category.parent', 'parent')
+            ->where('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('parent.is_active = true')
+            ->andWhere('parent.id = :parentCategoryId')
+            ->andWhere('category.id <> :excludedCategoryId')
+            ->setParameter('parentCategoryId', $parentCategoryId)
+            ->setParameter('excludedCategoryId', $excludedCategoryId)
+            ->orderBy('product.pos', \SortDirection::Ascending)
+            ->addOrderBy('product.title', \SortDirection::Ascending)
+            ->addOrderBy('product.id', \SortDirection::Ascending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     public function save(Product $product): void

@@ -1,15 +1,29 @@
 {% extends 'layouts/main.html.twig' %}
 
+{% set page = productPage.product %}
+
 {% block content %}
+    {% set product = productPage.product %}
+    {% set category = product.category %}
+    {% set inCart = cart_summary().contains(product.id) %}
+    {% set discountPercent = product.discountPercent %}
     <section class="s-line s-breadcrumbs">
         <div class="container md-pt-20 md-pb-20 pt-5">
             <div class="w-breadcrumbs-mobile-scroll-shadow">
                 <div class="w-breadcrumbs pt-10 pb-10">
-                    <a href="" class="__link">Главная</a>
+                    <a href="{{ path('index') }}" class="__link">Home</a>
                     <span class="hr"></span>
-                    <a href="" class="__link">Промежуточная страница</a>
+                    <a href="{{ path('catalog') }}" class="__link">Catalog</a>
                     <span class="hr"></span>
-                    <span class="page-name">Название страницы</span>
+                    {% if category.parentSlug is not null %}
+                        <a href="{{ path('level1', {slug: category.parentSlug}) }}" class="__link">{{ category.parentTitle }}</a>
+                        <span class="hr"></span>
+                        <a href="{{ path('level2', {parentSlug: category.parentSlug, slug: category.slug}) }}" class="__link">{{ category.title }}</a>
+                    {% else %}
+                        <a href="{{ path('level1', {slug: category.slug}) }}" class="__link">{{ category.title }}</a>
+                    {% endif %}
+                    <span class="hr"></span>
+                    <span class="page-name">{{ product.title }}</span>
                 </div>
             </div>
         </div>
@@ -27,6 +41,7 @@
                             <div class="w-image">
                                 <div class="w-absolute-content">
                                     <div class="row sm-gutters mb-10">
+                                        {# Travel-retail sticker: the catalog has no such product attribute yet.
                                         <div class="col-auto mb-10">
                                             <div class="round-sticker-default big color004 tippy-light" data-template="html_content_id_56789">
                                                 <div class="row align-items-center no-gutters">
@@ -51,6 +66,7 @@
                                             </div>
                                             
                                         </div>
+                                        #}
                                         <div class="col-auto col-sm-show">
                                             <div class="_js-desktop-content-dublicate product-page-product-sales-stickers-list">
                                             </div>
@@ -61,80 +77,24 @@
                                     <div class="w-product-main-image _js-w-fancy">
                                         <div class="w-top-slider">
                                             <div class="owl-carousel owl-product-slider">
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="assets/content/product-page-big-image.jpg">
-                                                        <img src="assets/content/product-page-big-image.jpg" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/87EDDB/fff">
-                                                        <img src="http://place-hold.it/1000x1000/87EDDB/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/F29764/fff">
-                                                        <img src="http://place-hold.it/1000x1000/F29764/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/E16D82/fff">
-                                                        <img src="http://place-hold.it/1000x1000/E16D82/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/A49CFB/fff">
-                                                        <img src="http://place-hold.it/1000x1000/A49CFB/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/87EDDB/fff">
-                                                        <img src="http://place-hold.it/1000x1000/87EDDB/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
-                                                <div class="slide">
-                                                    <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="http://place-hold.it/1200x1200/F29764/fff">
-                                                        <img src="http://place-hold.it/1000x1000/F29764/fff" alt="" class="img block">
-                                                    </a>
-                                                </div>
+                                                {% for image in product.images %}
+                                                    <div class="slide">
+                                                        <a class="block__link grouped_elements" data-fancybox="gallery" rel="product-page-images-group" href="{{ asset(image) }}">
+                                                            <img src="{{ asset(image_variant(image, 1000, 1000, 'contain')) }}" alt="{{ product.title }}" class="img block">
+                                                        </a>
+                                                    </div>
+                                                {% endfor %}
                                             </div>
                                         </div>
                                         <div class="w-bottom-slider pt-10">
                                             <div class="owl-carousel owl-product-slider-thumb">
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="assets/content/product-page-big-image.jpg" class="img block">
+                                                {% for image in product.images %}
+                                                    <div class="slide">
+                                                        <div class="w-frame">
+                                                            <img src="{{ asset(image_variant(image, 320, 320, 'contain')) }}" alt="{{ product.title }}" class="img block">
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/87EDDB/fff" class="img block">
-                                                    </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/F29764/fff" class="img block">
-                                                    </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/E16D82/fff" class="img block">
-                                                    </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/A49CFB/fff" class="img block">
-                                                    </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/87EDDB/fff" class="img block">
-                                                    </div>
-                                                </div>
-                                                <div class="slide">
-                                                    <div class="w-frame">
-                                                        <img src="http://place-hold.it/320x320/F29764/fff" class="img block">
-                                                    </div>
-                                                </div>
+                                                {% endfor %}
                                             </div>
                                         </div>
                                     </div>
@@ -148,117 +108,48 @@
                         </div>
 
                         <!-- <div class="_js-desktop-content-dublicate" data-id="product-tabs-details"> -->
+                        {% set tabs = [] %}
+                        {% if product.description is not empty %}{% set tabs = tabs|merge(['description']) %}{% endif %}
+                        {% if product.characteristics is not empty %}{% set tabs = tabs|merge(['details']) %}{% endif %}
+                        {% if tabs is not empty %}
                         <div class="_js-switchible-tabs id-tab-level_001 mt-20 md-mb-0 mb-20">
                             <div class="_js-w-tabs id-tab-level_001">
                                 <div class="w-default-tabs _h6 semibold">
                                     <div class="row">
-                                        <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
-                                            <a href="" class="tab__link _js-change-tab _active" data-tabs-id="id-tab-level_001">Описание</a> 
-                                        </div>
-                                        <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
-                                            <a href="" class="tab__link _js-change-tab" data-tabs-id="id-tab-level_001">Композиция</a>
-                                        </div>
-                                        <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
-                                            <a href="" class="tab__link _js-change-tab" data-tabs-id="id-tab-level_001">Детали</a>
-                                        </div>
+                                        {% for tab in tabs %}
+                                            <div class="col-lg-auto col-md-4 col-auto col _js-parent-element id-tab-level_001">
+                                                <a href="" class="tab__link _js-change-tab{% if loop.first %} _active{% endif %}" data-tabs-id="id-tab-level_001">{{ tab == 'description' ? 'Описание' : 'Детали' }}</a>
+                                            </div>
+                                        {% endfor %}
                                     </div>
                                 </div>
                                 <div class="_js-w-tabs-content id-tab-level_001">
-                                    <div class="_js-tab-content id-tab-level_001 _active">
-                                        <div class="pt-20">
-                                            <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
-                                                <p>Супер-гель фиксатор создаст долговременную укладку для бровей с эффектом ламинирования до 48 часов. Супертонкая щеточка подстраивается под каждый волосок и придает бровям идеальную форму. </p>					 
-                                                <ul>
-                                                    <li><b>Пантенол - провитамин В5: </b> Смягчает, успокаивает и увлажняет кожу, усиливает регенерацию клеток. Обладает восстанавливающими, успокаивающими, увлажняющими свойствами. </li>
-                                                    <li><b>Глицерин: </b> Предотвращает обезвоживание и шелушение кожи. Благодаря своим антисептическим и успокаивающим свойствам, снимает дискомфорт и раздражение.</li>
-                                                    <li><b>Полимеры: </b> Дают долгую и сильную фиксацию.</li>
-                                                </ul>
-                                            </article>
+                                    {% for tab in tabs %}
+                                        <div class="_js-tab-content id-tab-level_001{% if loop.first %} _active{% endif %}">
+                                            <div class="pt-20">
+                                                <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
+                                                    {% if tab == 'description' %}
+                                                        <p>{{ product.description|nl2br }}</p>
+                                                    {% else %}
+                                                        <table style="width: 100%">
+                                                            <tbody>
+                                                                {% for characteristic in product.characteristics %}
+                                                                    <tr>
+                                                                        <td><b>{{ characteristic.title }}</b></td>
+                                                                        <td>{{ characteristic.value }}{% if characteristic.measure is not empty %} {{ characteristic.measure }}{% endif %}</td>
+                                                                    </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    {% endif %}
+                                                </article>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="_js-tab-content id-tab-level_001">
-                                        <div class="pt-20">
-                                            <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
-                                                <p><b>Это текстовый блок</b></p>
-                                                <p>в админке будет небольшой редактор, на подобии ворда, в котором вы сможете заполнять информацию в каждый из табов товара: "Описание, Композиция, Детали"</p>
-                                                <p>там будет разный функционал, визуального оформления:</p>
-                                                <h5>Можете посмотреть в табе "Детали"</h5>
-                                                <!-- <p>Композиция</p> -->
-                                            </article>
-                                        </div>
-                                    </div>
-                                    <div class="_js-tab-content id-tab-level_001">
-                                        <div class="pt-20">
-                                            <article class="article _h6 _js-article-table-mobile-scroll md-mb-20 mb-0">
-                                                <h2>Заголовок h2</h2>
-                                                <h3>Заголовок h3</h3>
-                                                <h4>Заголовок h4</h4>
-                                                <h5>Заголовок h5</h5>
-                                                <h6>Заголовок h6</h6>
-                                                <br>
-                                                <p>
-                                                    <a class="block__link grouped_elements" data-fancybox="fancy001" rel="" href="http://place-hold.it/400x300/a2b5f0/738ee1" title="Изображение 2"><img src="http://place-hold.it/400x300/a2b5f0/738ee1" alt="Изображение 2"></a>
-                                                    <i>Подпись изображения курсивом</i>
-                                                </p>
-                                                <br>
-                                                <blockquote>
-                                                    Цитата. Nullam bibendum erat mi, pharetra scelerisque risus commodo at.
-                                                </blockquote>
-                                                <p>Lorem Ipsum is simply <a href="">dummy text</a> of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries.<br>
-                                                But also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
-                                                <br>
-                                                <p><b>Нумерованный список перечислений</b></p>
-                                                <ol>
-                                                    <li>Пункт нумерованного списка перечислений</li>
-                                                    <li>Пункт нумерованного списка перечислений</li>
-                                                    <li>Пункт нумерованного списка перечислений</li>
-                                                </ol>
-                                                <br>
-                                                <p><b>Cписок перечислений</b></p>			
-                                                <ul>
-                                                    <li>Пункт списка перечислений</li>
-                                                    <li>Пункт списка перечислений</li>
-                                                    <li>Пункт списка перечислений</li>
-                                                </ul>
-                                                <br>
-                                                <hr>
-                                                <br>
-                                                <table style="width: 100%">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Заголовок</th>
-                                                            <th>Заголовок</th>
-                                                            <th>Заголовок</th>
-                                                            <th>Заголовок</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr>
-                                                            <td><b>1.</b> Содержимое ячейки</td>
-                                                            <td><a href="">Содержимое ячейки ссылка</a></td>
-                                                            <td>Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b>2.</b> Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b>3.</b> Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                            <td>Содержимое ячейки</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </article>
-                                        </div>
-                                    </div>
+                                    {% endfor %}
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
                         <!-- </div> -->
                     </div>
                     <div class="col-xl-5 col-md-6 col-12 col">
@@ -267,29 +158,44 @@
                                 <div class="_js-desktop-content-dublicate" data-id="product-page-product-sales-stickers-list">
                                     <div class="w-product-sales-stickers-list">
                                         <div class="row sm-gutters mb-10">
-                                            <div class="col-auto mb-10">
-                                                <div class="round-sticker-default medium color001">
-                                                    NEW
+                                            {% if product.isNew %}
+                                                <div class="col-auto mb-10">
+                                                    <div class="round-sticker-default medium color001">
+                                                        NEW
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-auto mb-10">
-                                                <div class="round-sticker-default medium color002">
-                                                    20%						
+                                            {% endif %}
+                                            {% if discountPercent is not null %}
+                                                <div class="col-auto mb-10">
+                                                    <div class="round-sticker-default medium color002">
+                                                        {{ discountPercent }}%
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-auto mb-10">
-                                                <div class="round-sticker-default medium color003">
-                                                    ХИТ
+                                            {% endif %}
+                                            {% if product.isHit %}
+                                                <div class="col-auto mb-10">
+                                                    <div class="round-sticker-default medium color003">
+                                                        ХИТ
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            {% endif %}
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="category-text-tag mb-5 col-md-hide"><div class="_js-desktop-content-dublicate" data-id="product-page-product-type">Сумка</div></div>
+                            <div class="category-text-tag mb-5 col-md-hide"><div class="_js-desktop-content-dublicate" data-id="product-page-product-type">{{ category.title }}</div></div>
                             <div class="pagetitle _h2 fontCor semibold color-dblue semibold mb-10 col-md-hide">
-                                <div class="_js-desktop-content-dublicate" data-id="product-page-pagetitle">Clarins Lip Comfort Oil Lip Gloss N1 Red</div>
+                                <div class="_js-desktop-content-dublicate" data-id="product-page-pagetitle">{{ product.h1 ?? product.title }}</div>
                             </div>
+                            <div class="mb-20">
+                                <div class="mb-5">Бренд: <span class="color-gray">{{ product.brandTitle }}</span></div>
+                                {% for characteristic in product.characteristics %}
+                                    <div class="mb-5">{{ characteristic.title }}: <span class="color-gray">{{ characteristic.value }}{% if characteristic.measure is not empty %} {{ characteristic.measure }}{% endif %}</span></div>
+                                {% endfor %}
+                                <div class="mb-5">Наличие: <span class="color-gray">{{ product.isInStock ? 'В наличии' : 'Нет в наличии' }}</span></div>
+                            </div>
+
+                            {# Colour and volume switchers select product variants, which the catalog does not model yet.
                             <div class="mb-20">
                                 <div class="mb-5">Цвет: <span class="color-gray">SANGRIA</span></div>
                                 <div class="w-product-features-switcher w-colors-switcher-list">
@@ -375,6 +281,7 @@
                                     </div>										
                                 </div>
                             </div>
+                            #}
 
                             <!-- <div class="mb-20">
                                 <div class="mb-5">Цвет: <span class="color-gray">1W - Fair Warm</span></div>
@@ -399,30 +306,38 @@
                             <div class="w-price">
                                 <div class="row align-items-end xl-md-gutters sm-gutters">
                                     <div class="col-auto mb-10">
-                                        <div class="price _h2 static bold">2 500.00 BYN</div>
+                                        <div class="price _h2 static bold">{{ product.priceMinorUnits|money(product.currencyCode) }}</div>
                                     </div>
-                                    <div class="col-auto mb-10">
-                                        <div class="price _h2 line-through color-gray  static">2 500.00 BYN</div>
-                                        <!-- <div class="price old _h5 static color-gray line-through">886.00 BYN</div> -->
-                                    </div>
+                                    {% if product.oldPriceMinorUnits is not null %}
+                                        <div class="col-auto mb-10">
+                                            <div class="price _h2 line-through color-gray  static">{{ product.oldPriceMinorUnits|money(product.currencyCode) }}</div>
+                                        </div>
+                                    {% endif %}
                                 </div>
                             </div>
 
-                            <div class="w-product-page-to-cart-group">
+                            <div class="w-product-page-to-cart-group _js-product-to-cart">
+                                {% if product.isInStock and not inCart %}
                                 <div class="_js-pcscontrolls pcscontrolls mb-10">
                                     <a class="btn fcm left minus _js-b-minus">
                                         <svg width="20" height="20" viewBox="0 0 34 5" xmlns="http://www.w3.org/2000/svg"><path d="M0.333496 2.75008C0.333496 2.19755 0.55299 1.66764 0.943691 1.27694C1.33439 0.886241 1.8643 0.666748 2.41683 0.666748H31.5835C32.136 0.666748 32.6659 0.886241 33.0566 1.27694C33.4473 1.66764 33.6668 2.19755 33.6668 2.75008C33.6668 3.30262 33.4473 3.83252 33.0566 4.22322C32.6659 4.61392 32.136 4.83341 31.5835 4.83341H2.41683C1.8643 4.83341 1.33439 4.61392 0.943691 4.22322C0.55299 3.83252 0.333496 3.30262 0.333496 2.75008Z"></path></svg>
                                     </a>
-                                    <input type="text" value="1" class="input__default">
+                                    <input type="text" value="1" class="input__default" data-product-id="{{ product.id }}" data-max="{{ product.availableUnits }}">
                                     <a class="btn fcm right plus _js-b-plus">
                                         <svg width="20" height="20" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><path d="M0 17.0833C0 16.5308 0.219494 16.0009 0.610195 15.6102C1.0009 15.2195 1.5308 15 2.08333 15H31.25C31.8025 15 32.3324 15.2195 32.7231 15.6102C33.1138 16.0009 33.3333 16.5308 33.3333 17.0833C33.3333 17.6359 33.1138 18.1658 32.7231 18.5565C32.3324 18.9472 31.8025 19.1667 31.25 19.1667H2.08333C1.5308 19.1667 1.0009 18.9472 0.610195 18.5565C0.219494 18.1658 0 17.6359 0 17.0833Z"></path><path d="M17.0833 0C17.6359 0 18.1658 0.219493 18.5565 0.610194C18.9472 1.00089 19.1667 1.5308 19.1667 2.08333V31.25C19.1667 31.8025 18.9472 32.3324 18.5565 32.7231C18.1658 33.1138 17.6359 33.3333 17.0833 33.3333C16.5308 33.3333 16.0009 33.1138 15.6102 32.7231C15.2195 32.3324 15 31.8025 15 31.25V2.08333C15 1.5308 15.2195 1.00089 15.6102 0.610194C16.0009 0.219493 16.5308 0 17.0833 0Z"></path></svg>
                                     </a>
                                 </div>
+                                {% endif %}
                                 <div class="mb-10">
                                     <div class="row row-to-cart-btn sm-gutters">
                                         <div class="col-cart-btn col">
-                                            <button class="button block btn-to-cart _active">В КОРЗИНЕ</button>
-                                            <!-- <button class="button block">ДОБАВИТЬ В КОРЗИНУ</button> -->
+                                            {% if inCart %}
+                                                <a href="{{ path('cart.index') }}" class="button block btn-to-cart _active">В КОРЗИНЕ</a>
+                                            {% elseif product.isInStock %}
+                                                <button type="button" class="button block _js-preview-add-to-cart" data-product-id="{{ product.id }}" data-in-cart-label="В КОРЗИНЕ">ДОБАВИТЬ В КОРЗИНУ</button>
+                                            {% else %}
+                                                <button type="button" class="button block" disabled>НЕТ В НАЛИЧИИ</button>
+                                            {% endif %}
                                         </div>
                                         <div class="col-fav-btn col">
                                             <label class="pointer fav-btn" title="В избранное">
@@ -451,550 +366,32 @@
         </div>
     </section>
 
+    {% if productPage.relatedProducts is not empty %}
     <section class="s-line s-items-slider">
         <div class="container pb-60">
             <div class="_h2 upper fontCor semibold color-dblue align-center xl-mb-45 md-mb-30 mb-20">
                 наши рекомендации
             </div>
             <div class="owl-carousel owl-products-more-slider">
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                    <div class="round-sticker-default color001 mb-5">
-                                        NEW
-                                    </div>
-                                    <div class="round-sticker-default color002 mb-5">
-                                        %
-                                    </div>
-                                    <div class="round-sticker-default color003 mb-5">
-                                        ХИТ
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart _active" title="В корзине">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden" checked>
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                    <div class="round-sticker-default big color004 tippy-light" data-template="html_content_id_125">
-                                        <div class="row align-items-center no-gutters">
-                                            <div class="col-12 col">
-                                                TRAVEL <br>
-                                                RETAIL
-                                            </div>
-                                        </div>
-                                        <div id="html_content_id_125" class="hidden">
-                                            Можно приобрести при наличии билета
-                                        </div>
-                                    </div>
-                                </div>									
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="assets/content/product-small-image001.jpg" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort Oil Lip Gloss N1 Red</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <div class="price old color-gray line-through">886.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col col-counter">
-                                        +3
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: #eda305;"></div>
-                                    </div>										
-                                </div>
-                            </div>
+                {% for related in productPage.relatedProducts %}
+                    <div class="slide">
+                        <div class="w-catalog-list-item-frame">
+                            {% include 'catalog/preview.html.twig' with {product: {
+                                id: related.id,
+                                slug: related.slug,
+                                title: related.title,
+                                brandTitle: related.brandTitle,
+                                image: related.image,
+                                price: related.priceMinorUnits|money(related.currencyCode),
+                                oldPrice: related.oldPriceMinorUnits is null ? null : related.oldPriceMinorUnits|money(related.currencyCode),
+                                isNew: related.isNew,
+                                isHit: related.isHit,
+                            }} only %}
                         </div>
                     </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                    <div class="round-sticker-default color001 mb-5">
-                                        NEW
-                                    </div>
-                                    <div class="round-sticker-default color002 mb-5">
-                                        %
-                                    </div>
-                                    <div class="round-sticker-default color003 mb-5">
-                                        ХИТ
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                    <div class="round-sticker-default big color004 tippy-light" data-template="html_content_id_325">
-                                        <div class="row align-items-center no-gutters">
-                                            <div class="col-12 col">
-                                                TRAVEL <br>
-                                                RETAIL
-                                            </div>
-                                        </div>
-                                        <div id="html_content_id_325" class="hidden">
-                                            Можно приобрести при наличии билета
-                                        </div>
-                                    </div>
-                                </div>									
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="assets/content/product-small-image002.jpg" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide">
-                    <div class="w-catalog-list-item-frame">
-                        <div class="frame">
-                            <div class="w-image">
-                                <div class="w-absolute-content top-left">
-                                </div>
-                                <div class="w-absolute-content top-right">
-                                    <div class="item pb-10">
-                                        <a href="" class="mobile-btn__link fcm cart" title="В корзину">
-                                            <svg width="25" height="22" viewBox="0 0 25 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="inset" d="M1.91255 6.90368C1.96215 6.3911 2.39292 6 2.9079 6H21.6207C22.1236 6 22.5482 6.37335 22.6125 6.87203L24.3545 20.372C24.4316 20.9702 23.9658 21.5 23.3627 21.5H1.60145C1.0111 21.5 0.549231 20.9913 0.606096 20.4037L1.91255 6.90368Z"/><path d="M24.461 20.2309L22.8456 6.63715C22.8064 6.30497 22.646 5.99894 22.3952 5.77761C22.1444 5.55628 21.8208 5.43518 21.4863 5.4375H17.2201V4.98438C17.2201 3.66244 16.695 2.39464 15.7602 1.45989C14.8255 0.525138 13.5577 0 12.2357 0C10.9138 0 9.64599 0.525138 8.71123 1.45989C7.77648 2.39464 7.25135 3.66244 7.25135 4.98438V5.4375H2.98404C2.64955 5.43518 2.32595 5.55628 2.07515 5.77761C1.82435 5.99894 1.66396 6.30497 1.62467 6.63715L0.00927397 20.2309C-0.0130296 20.4209 0.00500534 20.6134 0.0622002 20.7959C0.119395 20.9784 0.214462 21.1468 0.341188 21.2901C0.470306 21.4352 0.628767 21.5512 0.806088 21.6305C0.983408 21.7098 1.17554 21.7505 1.36978 21.75H23.1017C23.2955 21.7502 23.4872 21.7093 23.6641 21.6301C23.841 21.5508 23.9991 21.4349 24.128 21.2901C24.2549 21.1469 24.3502 20.9786 24.4076 20.796C24.465 20.6135 24.4832 20.4209 24.461 20.2309ZM8.1576 4.98438C8.1576 3.90279 8.58725 2.8655 9.35205 2.10071C10.1168 1.33591 11.1541 0.90625 12.2357 0.90625C13.3173 0.90625 14.3546 1.33591 15.1194 2.10071C15.8842 2.8655 16.3138 3.90279 16.3138 4.98438V5.4375H8.1576V4.98438ZM23.4506 20.6886C23.4068 20.7378 23.3531 20.7771 23.2929 20.8039C23.2327 20.8306 23.1675 20.8442 23.1017 20.8438H1.36978C1.30393 20.8442 1.23873 20.8306 1.17855 20.8039C1.11838 20.7771 1.06462 20.7378 1.02088 20.6886C0.977951 20.6418 0.945613 20.5863 0.926065 20.5259C0.906516 20.4655 0.900216 20.4016 0.907595 20.3385L2.52185 6.74477C2.53469 6.63384 2.58804 6.53155 2.67167 6.45754C2.7553 6.38353 2.86331 6.34301 2.97498 6.34375H7.25135V9.51563C7.25135 9.6358 7.29908 9.75106 7.38406 9.83604C7.46904 9.92101 7.58429 9.96875 7.70447 9.96875C7.82465 9.96875 7.9399 9.92101 8.02488 9.83604C8.10986 9.75106 8.1576 9.6358 8.1576 9.51563V6.34375H16.3138V9.51563C16.3138 9.6358 16.3616 9.75106 16.4466 9.83604C16.5315 9.92101 16.6468 9.96875 16.767 9.96875C16.8871 9.96875 17.0024 9.92101 17.0874 9.83604C17.1724 9.75106 17.2201 9.6358 17.2201 9.51563V6.34375H21.4874C21.6 6.3416 21.7094 6.38148 21.7943 6.45563C21.8791 6.52977 21.9333 6.63285 21.9462 6.74477L23.5605 20.3385C23.5683 20.4013 23.5625 20.4651 23.5436 20.5255C23.5246 20.5859 23.4929 20.6415 23.4506 20.6886Z" fill="#5F5F5F"/></svg>
-                                        </a>
-                                    </div>
-                                    <div class="item">
-                                        <label class="pointer block" title="В избранное">
-                                            <input type="checkbox" class="selector hidden">
-                                            <div class="custom">
-                                                <div class="icon fav">
-                                                    <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">
-                                                    <path class="border" d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-                                                    <path class="inset" d="m471.382812 44.578125c-26.503906-28.746094-62.871093-44.578125-102.410156-44.578125-29.554687 0-56.621094 9.34375-80.449218 27.769531-12.023438 9.300781-22.917969 20.679688-32.523438 33.960938-9.601562-13.277344-20.5-24.660157-32.527344-33.960938-23.824218-18.425781-50.890625-27.769531-80.445312-27.769531-39.539063 0-75.910156 15.832031-102.414063 44.578125-26.1875 28.410156-40.613281 67.222656-40.613281 109.292969 0 43.300781 16.136719 82.9375 50.78125 124.742187 30.992188 37.394531 75.535156 75.355469 127.117188 119.3125 17.613281 15.011719 37.578124 32.027344 58.308593 50.152344 5.476563 4.796875 12.503907 7.4375 19.792969 7.4375 7.285156 0 14.316406-2.640625 19.785156-7.429687 20.730469-18.128907 40.707032-35.152344 58.328125-50.171876 51.574219-43.949218 96.117188-81.90625 127.109375-119.304687 34.644532-41.800781 50.777344-81.4375 50.777344-124.742187 0-42.066407-14.425781-80.878907-40.617188-109.289063zm0 0"></path>
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="w-absolute-content bottom-left">
-                                </div>
-                                <div class="image">
-                                    <a href="" class="block__link image__link">
-                                        <img src="http://place-hold.it/350x350" alt="" class="img block">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="color-gray mt-5">Масло-блеск для губ</div>
-                            <div class="name _h5 semibold mt-5">
-                                <a href="" class="color-black no-underline"><span class="dashed dash">Clarins Lip Comfort</span></a>
-                            </div>
-                            <div class="w-price mt-5">
-                                <div class="row align-items-end sm-gutters">
-                                    <div class="col-auto">
-                                        <div class="price _h5 static semibold color-dblue">865.00 BYN</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-colors-list mt-5">
-                                <div class="row no-gutters justify-content-end align-items-center flex-row-reverse">
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: red;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: blue;"></div>
-                                    </div>
-                                    <div class="col-auto col">
-                                        <div class="color-roll" style="background-color: green;"></div>
-                                    </div>									
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
+    {% endif %}
 {% endblock %}

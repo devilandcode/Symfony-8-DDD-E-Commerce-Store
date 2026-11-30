@@ -259,6 +259,12 @@ class Category
         return $this->is_active;
     }
 
+    /** A category is visible on the storefront only while it and every ancestor are active. */
+    public function isVisible(): bool
+    {
+        return $this->is_active && (null === $this->parent || $this->parent->isVisible());
+    }
+
     public function getCreatedAt(): \DateTime
     {
         return $this->created_at;

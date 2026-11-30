@@ -64,13 +64,16 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
             ->select('brand.id AS id', 'brand.title AS title', 'brand.pos AS position')
             ->from(Brand::class, 'brand')
             ->join('brand.products', 'product')
+            ->join('product.category', 'category')
+            ->leftJoin('category.parent', 'categoryParent')
             ->where('brand.is_active = true')
             ->andWhere('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)')
             ->distinct();
 
         if (null !== $categorySlug) {
             $queryBuilder
-                ->join('product.category', 'category')
                 ->andWhere('category.slug.value = :categorySlug')
                 ->setParameter('categorySlug', $categorySlug);
         }
@@ -167,6 +170,7 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
                 ->select(
                     'product.id AS id',
                     'product.title AS title',
+                    'product.slug.value AS slug',
                     'brand.title AS brandTitle',
                     'product.image AS image',
                     'product.price.minorUnits AS priceMinorUnits',
@@ -201,7 +205,10 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
             ->from(Product::class, 'product')
             ->join('product.brand', 'brand')
             ->join('product.category', 'category')
-            ->where('product.isActive = true');
+            ->leftJoin('category.parent', 'categoryParent')
+            ->where('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)');
 
         if (null !== $categorySlug) {
             $queryBuilder
@@ -281,6 +288,7 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
                 : $this->priceFormatter->format((int) $row['oldPriceMinorUnits'], $currencyCode),
             isNew: (bool) $row['isNew'],
             isHit: (bool) $row['isHit'],
+            slug: (string) $row['slug'],
         );
     }
 }

@@ -31,6 +31,19 @@ final class FindChildCategoryHandlerTest extends TestCase
         self::assertSame('Parent', $result->parentTitle);
     }
 
+    public function testItRejectsAChildOfAnInactiveParent(): void
+    {
+        $now = new \DateTime();
+        $parent = Category::create('Parent', new Slug('parent'), null, null, 0, null, null, null, null, 0, false, $now);
+        $child = Category::create('Child', new Slug('child'), null, $parent, 1, null, null, null, null, 0, true, $now);
+        $repository = $this->createStub(CategoryRepositoryInterface::class);
+        $repository->method('findBySlug')->willReturn($child);
+
+        $this->expectException(CategoryNotFoundException::class);
+
+        (new FindChildCategoryHandler($repository))(new Slug('parent'), new Slug('child'));
+    }
+
     public function testItRejectsACategoryWithADifferentParent(): void
     {
         $now = new \DateTime();

@@ -97,6 +97,7 @@ final class HomePageTemplateTest extends KernelTestCase
                 oldPrice: null,
                 isNew: true,
                 isHit: false,
+                slug: 'new-product',
             ),
         ], [
             new HomePageProductView(
@@ -108,6 +109,7 @@ final class HomePageTemplateTest extends KernelTestCase
                 oldPrice: '50.00 EUR',
                 isNew: false,
                 isHit: true,
+                slug: 'hit-product',
             ),
         ], [
             new HomePageBrandView('Popular brand', $this->createUploadedImage('brands')),

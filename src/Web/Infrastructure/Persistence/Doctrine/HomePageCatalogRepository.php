@@ -74,6 +74,7 @@ final readonly class HomePageCatalogRepository implements HomePageCatalogQueryIn
             ->select(
                 'product.id AS id',
                 'product.title AS title',
+                'product.slug.value AS slug',
                 'brand.title AS brandTitle',
                 'product.image AS image',
                 'product.price.minorUnits AS priceMinorUnits',
@@ -84,7 +85,11 @@ final readonly class HomePageCatalogRepository implements HomePageCatalogQueryIn
             )
             ->from(Product::class, 'product')
             ->join('product.brand', 'brand')
+            ->join('product.category', 'category')
+            ->leftJoin('category.parent', 'categoryParent')
             ->where('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)')
             ->andWhere($flagCondition)
             ->orderBy('product.pos', \SortDirection::Ascending)
             ->addOrderBy('product.title', \SortDirection::Ascending)
@@ -104,6 +109,7 @@ final readonly class HomePageCatalogRepository implements HomePageCatalogQueryIn
                     : $this->priceFormatter->format((int) $row['oldPriceMinorUnits'], (string) $row['currencyCode']),
                 isNew: (bool) $row['isNew'],
                 isHit: (bool) $row['isHit'],
+                slug: (string) $row['slug'],
             ),
             $rows,
         );

@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="image">
-            <a href="" class="block__link image__link">
+            <a href="{{ path('product', {slug: product.slug}) }}" class="block__link image__link">
                 {% if product.image is not empty %}
                     <img src="{{ asset(image_variant(product.image, 400, 400, 'contain')) }}" alt="{{ product.title }}" class="img block">
                 {% endif %}
@@ -45,7 +45,7 @@
     </div>
     <div class="color-gray mt-5">{{ product.brandTitle }}</div>
     <div class="name _h5 semibold mt-5">
-        <a href="" class="color-black no-underline"><span class="color-black">{{ product.title }}</span></a>
+        <a href="{{ path('product', {slug: product.slug}) }}" class="color-black no-underline"><span class="color-black">{{ product.title }}</span></a>
     </div>
     <div class="w-price mt-5">
         <div class="row align-items-end sm-gutters">
