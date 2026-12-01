@@ -32,6 +32,17 @@ interface ProductRepositoryInterface
      */
     public function findVisibleInSiblingCategories(int $parentCategoryId, int $excludedCategoryId, int $limit): array;
 
+    /**
+     * Loads the products and locks their rows (SELECT ... FOR UPDATE) until the surrounding transaction ends,
+     * in ascending id order so concurrent callers cannot deadlock. Must run inside a transaction.
+     * Missing ids are absent from the result.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, Product> indexed by product id
+     */
+    public function lockByIds(array $ids): array;
+
     public function save(Product $product): void;
 
     public function delete(Product $product): void;

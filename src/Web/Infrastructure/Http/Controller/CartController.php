@@ -5,16 +5,24 @@ declare(strict_types=1);
 namespace App\Web\Infrastructure\Http\Controller;
 
 use App\Cart\Application\FrontUseCases\AddToCart\AddToCartHandler;
+use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
+use App\Cart\Application\FrontUseCases\Output\CartDTO;
 use App\Cart\Application\FrontUseCases\RemoveFromCart\RemoveFromCartHandler;
 use App\Cart\Application\FrontUseCases\UpdateCartItemQuantity\UpdateCartItemQuantityHandler;
+use App\Web\Application\CartPage\CartSummaryComposer;
 use App\Web\Application\CartPage\Handler\GetCartPageHandler;
+use App\Web\Application\CartPage\Output\CartSummaryView;
+use App\Web\Infrastructure\Http\Form\Checkout\CheckoutFormFactory;
 use App\Web\Infrastructure\Http\Presenter\CartChangePresenter;
 use App\Web\Infrastructure\Http\Request\AddToCartParameters;
+use App\Web\Infrastructure\Http\Request\ApplyPromoCodeParameters;
 use App\Web\Infrastructure\Http\Request\MapAddToCartPayload;
+use App\Web\Infrastructure\Http\Request\MapApplyPromoCodePayload;
 use App\Web\Infrastructure\Http\Request\MapRemoveFromCartPayload;
 use App\Web\Infrastructure\Http\Request\MapUpdateCartItemPayload;
 use App\Web\Infrastructure\Http\Request\RemoveFromCartParameters;
 use App\Web\Infrastructure\Http\Request\UpdateCartItemParameters;
+use App\Web\Infrastructure\Session\AppliedPromoCodeStorage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,22 +33,30 @@ final class CartController extends AbstractController
 {
     public const string CSRF_TOKEN_ID = 'app';
     public const string CSRF_HEADER = 'X-CSRF-Token';
+    public const string SUMMARY_TEMPLATE = 'cart/_summary.html.twig';
 
     public function __construct(
         private readonly AddToCartHandler $addToCart,
         private readonly UpdateCartItemQuantityHandler $updateCartItemQuantity,
         private readonly RemoveFromCartHandler $removeFromCart,
         private readonly GetCartPageHandler $getCartPage,
+        private readonly GetCartHandler $getCart,
+        private readonly CartSummaryComposer $composeSummary,
         private readonly CartChangePresenter $presenter,
+        private readonly CheckoutFormFactory $checkoutForms,
+        private readonly AppliedPromoCodeStorage $promoCodes,
     ) {
     }
 
     #[Route('/cart', name: 'cart.index', methods: ['GET'])]
     public function getIndex(): Response
     {
-        $cartPage = ($this->getCartPage)();
+        $cartPage = ($this->getCartPage)($this->promoCodes->get());
 
-        return $this->render('cart.html.twig', compact('cartPage'));
+        return $this->render('cart.html.twig', [
+            'cartPage' => $cartPage,
+            'checkoutForm' => $this->checkoutForms->create($cartPage)->createView(),
+        ]);
     }
 
     #[Route('/cart/add', name: 'cart.add', methods: ['POST'])]
@@ -62,7 +78,7 @@ final class CartController extends AbstractController
     {
         $result = ($this->updateCartItemQuantity)($parameters->toDto());
 
-        return $this->json($this->presenter->presentUpdate($result, $parameters->productId));
+        return $this->json($this->presenter->presentUpdate($result, $parameters->productId, $this->renderSummary($result->cart)));
     }
 
     #[Route('/cart/remove', name: 'cart.remove', methods: ['DELETE'])]
@@ -71,6 +87,53 @@ final class CartController extends AbstractController
     {
         $result = ($this->removeFromCart)($parameters->toDto());
 
-        return $this->json($this->presenter->presentRemoval($result, $parameters->productId));
+        return $this->json($this->presenter->presentRemoval($result, $parameters->productId, $this->renderSummary($result->cart)));
+    }
+
+    /** Validates the promo code on the server and answers with the re-rendered order summary fragment only. */
+    #[Route('/cart/promo', name: 'cart.promo', methods: ['POST'])]
+    #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'POST', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function applyPromoCode(#[MapApplyPromoCodePayload] ApplyPromoCodeParameters $parameters): JsonResponse
+    {
+        $code = trim($parameters->code);
+        $cart = ($this->getCart)();
+        $summary = ($this->composeSummary)($cart, $code);
+
+        if ('' === $code) {
+            $this->promoCodes->forget();
+
+            return $this->promoResponse(true, 'The promo code was removed.', $summary);
+        }
+
+        if ($summary->promo->rejected) {
+            $this->promoCodes->forget();
+
+            return $this->promoResponse(false, 'The promo code is invalid or no longer active.', $summary, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $this->promoCodes->remember($code);
+
+        return $this->promoResponse(
+            true,
+            sprintf('Promo code "%s" applied: %d%% off.', $summary->promo->code, $summary->promo->percentage),
+            $summary,
+        );
+    }
+
+    private function promoResponse(bool $success, string $message, CartSummaryView $summary, int $status = Response::HTTP_OK): JsonResponse
+    {
+        return $this->json([
+            'success' => $success,
+            'message' => $message,
+            'promoApplied' => $summary->promo->isApplied(),
+            'summaryHtml' => $this->renderView(self::SUMMARY_TEMPLATE, ['summary' => $summary]),
+        ], $status);
+    }
+
+    private function renderSummary(CartDTO $cart): string
+    {
+        return $this->renderView(self::SUMMARY_TEMPLATE, [
+            'summary' => ($this->composeSummary)($cart, $this->promoCodes->get()),
+        ]);
     }
 }

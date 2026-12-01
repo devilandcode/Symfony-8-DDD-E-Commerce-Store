@@ -1,0 +1,116 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% form_theme statusForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
+{% form_theme detailsForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
+{% form_theme itemsForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
+
+{% block content_title %}Order {{ order.number }}{% endblock %}
+
+{% block main %}
+    {% set currency = order.currencyCode %}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
+    {% endfor %}
+
+    <p><a href="{{ path('admin_orders_index') }}">&larr; Back to orders</a></p>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <h2 class="h5">Summary</h2>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><th scope="row">Status</th><td><span class="badge badge-secondary _js-order-status">{{ order.status.label }}</span></td></tr>
+                    <tr><th scope="row">Placed</th><td>{{ order.createdAt|date('Y-m-d H:i') }}</td></tr>
+                    <tr><th scope="row">Updated</th><td>{{ order.updatedAt|date('Y-m-d H:i') }}</td></tr>
+                    <tr><th scope="row">Customer account</th><td>{{ order.customerId is null ? 'Guest' : '#' ~ order.customerId }}</td></tr>
+                    <tr><th scope="row">Recipient</th><td>{{ order.firstName }} {{ order.lastName }}, {{ order.phone }}, {{ order.email }}</td></tr>
+                    <tr><th scope="row">Pickup point</th><td>{{ order.pickupPointName }}: {{ order.pickupPointAddress }}</td></tr>
+                    <tr><th scope="row">Payment</th><td>On receipt</td></tr>
+                    <tr><th scope="row">Comment</th><td>{{ order.comment ?? '—' }}</td></tr>
+                </tbody>
+            </table>
+
+            <h2 class="h5 mt-4">Items</h2>
+            {{ form_start(itemsForm) }}
+                {{ form_errors(itemsForm) }}
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col" class="text-end">Unit price</th>
+                            <th scope="col" style="width: 8rem;">Quantity</th>
+                            <th scope="col" class="text-end">Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                            <tr>
+                                <td>{{ item.title }} <span class="text-muted">#{{ item.productId }}</span></td>
+                                <td class="text-end text-nowrap">
+                                    {% if item.unitOldPriceMinorUnits is not null %}
+                                        <s class="text-muted">{{ item.unitOldPriceMinorUnits|minor_units_amount(currency) }}</s>
+                                    {% endif %}
+                                    {{ item.unitPriceMinorUnits|minor_units_amount(currency) }} {{ currency }}
+                                </td>
+                                <td>
+                                    {% if order.canChangeItems %}
+                                        {{ form_widget(itemsForm.quantities[item.productId]) }}
+                                        {{ form_errors(itemsForm.quantities[item.productId]) }}
+                                    {% else %}
+                                        {{ item.quantity }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">{{ item.lineTotalMinorUnits|minor_units_amount(currency) }} {{ currency }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><th colspan="3" class="text-end">Products cost</th><td class="text-end text-nowrap">{{ order.productsTotalMinorUnits|minor_units_amount(currency) }} {{ currency }}</td></tr>
+                        <tr><th colspan="3" class="text-end">Discount</th><td class="text-end text-nowrap">{{ order.productDiscountMinorUnits|minor_units_amount(currency) }} {{ currency }}</td></tr>
+                        {% if order.promoCode is not null %}
+                            <tr><th colspan="3" class="text-end">Promo code {{ order.promoCode }}{% if order.promoTitle %} ({{ order.promoTitle }}){% endif %}, {{ order.promoPercentage }}%</th><td class="text-end text-nowrap">{{ order.promoDiscountMinorUnits|minor_units_amount(currency) }} {{ currency }}</td></tr>
+                        {% endif %}
+                        <tr><th colspan="3" class="text-end">Total</th><td class="text-end text-nowrap fw-bold _js-order-total">{{ order.totalMinorUnits|minor_units_amount(currency) }} {{ currency }}</td></tr>
+                    </tfoot>
+                </table>
+
+                {% if order.canChangeItems %}
+                    <p class="text-muted small">Set a quantity to 0 to remove an item. Stock is adjusted by the difference. The last item cannot be removed: cancel the order instead.</p>
+                    <div class="row">
+                        <div class="col-md-8">{{ form_row(itemsForm.addProductId) }}</div>
+                        <div class="col-md-4">{{ form_row(itemsForm.addQuantity) }}</div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save items</button>
+                    {{ form_end(itemsForm) }}
+                {% else %}
+                    <p class="text-muted small">Items can only be changed while the order is New or Confirmed.</p>
+                    {{ form_end(itemsForm, {render_rest: false}) }}
+                {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <h2 class="h5">Status</h2>
+            {% if order.allowedTransitions is empty %}
+                <p class="text-muted">The order is {{ order.status.label|lower }}; its status can no longer be changed.</p>
+            {% else %}
+                {{ form_start(statusForm) }}
+                    {{ form_errors(statusForm) }}
+                    {{ form_row(statusForm.status) }}
+                    <p class="text-muted small">Cancelling returns the reserved items to stock.</p>
+                    <button class="btn btn-primary" type="submit">Change status</button>
+                {{ form_end(statusForm) }}
+            {% endif %}
+
+            <h2 class="h5 mt-4">Customer details and pickup point</h2>
+            {{ form_start(detailsForm) }}
+                {{ form_errors(detailsForm) }}
+                {{ form_widget(detailsForm) }}
+                <button class="btn btn-primary" type="submit">Save details</button>
+            {{ form_end(detailsForm) }}
+        </div>
+    </div>
+{% endblock %}

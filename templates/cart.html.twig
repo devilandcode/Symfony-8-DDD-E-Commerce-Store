@@ -18,14 +18,15 @@
     <section class="s-line">
         <div class="container xl-pb-60 pb-80">
             <div class="w-cart-empty xl-pt-40 pt-20{{ cart.isEmpty ? '' : ' hidden' }} _js-cart-empty">
-                <div class="_h4 upper fontCor semibold color-dblue mb-20">Корзина пуста</div>
-                <a href="{{ path('catalog') }}" class="button medium">ПЕРЕЙТИ В КАТАЛОГ</a>
+                <div class="_h4 upper fontCor semibold color-dblue mb-20">The cart is empty</div>
+                <a href="{{ path('catalog') }}" class="button medium">GO TO CATALOG</a>
             </div>
             {% if not cart.isEmpty %}
                 <div class="w-cart-page _js-cart-page">
+                    {{ form_start(checkoutForm, {attr: {class: '_js-checkout-form', novalidate: 'novalidate'}}) }}
                     <div class="row row-cart-page">
                         <div class="col-xl-6 col-lg-7 col-md-8 col-12 pb-30">
-                            <div class="w-cart-list xl-mb-40 mb-20">
+                            <div class="w-cart-list xl-mb-40 mb-20 _js-cart-items">
                                 {% for item in cart.items %}
                                 <div class="w-cart-list-item _js-cart-item">
                                     <div class="row row-cart-list-item md-gutters">
@@ -55,17 +56,17 @@
                                                     <div class="col-auto"><div class="xl-mb-10 mb-5">{{ item.volume }}</div></div>
                                                 {% endif %}
                                                 {% if item.color is not empty %}
-                                                    <div class="col-auto"><div class="xl-mb-10 mb-5">Цвет: <span class="color-gray">{{ item.color }}</span></div></div>
+                                                    <div class="col-auto"><div class="xl-mb-10 mb-5">Color: <span class="color-gray">{{ item.color }}</span></div></div>
                                                 {% endif %}
                                             </div>
                                             <div class="row justify-content-between align-items-end sm-gutters">
                                                 <div class="col-auto xl-mt-10 mt-5">
                                                     <div class="pcscontrolls _js-pcscontrolls">
-                                                        <a class="btn fcm left minus _js-b-minus{{ item.quantity > 1 ? '' : ' disabled' }}" role="button" aria-label="Уменьшить количество">
+                                                        <a class="btn fcm left minus _js-b-minus{{ item.quantity > 1 ? '' : ' disabled' }}" role="button" aria-label="Decrease quantity">
                                                             <svg width="20" height="20" viewBox="0 0 34 5" xmlns="http://www.w3.org/2000/svg"><path d="M0.333496 2.75008C0.333496 2.19755 0.55299 1.66764 0.943691 1.27694C1.33439 0.886241 1.8643 0.666748 2.41683 0.666748H31.5835C32.136 0.666748 32.6659 0.886241 33.0566 1.27694C33.4473 1.66764 33.6668 2.19755 33.6668 2.75008C33.6668 3.30262 33.4473 3.83252 33.0566 4.22322C32.6659 4.61392 32.136 4.83341 31.5835 4.83341H2.41683C1.8643 4.83341 1.33439 4.61392 0.943691 4.22322C0.55299 3.83252 0.333496 3.30262 0.333496 2.75008Z"></path></svg>
                                                         </a>
                                                         <input type="text" value="{{ item.quantity }}" class="input__default" data-product-id="{{ item.productId }}" data-count="{{ item.quantity }}" data-max="{{ item.availableUnits }}" readonly>
-                                                        <a class="btn fcm right plus _js-b-plus{{ item.canIncreaseQuantity ? '' : ' disabled' }}" role="button" aria-label="Увеличить количество">
+                                                        <a class="btn fcm right plus _js-b-plus{{ item.canIncreaseQuantity ? '' : ' disabled' }}" role="button" aria-label="Increase quantity">
                                                             <svg width="20" height="20" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><path d="M0 17.0833C0 16.5308 0.219494 16.0009 0.610195 15.6102C1.0009 15.2195 1.5308 15 2.08333 15H31.25C31.8025 15 32.3324 15.2195 32.7231 15.6102C33.1138 16.0009 33.3333 16.5308 33.3333 17.0833C33.3333 17.6359 33.1138 18.1658 32.7231 18.5565C32.3324 18.9472 31.8025 19.1667 31.25 19.1667H2.08333C1.5308 19.1667 1.0009 18.9472 0.610195 18.5565C0.219494 18.1658 0 17.6359 0 17.0833Z"></path><path d="M17.0833 0C17.6359 0 18.1658 0.219493 18.5565 0.610194C18.9472 1.00089 19.1667 1.5308 19.1667 2.08333V31.25C19.1667 31.8025 18.9472 32.3324 18.5565 32.7231C18.1658 33.1138 17.6359 33.3333 17.0833 33.3333C16.5308 33.3333 16.0009 33.1138 15.6102 32.7231C15.2195 32.3324 15 31.8025 15 31.25V2.08333C15 1.5308 15.2195 1.00089 15.6102 0.610194C16.0009 0.219493 16.5308 0 17.0833 0Z"></path></svg>
                                                         </a>
                                                     </div>
@@ -73,7 +74,7 @@
                                                 <div class="col-xl-6 col-lg-5 col-md-6 col-6 xl-mt-10 mt-5">
                                                     <div class="align-right">
                                                         <div class="row justify-content-end align-items-end sm-gutters">
-                                                            <div class="col-12 col">сумма</div>
+                                                            <div class="col-12 col">total</div>
                                                             {% if item.oldTotalMinorUnits is not null %}
                                                                 <div class="col-12 col"><div class="_h6 static color-gray line-through old-price _js-cart-item-old-total">{{ item.oldTotalMinorUnits|money(item.currencyCode) }}</div></div>
                                                             {% endif %}
@@ -85,281 +86,138 @@
                                         </div>
                                     </div>
                                     <div class="w-delete">
-                                        <a href="" class="delete__link _js-b-remove" title="Удалить из корзины">
+                                        <a href="" class="delete__link _js-b-remove" title="Remove from cart">
                                             <svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.0625 2.5H10.625V1.5625C10.625 1.1481 10.4604 0.750671 10.1674 0.457646C9.87433 0.16462 9.4769 0 9.0625 0H5.3125C4.8981 0 4.50067 0.16462 4.20765 0.457646C3.91462 0.750671 3.75 1.1481 3.75 1.5625V2.5H0.3125C0.22962 2.5 0.150134 2.53292 0.0915292 2.59153C0.0329241 2.65013 0 2.72962 0 2.8125C0 2.89538 0.0329241 2.97487 0.0915292 3.03347C0.150134 3.09208 0.22962 3.125 0.3125 3.125H1.25V14.6875C1.25 14.9361 1.34877 15.1746 1.52459 15.3504C1.7004 15.5262 1.93886 15.625 2.1875 15.625H12.1875C12.4361 15.625 12.6746 15.5262 12.8504 15.3504C13.0262 15.1746 13.125 14.9361 13.125 14.6875V3.125H14.0625C14.1454 3.125 14.2249 3.09208 14.2835 3.03347C14.3421 2.97487 14.375 2.89538 14.375 2.8125C14.375 2.72962 14.3421 2.65013 14.2835 2.59153C14.2249 2.53292 14.1454 2.5 14.0625 2.5ZM4.375 1.5625C4.375 1.31386 4.47377 1.0754 4.64959 0.899587C4.8254 0.723772 5.06386 0.625 5.3125 0.625H9.0625C9.31114 0.625 9.5496 0.723772 9.72541 0.899587C9.90123 1.0754 10 1.31386 10 1.5625V2.5H4.375V1.5625ZM12.5 14.6875C12.5 14.7704 12.4671 14.8499 12.4085 14.9085C12.3499 14.9671 12.2704 15 12.1875 15H2.1875C2.10462 15 2.02513 14.9671 1.96653 14.9085C1.90792 14.8499 1.875 14.7704 1.875 14.6875V3.125H12.5V14.6875ZM5.625 6.5625V11.5625C5.625 11.6454 5.59208 11.7249 5.53347 11.7835C5.47487 11.8421 5.39538 11.875 5.3125 11.875C5.22962 11.875 5.15013 11.8421 5.09153 11.7835C5.03292 11.7249 5 11.6454 5 11.5625V6.5625C5 6.47962 5.03292 6.40013 5.09153 6.34153C5.15013 6.28292 5.22962 6.25 5.3125 6.25C5.39538 6.25 5.47487 6.28292 5.53347 6.34153C5.59208 6.40013 5.625 6.47962 5.625 6.5625ZM9.375 6.5625V11.5625C9.375 11.6454 9.34208 11.7249 9.28347 11.7835C9.22487 11.8421 9.14538 11.875 9.0625 11.875C8.97962 11.875 8.90013 11.8421 8.84153 11.7835C8.78292 11.7249 8.75 11.6454 8.75 11.5625V6.5625C8.75 6.47962 8.78292 6.40013 8.84153 6.34153C8.90013 6.28292 8.97962 6.25 9.0625 6.25C9.14538 6.25 9.22487 6.28292 9.28347 6.34153C9.34208 6.40013 9.375 6.47962 9.375 6.5625Z"/></svg>
                                         </a>
                                     </div>
                                 </div>
                                 {% endfor %}
                             </div>
+                            {% if not checkoutForm.vars.valid and checkoutForm.vars.errors|length > 0 %}
+                                <div class="xl-mb-40 mb-20 _js-checkout-errors" role="alert">
+                                    {% for error in checkoutForm.vars.errors %}
+                                        <div class="_h5 color-red mb-5">{{ error.message }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
 
-                            <div class="xl-mb-40 mb-20">
-                                <div class="s-name fontCor _h4 upper color-dblue mb-20">1 Личные данные</div>
+                            <div class="xl-mb-40 mb-20 _js-checkout-personal">
+                                <div class="s-name fontCor _h4 upper color-dblue mb-20">1 Personal details</div>
                                 <div class="row">
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                            <input type="text" class="input__default transparent val" placeholder="">
-                                            <label class="hidden-label">Имя*</label>
+                                    {% for field in [checkoutForm.firstName, checkoutForm.lastName, checkoutForm.phone, checkoutForm.email] %}
+                                        <div class="col-md-6 col-sm-6 col-12 mb-20">
+                                            {{ _self.text_field(field) }}
                                         </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                            <input type="text" class="input__default transparent val" placeholder="">
-                                            <label class="hidden-label">Фамилия*</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                            <input type="text" class="input__default transparent val" placeholder="">
-                                            <label class="hidden-label">Телефон*</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                            <input type="text" class="input__default transparent val" placeholder="">
-                                            <label class="hidden-label">E-mail*</label>
-                                        </div>
-                                    </div>
-                                    <!-- <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input w-aside-tippy-el">
-                                            <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                                <input type="text" class="input__default transparent val" placeholder="">
-                                                <label class="hidden-label">Номер рейса*</label>
-                                            </div>
-                                            <div class="aside-helper tippy-light" data-template="html_content_id_001">
-                                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.20313 9.3125C7.20313 9.37466 7.17843 9.43427 7.13448 9.47823C7.09053 9.52218 7.03091 9.54688 6.96875 9.54688C6.78227 9.54688 6.60343 9.4728 6.47157 9.34093C6.33971 9.20907 6.26563 9.03023 6.26563 8.84375V6.5C6.26563 6.43784 6.24093 6.37823 6.19698 6.33427C6.15303 6.29032 6.09341 6.26562 6.03125 6.26562C5.96909 6.26562 5.90948 6.24093 5.86552 6.19698C5.82157 6.15302 5.79688 6.09341 5.79688 6.03125C5.79688 5.96909 5.82157 5.90948 5.86552 5.86552C5.90948 5.82157 5.96909 5.79688 6.03125 5.79688C6.21773 5.79688 6.39658 5.87095 6.52844 6.00282C6.6603 6.13468 6.73438 6.31352 6.73438 6.5V8.84375C6.73438 8.90591 6.75907 8.96552 6.80302 9.00948C6.84698 9.05343 6.90659 9.07812 6.96875 9.07812C7.03091 9.07812 7.09053 9.10282 7.13448 9.14677C7.17843 9.19073 7.20313 9.25034 7.20313 9.3125ZM6.26563 4.39062C6.35834 4.39062 6.44897 4.36313 6.52605 4.31163C6.60314 4.26012 6.66322 4.18691 6.6987 4.10126C6.73417 4.01561 6.74346 3.92136 6.72537 3.83043C6.70728 3.7395 6.66264 3.65597 6.59708 3.59042C6.53153 3.52486 6.448 3.48022 6.35708 3.46213C6.26615 3.44405 6.1719 3.45333 6.08624 3.48881C6.00059 3.52429 5.92738 3.58437 5.87588 3.66145C5.82437 3.73854 5.79688 3.82916 5.79688 3.92188C5.79688 4.0462 5.84626 4.16542 5.93417 4.25333C6.02208 4.34124 6.14131 4.39062 6.26563 4.39062ZM12.3594 6.5C12.3594 7.65887 12.0157 8.79173 11.3719 9.75529C10.7281 10.7189 9.81295 11.4699 8.74229 11.9134C7.67163 12.3568 6.4935 12.4729 5.3569 12.2468C4.22029 12.0207 3.17625 11.4627 2.3568 10.6432C1.53735 9.82376 0.979299 8.77971 0.753214 7.64311C0.527129 6.5065 0.643164 5.32838 1.08665 4.25771C1.53013 3.18705 2.28114 2.27194 3.24471 1.62811C4.20828 0.984271 5.34113 0.640625 6.5 0.640625C8.05348 0.642331 9.54285 1.2602 10.6413 2.35868C11.7398 3.45716 12.3577 4.94652 12.3594 6.5ZM11.8906 6.5C11.8906 5.43384 11.5745 4.39161 10.9821 3.50513C10.3898 2.61865 9.54791 1.92772 8.56291 1.51971C7.5779 1.11171 6.49402 1.00496 5.44834 1.21295C4.40266 1.42095 3.44215 1.93436 2.68826 2.68825C1.93436 3.44214 1.42096 4.40266 1.21296 5.44834C1.00496 6.49402 1.11171 7.5779 1.51971 8.5629C1.92772 9.54791 2.61865 10.3898 3.50513 10.9821C4.39162 11.5745 5.43384 11.8906 6.5 11.8906C7.92921 11.8891 9.29943 11.3206 10.31 10.31C11.3206 9.29943 11.8891 7.92921 11.8906 6.5Z" fill="#163D5C"/></svg>
-                                                <div id="html_content_id_001" class="hidden">
-                                                    Тут выводим краткое описание, объясняющее значение этого поля 1
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div> -->
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input w-aside-tippy-el">
-                                            <div class="input mb-20 _js-label-top-absolute label-top-absolute empty">
-                                                <select id="flight-number-select" class="transparent">
-                                                    <option></option>
-                                                    <option>18273 56612835126</option>
-                                                    <option>182735 6612835126</option>
-                                                    <option>1827356 612835126</option>
-                                                    <option>18273566 12835126</option>
-                                                    <option>182735661 52835126</option>
-                                                    <option>1827356612 835126</option>
-                                                </select>
-                                                <script>
-                                                    $('#flight-number-select').select2({
-                                                        maximumSelectionLength: 10,
-                                                        placeholder: "Номер рейса",
-                                                        minimumResultsForSearch: Infinity,
-                                                        tags: true,
-                                                        allowClear: false
-                                                    });
-                                                </script>
-                                                <!-- <label class="hidden-label">Номер рейса*</label> -->
-                                            </div>
-                                            <div class="aside-helper tippy-light" data-template="html_content_id_001">
-                                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.20313 9.3125C7.20313 9.37466 7.17843 9.43427 7.13448 9.47823C7.09053 9.52218 7.03091 9.54688 6.96875 9.54688C6.78227 9.54688 6.60343 9.4728 6.47157 9.34093C6.33971 9.20907 6.26563 9.03023 6.26563 8.84375V6.5C6.26563 6.43784 6.24093 6.37823 6.19698 6.33427C6.15303 6.29032 6.09341 6.26562 6.03125 6.26562C5.96909 6.26562 5.90948 6.24093 5.86552 6.19698C5.82157 6.15302 5.79688 6.09341 5.79688 6.03125C5.79688 5.96909 5.82157 5.90948 5.86552 5.86552C5.90948 5.82157 5.96909 5.79688 6.03125 5.79688C6.21773 5.79688 6.39658 5.87095 6.52844 6.00282C6.6603 6.13468 6.73438 6.31352 6.73438 6.5V8.84375C6.73438 8.90591 6.75907 8.96552 6.80302 9.00948C6.84698 9.05343 6.90659 9.07812 6.96875 9.07812C7.03091 9.07812 7.09053 9.10282 7.13448 9.14677C7.17843 9.19073 7.20313 9.25034 7.20313 9.3125ZM6.26563 4.39062C6.35834 4.39062 6.44897 4.36313 6.52605 4.31163C6.60314 4.26012 6.66322 4.18691 6.6987 4.10126C6.73417 4.01561 6.74346 3.92136 6.72537 3.83043C6.70728 3.7395 6.66264 3.65597 6.59708 3.59042C6.53153 3.52486 6.448 3.48022 6.35708 3.46213C6.26615 3.44405 6.1719 3.45333 6.08624 3.48881C6.00059 3.52429 5.92738 3.58437 5.87588 3.66145C5.82437 3.73854 5.79688 3.82916 5.79688 3.92188C5.79688 4.0462 5.84626 4.16542 5.93417 4.25333C6.02208 4.34124 6.14131 4.39062 6.26563 4.39062ZM12.3594 6.5C12.3594 7.65887 12.0157 8.79173 11.3719 9.75529C10.7281 10.7189 9.81295 11.4699 8.74229 11.9134C7.67163 12.3568 6.4935 12.4729 5.3569 12.2468C4.22029 12.0207 3.17625 11.4627 2.3568 10.6432C1.53735 9.82376 0.979299 8.77971 0.753214 7.64311C0.527129 6.5065 0.643164 5.32838 1.08665 4.25771C1.53013 3.18705 2.28114 2.27194 3.24471 1.62811C4.20828 0.984271 5.34113 0.640625 6.5 0.640625C8.05348 0.642331 9.54285 1.2602 10.6413 2.35868C11.7398 3.45716 12.3577 4.94652 12.3594 6.5ZM11.8906 6.5C11.8906 5.43384 11.5745 4.39161 10.9821 3.50513C10.3898 2.61865 9.54791 1.92772 8.56291 1.51971C7.5779 1.11171 6.49402 1.00496 5.44834 1.21295C4.40266 1.42095 3.44215 1.93436 2.68826 2.68825C1.93436 3.44214 1.42096 4.40266 1.21296 5.44834C1.00496 6.49402 1.11171 7.5779 1.51971 8.5629C1.92772 9.54791 2.61865 10.3898 3.50513 10.9821C4.39162 11.5745 5.43384 11.8906 6.5 11.8906C7.92921 11.8891 9.29943 11.3206 10.31 10.31C11.3206 9.29943 11.8891 7.92921 11.8906 6.5Z" fill="#163D5C"/></svg>
-                                                <div id="html_content_id_001" class="hidden">
-                                                    Тут выводим краткое описание, объясняющее значение этого поля 1
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                        <div class="input w-aside-tippy-el">
-                                            <div class="input mb-20 input-password _js-label-top-absolute label-top-absolute empty">
-                                                <input type="text" class="input__default transparent val" placeholder="">
-                                                <label class="hidden-label">Номер билета*</label>
-                                            </div>
-                                            <div class="aside-helper tippy-light" data-template="html_content_id_002">
-                                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.20313 9.3125C7.20313 9.37466 7.17843 9.43427 7.13448 9.47823C7.09053 9.52218 7.03091 9.54688 6.96875 9.54688C6.78227 9.54688 6.60343 9.4728 6.47157 9.34093C6.33971 9.20907 6.26563 9.03023 6.26563 8.84375V6.5C6.26563 6.43784 6.24093 6.37823 6.19698 6.33427C6.15303 6.29032 6.09341 6.26562 6.03125 6.26562C5.96909 6.26562 5.90948 6.24093 5.86552 6.19698C5.82157 6.15302 5.79688 6.09341 5.79688 6.03125C5.79688 5.96909 5.82157 5.90948 5.86552 5.86552C5.90948 5.82157 5.96909 5.79688 6.03125 5.79688C6.21773 5.79688 6.39658 5.87095 6.52844 6.00282C6.6603 6.13468 6.73438 6.31352 6.73438 6.5V8.84375C6.73438 8.90591 6.75907 8.96552 6.80302 9.00948C6.84698 9.05343 6.90659 9.07812 6.96875 9.07812C7.03091 9.07812 7.09053 9.10282 7.13448 9.14677C7.17843 9.19073 7.20313 9.25034 7.20313 9.3125ZM6.26563 4.39062C6.35834 4.39062 6.44897 4.36313 6.52605 4.31163C6.60314 4.26012 6.66322 4.18691 6.6987 4.10126C6.73417 4.01561 6.74346 3.92136 6.72537 3.83043C6.70728 3.7395 6.66264 3.65597 6.59708 3.59042C6.53153 3.52486 6.448 3.48022 6.35708 3.46213C6.26615 3.44405 6.1719 3.45333 6.08624 3.48881C6.00059 3.52429 5.92738 3.58437 5.87588 3.66145C5.82437 3.73854 5.79688 3.82916 5.79688 3.92188C5.79688 4.0462 5.84626 4.16542 5.93417 4.25333C6.02208 4.34124 6.14131 4.39062 6.26563 4.39062ZM12.3594 6.5C12.3594 7.65887 12.0157 8.79173 11.3719 9.75529C10.7281 10.7189 9.81295 11.4699 8.74229 11.9134C7.67163 12.3568 6.4935 12.4729 5.3569 12.2468C4.22029 12.0207 3.17625 11.4627 2.3568 10.6432C1.53735 9.82376 0.979299 8.77971 0.753214 7.64311C0.527129 6.5065 0.643164 5.32838 1.08665 4.25771C1.53013 3.18705 2.28114 2.27194 3.24471 1.62811C4.20828 0.984271 5.34113 0.640625 6.5 0.640625C8.05348 0.642331 9.54285 1.2602 10.6413 2.35868C11.7398 3.45716 12.3577 4.94652 12.3594 6.5ZM11.8906 6.5C11.8906 5.43384 11.5745 4.39161 10.9821 3.50513C10.3898 2.61865 9.54791 1.92772 8.56291 1.51971C7.5779 1.11171 6.49402 1.00496 5.44834 1.21295C4.40266 1.42095 3.44215 1.93436 2.68826 2.68825C1.93436 3.44214 1.42096 4.40266 1.21296 5.44834C1.00496 6.49402 1.11171 7.5779 1.51971 8.5629C1.92772 9.54791 2.61865 10.3898 3.50513 10.9821C4.39162 11.5745 5.43384 11.8906 6.5 11.8906C7.92921 11.8891 9.29943 11.3206 10.31 10.31C11.3206 9.29943 11.8891 7.92921 11.8906 6.5Z" fill="#163D5C"/></svg>
-                                                <div id="html_content_id_002" class="hidden">
-                                                    Тут выводим краткое описание, объясняющее значение этого поля 1
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    {% endfor %}
                                 </div>
+                            </div>
+
+                            <div class="xl-mb-40 mb-20 _js-checkout-delivery">
+                                <div class="s-name fontCor _h4 upper color-dblue mb-20">2 Delivery</div>
+                                <div class="_h4 mb-15">{{ checkoutForm.pickupPoint.vars.label }}</div>
+                                {% for choice in checkoutForm.pickupPoint %}
+                                    <div class="custom-selector radio mb-10">
+                                        <label class="label block pointer" for="{{ choice.vars.id }}">
+                                            <div class="input">
+                                                {{ form_widget(choice, {attr: {class: 'selector hidden' ~ (checkoutForm.pickupPoint.vars.valid ? '' : ' _error')}}) }}
+                                                <div class="styled-figure">
+                                                    <div class="border">
+                                                        <div class="inset-figure"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="label label-inner">{{ choice.vars.label }}</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                {% else %}
+                                    <div class="_h5 color-red">No pickup points are available at the moment.</div>
+                                {% endfor %}
+                                {{ _self.field_errors(checkoutForm.pickupPoint) }}
                             </div>
 
                             <div class="xl-mb-40 mb-20">
-                                <div class="s-name fontCor _h4 upper color-dblue mb-20">2 доставка</div>
-                                <div class="_h4 mb-15">Выберите пункт самовывоза</div>
-                                <div class="custom-selector radio mb-10">
-                                    <label class="label block pointer">
-                                        <div class="input">
-                                            <input type="radio" name="radio-9817236" class="selector hidden">
-                                            <div class="styled-figure">
-                                                <div class="border">
-                                                    <div class="inset-figure"></div>
-                                                </div>
-                                            </div>
-                                            <div class="label label-inner">HV Store: Замковая 27</div>
-                                        </div> 
-                                    </label>
-                                </div>
-                                <div class="custom-selector radio mb-10">
-                                    <label class="label block pointer">
-                                        <div class="input">
-                                            <input type="radio" name="radio-9817236" class="selector hidden">
-                                            <div class="styled-figure">
-                                                <div class="border">
-                                                    <div class="inset-figure"></div>
-                                                </div>
-                                            </div>
-                                            <div class="label label-inner">Helen Valery: Национальный аэропорт Минск, 3 этаж</div>
-                                        </div> 
-                                    </label>
-                                </div>
+                                <div class="s-name fontCor _h4 upper color-dblue mb-20">3 Payment</div>
+                                <div class="_h4">Payment is made upon receipt of the goods.</div>
                             </div>
 
-                            <div class="xl-mb-40 mb-20">
-                                <div class="s-name fontCor _h4 upper color-dblue mb-20">3 оплата</div>
-                                <div class="_h4">Оплата будет производиться при получении товара.  </div>
-                                <!-- <div class="_h4 mb-15">Выберите вариант оплаты</div>
-                                <div class="custom-selector radio mb-10">
-                                    <label class="label block pointer">
-                                        <div class="input">
-                                            <input type="radio" name="radio-234672534" class="selector hidden">
-                                            <div class="styled-figure">
-                                                <div class="border">
-                                                    <div class="inset-figure"></div>
-                                                </div>
-                                            </div>
-                                            <div class="label label-inner">Оплата при получении заказа</div>
-                                        </div> 
-                                    </label>
+                            <div class="_js-checkout-comment">
+                                <div class="s-name fontCor _h4 upper color-dblue mb-20">4 Order comment</div>
+                                <div class="input mb-20 _js-label-top-absolute label-top-absolute {{ checkoutForm.comment.vars.value is empty ? 'empty' : 'not-empty' }}">
+                                    {{ form_widget(checkoutForm.comment, {attr: {class: 'textarea__default transparent val' ~ (checkoutForm.comment.vars.valid ? '' : ' _error'), placeholder: ''}}) }}
+                                    <label class="hidden-label" for="{{ checkoutForm.comment.vars.id }}">{{ checkoutForm.comment.vars.label }}</label>
                                 </div>
-                                <div class="custom-selector radio mb-10">
-                                    <label class="label block pointer">
-                                        <div class="input">
-                                            <input type="radio" name="radio-234672534" class="selector hidden">
-                                            <div class="styled-figure">
-                                                <div class="border">
-                                                    <div class="inset-figure"></div>
-                                                </div>
-                                            </div>
-                                            <div class="label label-inner">Оплата картой онлайн</div>
-                                        </div> 
-                                    </label>
-                                </div> -->
+                                {{ _self.field_errors(checkoutForm.comment) }}
                             </div>
 
-                            <div class="">
-                                <div class="s-name fontCor _h4 upper color-dblue mb-20">4 комментарий к заказу</div>
-                                <!-- <div class="_h4 mb-15">Добавить комментарий к заказу</div> -->
-                                <div class="input mb-20 _js-label-top-absolute label-top-absolute empty">
-                                    <textarea type="text" class="textarea__default transparent val" placeholder=""></textarea>
-                                    <label class="hidden-label">Комментарий</label>
-                                </div>
-                            </div>
-                            
                         </div>
                         <div class="col-aside col-xl-6 col-lg-5 col-md-4 col-12 pb-30">
                             <div class="w-cart-aside-summary-frame">
                                 <div class="frame lg-pt-30 lg-pb-30 md-pt-0 md-pb-0 pt-15 pb-15">
-                                    <div class="w-promocode xl-mb-20 mb-10">
+                                    <div class="w-promocode xl-mb-20 mb-10 _js-promo">
                                         <div class="row row-promocode sm-gutters">
                                             <div class="col-input col-xl-7 col-lg-6 col-md-12 col-xs-7 col-12 col mb-10">
-                                                <input type="text" class="input__default" placeholder="введите промокод">
+                                                {{ form_widget(checkoutForm.promoCode, {attr: {class: 'input__default _js-promo-input' ~ (checkoutForm.promoCode.vars.valid ? '' : ' _error'), placeholder: 'enter promo code', autocomplete: 'off', 'aria-label': checkoutForm.promoCode.vars.label}}) }}
                                             </div>
-                                            <div class="col-btn col-xl-5 col-lg-6 col-md-12 col-xs-5 col-12 col mb-10"><button class="button block medium">ПРИМЕНИТЬ</button></div>
+                                            <div class="col-btn col-xl-5 col-lg-6 col-md-12 col-xs-5 col-12 col mb-10"><button type="button" class="button block medium _js-promo-apply" data-url="{{ path('cart.promo') }}">APPLY</button></div>
+                                        </div>
+                                        <div class="small-text mb-10 _js-promo-message" aria-live="polite">
+                                            {% for error in checkoutForm.promoCode.vars.errors %}<span class="color-red">{{ error.message }}</span>{% endfor %}
                                         </div>
                                     </div>
 
-                                    <div class="_h4 upper fontCor semibold color-dblue">Сумма заказа</div>
+                                    <div class="_h4 upper fontCor semibold color-dblue">Order total</div>
 
-                                    {% for total in cart.totals %}
-                                    <div class="_js-cart-totals" data-currency="{{ total.currencyCode }}">
-                                    <div class="w-default-dotts-features xl-mb-20 mb-10 _h6">
-                                        <div class="w-default-dotts-features-item pt-10">
-                                            <div class="row sm-gutters">
-                                                <div class="col">
-                                                    <div class="row no-gutters">
-                                                        <div class="col-auto col-feature-name">
-                                                            Стоимость продуктов
-                                                        </div>
-                                                        <div class="col">
-                                                            <div class="dotts"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-auto">
-                                                    <span class="_js-cart-total-products">{{ total.productsMinorUnits|money(total.currencyCode) }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="w-default-dotts-features-item pt-10">
-                                            <div class="row sm-gutters">
-                                                <div class="col">
-                                                    <div class="row no-gutters">
-                                                        <div class="col-auto col-feature-name">
-                                                            Скидка
-                                                        </div>
-                                                        <div class="col">
-                                                            <div class="dotts"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-auto">
-                                                    <span class="_js-cart-total-discount">{{ total.discountMinorUnits|money(total.currencyCode) }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div class="_js-cart-summary">
+                                        {% include 'cart/_summary.html.twig' with {summary: cartPage.summary} only %}
                                     </div>
-
-                                    <div class="w-default-dotts-features xl-mb-20 mb-10">
-                                        <div class="w-default-dotts-features-item">
-                                            <div class="row sm-gutters align-items-end">
-                                                <div class="col">
-                                                    <div class="row no-gutters align-items-center">
-                                                        <div class="col-auto col-feature-name">
-                                                            <div class="_h4 color-dblue semibold">Итого</div>
-                                                        </div>
-                                                        <div class="col">
-                                                            <div class="dotts"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-auto">
-                                                    <div class="_h4 color-dblue bold _js-cart-total-sum">{{ total.totalMinorUnits|money(total.currencyCode) }}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    </div>
-                                    {% endfor %}
 
                                     <div class="mb-20">
                                         <div class="custom-selector check xl-mb-10 mb-0">
-                                            <label class="label block pointer">
+                                            <label class="label block pointer" for="{{ checkoutForm.personalDataConsent.vars.id }}">
                                                 <div class="input">
-                                                    <input type="checkbox" name="checkbox001" class="selector hidden">
+                                                    {{ form_widget(checkoutForm.personalDataConsent, {attr: {class: 'selector hidden' ~ (checkoutForm.personalDataConsent.vars.valid ? '' : ' _error')}}) }}
                                                     <div class="styled-figure">
                                                         <div class="border">
                                                             <div class="inset-figure"></div>
                                                         </div>
                                                     </div>
                                                     <div class="label label-inner">
-                                                        <div>Согласие на <a href="">обработку персональных данных</a></div>
-                                                        <div class="small-text mt-5"><span class="color-red">*</span> Поля обязательные для заполнения</div>
+                                                        {% set privacyUrl = settings().content.payload.privacy|default('') %}
+                                                        <div>Consent to the {% if privacyUrl is not empty %}<a href="{{ privacyUrl }}" target="_blank" rel="noopener">processing of personal data</a>{% else %}processing of personal data{% endif %}<span class="color-red">*</span></div>
+                                                        <div class="small-text mt-5"><span class="color-red">*</span> Required fields</div>
                                                     </div>
-                                                </div> 
+                                                </div>
                                             </label>
                                         </div>
+                                        {{ _self.field_errors(checkoutForm.personalDataConsent) }}
                                     </div>
 
                                     <div class="row justify-content-end mt-20">
                                         <div class="col-xl-auto col-md-12 col-12">
-                                            <button class="button block">ОФОРМИТЬ ЗАКАЗ</button>
+                                            <button type="submit" class="button block _js-checkout-submit">PLACE ORDER</button>
                                         </div>
                                     </div>
-                                </div>							
+                                </div>
                             </div>
                         </div>
                     </div>
+                    {{ form_end(checkoutForm) }}
                 </div>
             {% endif %}
         </div>
     </section>
 {% endblock %}
+
+{% macro field_errors(field) %}
+    {% for error in field.vars.errors %}
+        <div class="small-text color-red mt-5 mb-10 _js-field-error">{{ error.message }}</div>
+    {% endfor %}
+{% endmacro %}
+
+{% macro text_field(field) %}
+    <div class="input mb-5 _js-label-top-absolute label-top-absolute {{ field.vars.value is empty ? 'empty' : 'not-empty' }}">
+        {{ form_widget(field, {attr: {class: 'input__default transparent val' ~ (field.vars.valid ? '' : ' _error'), placeholder: ''}}) }}
+        <label class="hidden-label" for="{{ field.vars.id }}">{{ field.vars.label }}</label>
+    </div>
+    {{ _self.field_errors(field) }}
+{% endmacro %}

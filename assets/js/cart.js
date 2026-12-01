@@ -31,7 +31,7 @@ $(document).ready(function() {
         let value = parseInt(input.val());
 
         if (value >= availability) {
-            showValidationPopup('Выбрано максимальное количество', 'info');
+            showValidationPopup('The maximum available quantity is already selected', 'info');
             setTimeout(function() { $('._js-validation-alert').hide(); }, 3000);
             return;
         }
@@ -121,9 +121,12 @@ $(document).ready(function() {
     }
 
 
+    /*
+     * Cart page refresh after a quantity change or removal. Only the changed item row and the server-rendered
+     * order summary fragment (._js-cart-summary, which holds no form fields) are touched, so whatever the customer
+     * already typed into the checkout form stays as it is.
+     */
     function refreshCartPage(response) {
-        let totals = response.totals[0];
-
         if (response.removedProductId) {
             $('._js-cart-item').has('input[data-product-id="' + response.removedProductId + '"]').remove();
         }
@@ -145,10 +148,8 @@ $(document).ready(function() {
             row.find('._js-cart-item-old-total').text(response.item.oldTotal);
         }
 
-        if (totals) {
-            $('._js-cart-total-products').text(totals.products);
-            $('._js-cart-total-discount').text(totals.discount);
-            $('._js-cart-total-sum').text(totals.total);
+        if (typeof response.summaryHtml === 'string') {
+            $('._js-cart-summary').html(response.summaryHtml);
         }
 
         if (response.isEmpty) {
@@ -156,6 +157,68 @@ $(document).ready(function() {
             $('._js-cart-empty').removeClass('hidden');
         }
     }
+
+
+    function showPromoMessage(message, isError) {
+        $('._js-promo-message').empty().append(
+            $('<span>').toggleClass('color-red', !!isError).text(message || '')
+        );
+        $('._js-promo-input').toggleClass('_error', !!isError);
+    }
+
+
+    function applyPromoCode() {
+        let button = $('._js-promo-apply');
+        let input = $('._js-promo-input');
+
+        button.prop('disabled', true);
+
+        $.ajax({
+            url: button.data('url'),
+            method: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content') || '',
+            },
+            data: JSON.stringify({code: $.trim(input.val() || '')}),
+            success: function (response) {
+                $('._js-cart-summary').html(response.summaryHtml);
+                showPromoMessage(response.message, false);
+            },
+            error: function (xhr) {
+                let response = xhr.responseJSON || {};
+
+                if (typeof response.summaryHtml === 'string') {
+                    $('._js-cart-summary').html(response.summaryHtml);
+                }
+                showPromoMessage(response.message || 'The promo code could not be applied', true);
+            },
+            complete: function () {
+                button.prop('disabled', false);
+            }
+        });
+    }
+
+
+    $(document).on('click', '._js-promo-apply', function (e) {
+        e.preventDefault();
+        applyPromoCode();
+    });
+
+    // Enter in the promo field applies the code instead of submitting the whole checkout form.
+    $(document).on('keydown', '._js-promo-input', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            applyPromoCode();
+        }
+    });
+
+    // Floating labels of the checkout form (the form may be re-rendered by Turbo after a failed submission;
+    // browser autofill changes values without a blur).
+    $(document).on('input change blur', '._js-checkout-form ._js-label-top-absolute .val', function () {
+        let empty = $(this).val() === '';
+        $(this).parent('.input').toggleClass('empty', empty).toggleClass('not-empty', !empty);
+    });
 
 
     function sendToCart(url, method, data) {
@@ -205,7 +268,7 @@ $(document).ready(function() {
             error: function(xhr) {
                 let message = xhr.responseJSON && xhr.responseJSON.message;
 
-                showValidationPopup(message || 'Не удалось обновить корзину', 'error');
+                showValidationPopup(message || 'The cart could not be updated', 'error');
                 setTimeout(function() { $('._js-validation-alert').hide(); }, 3000);
 
                 if (window.location.pathname == '/cart') {

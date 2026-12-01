@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalog\Domain\Entity;
 
+use App\Catalog\Domain\Exception\InsufficientStockException;
 use App\Catalog\Domain\ValueObject\Balance;
 use App\Catalog\Domain\ValueObject\OldPrice;
 use App\Catalog\Domain\ValueObject\Price;
@@ -276,6 +277,28 @@ class Product
     public function isActive(): bool
     {
         return $this->isActive;
+    }
+
+    /**
+     * Takes units out of stock (an order was placed or grew). The balance never goes below zero.
+     *
+     * @throws InsufficientStockException
+     */
+    public function decreaseStock(int $units, \DateTime $now): void
+    {
+        if (!$this->balance->covers($units)) {
+            throw InsufficientStockException::forProduct($this->id, $units, $this->balance->getUnits());
+        }
+
+        $this->balance = $this->balance->withdraw($units);
+        $this->updated_at = $now;
+    }
+
+    /** Returns units to stock (an order was cancelled or shrank). */
+    public function increaseStock(int $units, \DateTime $now): void
+    {
+        $this->balance = $this->balance->deposit($units);
+        $this->updated_at = $now;
     }
 
     /** A product is visible on the storefront only while it is active and its category is visible. */

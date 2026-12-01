@@ -32,6 +32,9 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+        yield MenuItem::section('Orders');
+        yield MenuItem::linkTo(OrderManagementController::class, 'Orders', 'fa fa-receipt')->setAction('index');
+        yield MenuItem::linkTo(DeliveryCrudController::class, 'Pickup points', 'fa fa-store')->setAction('index');
         yield MenuItem::section('Content');
         yield MenuItem::linkTo(CategoryCrudController::class, 'Categories', 'fa fa-folder')->setAction('index');
         yield MenuItem::linkTo(ProductCrudController::class, 'Products', 'fa fa-box')->setAction('index');

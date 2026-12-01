@@ -11,7 +11,7 @@ interface SettingsData
     public function sectionKey(): SettingSectionKey;
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|int|bool|null>
      */
     public function toArray(): array;
 }

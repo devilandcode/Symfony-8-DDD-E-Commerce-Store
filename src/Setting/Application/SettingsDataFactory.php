@@ -8,6 +8,7 @@ use App\Setting\Domain\Enum\SettingSectionKey;
 use App\Setting\Domain\ValueObject\ContactsSettings;
 use App\Setting\Domain\ValueObject\ContentSettings;
 use App\Setting\Domain\ValueObject\MetricsSettings;
+use App\Setting\Domain\ValueObject\PromoSettings;
 use App\Setting\Domain\ValueObject\SettingsData;
 
 final class SettingsDataFactory
@@ -18,6 +19,7 @@ final class SettingsDataFactory
             SettingSectionKey::CONTACTS => new ContactsSettings(),
             SettingSectionKey::CONTENT => new ContentSettings(),
             SettingSectionKey::METRICS => new MetricsSettings(),
+            SettingSectionKey::PROMO => new PromoSettings(),
         };
     }
 
@@ -27,6 +29,7 @@ final class SettingsDataFactory
             SettingSectionKey::CONTACTS => ContactsSettings::fromArray($data),
             SettingSectionKey::CONTENT => ContentSettings::fromArray($data),
             SettingSectionKey::METRICS => MetricsSettings::fromArray($data),
+            SettingSectionKey::PROMO => PromoSettings::fromArray($data),
         };
     }
 }

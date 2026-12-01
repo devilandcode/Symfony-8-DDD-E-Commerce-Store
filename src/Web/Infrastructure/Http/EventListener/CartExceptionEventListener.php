@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
 /**
- * Translates failures of the cart JSON endpoints (add, update, remove: business, CSRF and payload validation)
+ * Translates failures of the cart JSON endpoints (add, update, remove, promo: business, CSRF and payload validation)
  * into the JSON error contract.
  *
  * Registered with a priority above the security firewall listener (1), which would otherwise turn the
@@ -24,7 +24,7 @@ use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 final class CartExceptionEventListener
 {
     /** @var list<string> */
-    private const array CART_JSON_ROUTES = ['cart.add', 'cart.update', 'cart.remove'];
+    private const array CART_JSON_ROUTES = ['cart.add', 'cart.update', 'cart.remove', 'cart.promo'];
 
     /** @var array<class-string<\Throwable>, int> */
     private const array BUSINESS_EXCEPTION_STATUS = [

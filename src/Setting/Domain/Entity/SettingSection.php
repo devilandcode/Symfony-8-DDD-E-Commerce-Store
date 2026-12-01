@@ -8,6 +8,7 @@ use App\Setting\Domain\Enum\SettingSectionKey;
 use App\Setting\Domain\ValueObject\ContactsSettings;
 use App\Setting\Domain\ValueObject\ContentSettings;
 use App\Setting\Domain\ValueObject\MetricsSettings;
+use App\Setting\Domain\ValueObject\PromoSettings;
 use App\Setting\Domain\ValueObject\SettingsData;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -49,6 +50,7 @@ class SettingSection
             SettingSectionKey::CONTACTS => ContactsSettings::fromArray($this->payload),
             SettingSectionKey::CONTENT => ContentSettings::fromArray($this->payload),
             SettingSectionKey::METRICS => MetricsSettings::fromArray($this->payload),
+            SettingSectionKey::PROMO => PromoSettings::fromArray($this->payload),
         };
     }
 

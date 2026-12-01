@@ -90,6 +90,13 @@ class Cart
         $this->updatedAt = $now;
     }
 
+    /** Empties the cart, e.g. once its contents became an order. */
+    public function clear(\DateTime $now): void
+    {
+        $this->items->clear();
+        $this->updatedAt = $now;
+    }
+
     public function containsProduct(int $productId): bool
     {
         return null !== $this->findItem($productId);

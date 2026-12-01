@@ -3,6 +3,7 @@
 {% form_theme contactsForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
 {% form_theme contentForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
 {% form_theme metricsForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
+{% form_theme promoForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
 
 {% block content_title %}Settings{% endblock %}
 
@@ -20,6 +21,9 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link{{ activeTab == 'metrics' ? ' active' : '' }}" id="metrics-tab" data-bs-toggle="tab" data-bs-target="#metrics-panel" type="button" role="tab" aria-controls="metrics-panel" aria-selected="{{ activeTab == 'metrics' ? 'true' : 'false' }}">Metrics/scripts</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link{{ activeTab == 'promo' ? ' active' : '' }}" id="promo-tab" data-bs-toggle="tab" data-bs-target="#promo-panel" type="button" role="tab" aria-controls="promo-panel" aria-selected="{{ activeTab == 'promo' ? 'true' : 'false' }}">Promo</button>
         </li>
     </ul>
 
@@ -41,6 +45,13 @@
             {{ form_widget(metricsForm) }}
             <button class="btn btn-primary" type="submit">Save metrics</button>
             {{ form_end(metricsForm) }}
+        </div>
+        <div class="tab-pane fade{{ activeTab == 'promo' ? ' show active' : '' }}" id="promo-panel" role="tabpanel" aria-labelledby="promo-tab" tabindex="0">
+            {{ form_start(promoForm) }}
+            {{ form_errors(promoForm) }}
+            {{ form_widget(promoForm) }}
+            <button class="btn btn-primary" type="submit">Save promo</button>
+            {{ form_end(promoForm) }}
         </div>
     </div>
 {% endblock %}

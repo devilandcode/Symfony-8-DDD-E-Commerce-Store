@@ -70,6 +70,30 @@ services:
     App\Cart\Application\Interface\CartProductProviderInterface:
         alias: App\Cart\Infrastructure\Catalog\CatalogCartProductProvider
 
+    App\Shared\Application\TransactionInterface:
+        alias: App\Shared\Infrastructure\Persistence\DoctrineTransaction
+
+    App\Ordering\Domain\Repository\OrderRepositoryInterface:
+        alias: App\Ordering\Infrastructure\Persistence\Doctrine\Repository\OrderRepository
+
+    App\Ordering\Domain\Repository\DeliveryRepositoryInterface:
+        alias: App\Ordering\Infrastructure\Persistence\Doctrine\Repository\DeliveryRepository
+
+    App\Ordering\Application\Interface\OrderListQueryInterface:
+        alias: App\Ordering\Infrastructure\Persistence\Doctrine\DoctrineOrderListQuery
+
+    App\Ordering\Application\Interface\CatalogStockInterface:
+        alias: App\Ordering\Infrastructure\Catalog\CatalogProductStock
+
+    App\Ordering\Application\Interface\CheckoutCartInterface:
+        alias: App\Ordering\Infrastructure\Cart\CartCheckoutAdapter
+
+    App\Ordering\Application\Interface\PromoCodeProviderInterface:
+        alias: App\Ordering\Infrastructure\Setting\SettingPromoCodeProvider
+
+    App\Ordering\Application\Interface\OrderReferenceGeneratorInterface:
+        alias: App\Ordering\Infrastructure\Reference\RandomOrderReferenceGenerator
+
     App\Web\Infrastructure\Http\EventListener\KernelExceptionEventListener:
         tags:
             - {

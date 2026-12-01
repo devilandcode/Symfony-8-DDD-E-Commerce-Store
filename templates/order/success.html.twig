@@ -1,0 +1,101 @@
+{% extends 'layouts/main.html.twig' %}
+
+{% macro line(name, value, valueClass) %}
+    <div class="w-default-dotts-features-item pt-10">
+        <div class="row sm-gutters">
+            <div class="col">
+                <div class="row no-gutters">
+                    <div class="col-auto col-feature-name">{{ name }}</div>
+                    <div class="col"><div class="dotts"></div></div>
+                </div>
+            </div>
+            <div class="col-auto"><span class="{{ valueClass|default('') }}">{{ value }}</span></div>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    <section class="s-line s-breadcrumbs">
+        <div class="container md-pt-20 md-pb-20 pt-5">
+            <div class="w-breadcrumbs-mobile-scroll-shadow">
+                {% include 'general/breadcrumbs.html.twig' with {page: page} only %}
+            </div>
+            <div class="xl-pt-20 mb-20">
+                <h1 class="pagetitle _h2 upper fontCor semibold color-dblue">{{ page.h1 }}</h1>
+            </div>
+        </div>
+    </section>
+
+    <section class="s-line _js-order-success">
+        <div class="container xl-pb-60 pb-80">
+            <div class="row row-cart-page">
+                <div class="col-xl-6 col-lg-7 col-md-8 col-12 pb-30">
+                    <div class="xl-mb-40 mb-20">
+                        <div class="_h4 mb-10">Your order <b class="color-dblue _js-order-number">{{ order.number }}</b> has been placed.</div>
+                        <div class="_h5">We will contact you at {{ order.phone }} or {{ order.email }} when it is ready for pickup.</div>
+                    </div>
+
+                    <div class="xl-mb-40 mb-20">
+                        <div class="s-name fontCor _h4 upper color-dblue mb-20">Items</div>
+                        <div class="w-default-dotts-features _h6">
+                            {% for item in order.items %}
+                                {{ _self.line(item.title ~ ' × ' ~ item.quantity, item.lineTotalMinorUnits|money(order.currencyCode), '_js-order-item-total') }}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="xl-mb-40 mb-20">
+                        <div class="s-name fontCor _h4 upper color-dblue mb-20">Pickup point</div>
+                        <div class="_h5">{{ order.pickupPointName }}: {{ order.pickupPointAddress }}</div>
+                    </div>
+
+                    <div class="xl-mb-40 mb-20">
+                        <div class="s-name fontCor _h4 upper color-dblue mb-20">Payment</div>
+                        <div class="_h5">Payment is made upon receipt of the goods.</div>
+                    </div>
+
+                    <div class="xl-mb-40 mb-20">
+                        <div class="s-name fontCor _h4 upper color-dblue mb-20">Recipient</div>
+                        <div class="_h5">{{ order.firstName }} {{ order.lastName }}, {{ order.phone }}, {{ order.email }}</div>
+                        {% if order.comment is not empty %}
+                            <div class="_h6 mt-10">Comment: {{ order.comment }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-aside col-xl-6 col-lg-5 col-md-4 col-12 pb-30">
+                    <div class="w-cart-aside-summary-frame">
+                        <div class="frame lg-pt-30 lg-pb-30 md-pt-0 md-pb-0 pt-15 pb-15">
+                            <div class="_h4 upper fontCor semibold color-dblue">Order total</div>
+                            <div class="w-default-dotts-features xl-mb-20 mb-10 _h6">
+                                {{ _self.line('Products cost', order.productsTotalMinorUnits|money(order.currencyCode)) }}
+                                {{ _self.line('Discount', order.productDiscountMinorUnits|money(order.currencyCode)) }}
+                                {% if order.promoCode is not null %}
+                                    {{ _self.line('Promo code ' ~ order.promoCode ~ ' (' ~ order.promoPercentage ~ '%)', order.promoDiscountMinorUnits|money(order.currencyCode), '_js-order-promo-discount') }}
+                                {% endif %}
+                            </div>
+                            <div class="w-default-dotts-features xl-mb-20 mb-10">
+                                <div class="w-default-dotts-features-item">
+                                    <div class="row sm-gutters align-items-end">
+                                        <div class="col">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col-auto col-feature-name">
+                                                    <div class="_h4 color-dblue semibold">Total</div>
+                                                </div>
+                                                <div class="col"><div class="dotts"></div></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <div class="_h4 color-dblue bold _js-order-total">{{ order.totalMinorUnits|money(order.currencyCode) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="{{ path('catalog') }}" class="button block medium">CONTINUE SHOPPING</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

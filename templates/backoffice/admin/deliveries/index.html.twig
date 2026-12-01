@@ -1,0 +1,51 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Pickup points{% endblock %}
+
+{% block main %}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
+    {% endfor %}
+
+    <div class="mb-3">
+        <a class="btn btn-primary" href="{{ path('admin_deliveries_new') }}">Create pickup point</a>
+    </div>
+
+    <p class="text-muted">Pickup is free of charge. A pickup point used by orders cannot be deleted: deactivate it instead to hide it from the cart.</p>
+
+    <table class="table datagrid">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Address</th>
+                <th scope="col">Position</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for delivery in deliveries %}
+                <tr>
+                    <td data-label="Name">{{ delivery.name }}</td>
+                    <td data-label="Address">{{ delivery.address }}</td>
+                    <td data-label="Position">{{ delivery.position }}</td>
+                    <td data-label="Status">{{ delivery.isActive ? 'Active' : 'Inactive' }}</td>
+                    <td data-label="Actions" class="text-nowrap">
+                        <a class="btn btn-secondary btn-sm" href="{{ path('admin_deliveries_edit', {id: delivery.id}) }}">Edit</a>
+                        <form class="d-inline" method="post" action="{{ path('admin_deliveries_delete', {id: delivery.id}) }}" onsubmit="return confirm('Delete this pickup point?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-delivery-' ~ delivery.id) }}">
+                            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">No pickup points found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -9,4 +9,5 @@ enum SettingSectionKey: string
     case CONTACTS = 'contacts';
     case CONTENT = 'content';
     case METRICS = 'metrics';
+    case PROMO = 'promo';
 }

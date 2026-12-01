@@ -11,6 +11,11 @@ use App\Content\Domain\Entity\Page;
 use App\Content\Domain\Repository\PageContentRepositoryInterface;
 use App\Content\Domain\Repository\PageRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
+use App\Ordering\Application\Delivery\FrontUseCases\ListActivePickupPoints\ListActivePickupPointsHandler;
+use App\Ordering\Application\Order\FrontUseCases\QuoteCartPromo\QuoteCartPromoHandler;
+use App\Tests\Ordering\Double\FakePromoCodeProvider;
+use App\Tests\Ordering\Double\InMemoryDeliveryRepository;
+use App\Web\Application\CartPage\CartSummaryComposer;
 use App\Web\Application\CartPage\Handler\GetCartPageHandler;
 use App\Tests\Cart\Double\FakeCartProductProvider;
 use App\Tests\Cart\Double\FakeOwnerProvider;
@@ -36,6 +41,8 @@ final class GetCartPageHandlerTest extends TestCase
 
         self::assertSame('Cart', $cartPage->page->title);
         self::assertTrue($cartPage->cart->isEmpty());
+        self::assertSame([], $cartPage->summary->totals);
+        self::assertSame([], $cartPage->pickupPoints, 'Pickup points are only needed for a non-empty cart.');
     }
 
     public function testMissingCartPageIsReportedAsPageNotFound(): void
@@ -53,6 +60,8 @@ final class GetCartPageHandlerTest extends TestCase
         return new GetCartPageHandler(
             new FindPageBySlugHandler($pages, $contents),
             new GetCartHandler(new InMemoryCartRepository(), new FakeOwnerProvider(null), new FakeCartProductProvider([])),
+            new CartSummaryComposer(new QuoteCartPromoHandler(new FakePromoCodeProvider())),
+            new ListActivePickupPointsHandler(new InMemoryDeliveryRepository()),
         );
     }
 }

@@ -1,0 +1,70 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Orders{% endblock %}
+
+{% block main %}
+    {% set status = ordersPage.status ? ordersPage.status.value : null %}
+
+    <form class="row g-2 align-items-end mb-3" method="get" action="{{ path('admin_orders_index') }}">
+        <div class="col-auto">
+            <label class="form-label" for="order-status-filter">Status</label>
+            <select class="form-select" id="order-status-filter" name="status">
+                <option value="">All statuses</option>
+                {% for option in statuses %}
+                    <option value="{{ option.value }}"{{ option.value == status ? ' selected' }}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-secondary" type="submit">Filter</button>
+        </div>
+        <div class="col text-end text-muted">{{ ordersPage.totalCount }} order(s)</div>
+    </form>
+
+    <table class="table datagrid">
+        <thead>
+            <tr>
+                <th scope="col">Number</th>
+                <th scope="col">Placed</th>
+                <th scope="col">Status</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Contacts</th>
+                <th scope="col">Pickup point</th>
+                <th scope="col" class="text-end">Total</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in ordersPage.orders %}
+                <tr>
+                    <td data-label="Number" class="text-nowrap">{{ order.number }}</td>
+                    <td data-label="Placed" class="text-nowrap">{{ order.createdAt|date('Y-m-d H:i') }}</td>
+                    <td data-label="Status"><span class="badge badge-secondary">{{ order.status.label }}</span></td>
+                    <td data-label="Customer">{{ order.customerName }}</td>
+                    <td data-label="Contacts">{{ order.phone }}<br>{{ order.email }}</td>
+                    <td data-label="Pickup point">{{ order.pickupPointName }}</td>
+                    <td data-label="Total" class="text-end text-nowrap">{{ order.totalMinorUnits|minor_units_amount(order.currencyCode) }} {{ order.currencyCode }}</td>
+                    <td data-label="Actions"><a class="btn btn-secondary btn-sm" href="{{ path('admin_orders_edit', {id: order.id}) }}">Open</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8">No orders found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if ordersPage.pageCount > 1 %}
+        <nav aria-label="Orders pages">
+            <ul class="pagination">
+                <li class="page-item{{ ordersPage.hasPreviousPage ? '' : ' disabled' }}">
+                    <a class="page-link" href="{{ path('admin_orders_index', {page: ordersPage.page - 1, status: status}) }}">Previous</a>
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page {{ ordersPage.page }} of {{ ordersPage.pageCount }}</span></li>
+                <li class="page-item{{ ordersPage.hasNextPage ? '' : ' disabled' }}">
+                    <a class="page-link" href="{{ path('admin_orders_index', {page: ordersPage.page + 1, status: status}) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

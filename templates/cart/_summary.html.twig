@@ -1,0 +1,58 @@
+{# Order summary fragment. It is re-rendered by the server and swapped by cart.js; it must never contain form fields. #}
+{% macro line(name, value, valueClass) %}
+    <div class="w-default-dotts-features-item pt-10">
+        <div class="row sm-gutters">
+            <div class="col">
+                <div class="row no-gutters">
+                    <div class="col-auto col-feature-name">{{ name }}</div>
+                    <div class="col"><div class="dotts"></div></div>
+                </div>
+            </div>
+            <div class="col-auto"><span class="{{ valueClass }}">{{ value }}</span></div>
+        </div>
+    </div>
+{% endmacro %}
+
+{% if summary.promo.isApplied %}
+    <div class="small-text mb-10 _js-cart-promo-applied" data-promo-code="{{ summary.promo.code }}">
+        Promo code <b>{{ summary.promo.code }}</b>{% if summary.promo.title is not empty %} ({{ summary.promo.title }}){% endif %}: {{ summary.promo.percentage }}% off the products total.
+    </div>
+{% endif %}
+
+{% if summary.hasMixedCurrencies %}
+    <div class="small-text color-red mb-10 _js-cart-mixed-currencies">
+        Your cart contains products priced in different currencies. An order can only be placed in one currency, so please keep products of a single currency in the cart.
+    </div>
+{% endif %}
+
+{% for total in summary.totals %}
+    <div class="_js-cart-totals" data-currency="{{ total.currencyCode }}">
+        <div class="w-default-dotts-features xl-mb-20 mb-10 _h6">
+            {{ _self.line('Products cost', total.productsMinorUnits|money(total.currencyCode), '_js-cart-total-products') }}
+            {{ _self.line('Discount', total.discountMinorUnits|money(total.currencyCode), '_js-cart-total-discount') }}
+            {% if summary.promo.isApplied %}
+                {{ _self.line('Promo code discount (' ~ summary.promo.percentage ~ '%)', total.promoDiscountMinorUnits|money(total.currencyCode), '_js-cart-total-promo-discount') }}
+            {% endif %}
+        </div>
+
+        <div class="w-default-dotts-features xl-mb-20 mb-10">
+            <div class="w-default-dotts-features-item">
+                <div class="row sm-gutters align-items-end">
+                    <div class="col">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col-auto col-feature-name">
+                                <div class="_h4 color-dblue semibold">Total</div>
+                            </div>
+                            <div class="col">
+                                <div class="dotts"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="_h4 color-dblue bold _js-cart-total-sum">{{ total.totalMinorUnits|money(total.currencyCode) }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}

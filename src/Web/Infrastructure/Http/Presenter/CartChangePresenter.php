@@ -17,7 +17,7 @@ final readonly class CartChangePresenter
     }
 
     /** @return array<string, mixed> */
-    public function presentUpdate(CartChangeResultDTO $result, int $productId): array
+    public function presentUpdate(CartChangeResultDTO $result, int $productId, ?string $summaryHtml = null): array
     {
         $item = null;
         foreach ($result->cart->items as $candidate) {
@@ -27,19 +27,23 @@ final readonly class CartChangePresenter
             }
         }
 
-        return [...$this->presentCart($result), 'item' => null === $item ? null : $this->presentItem($item)];
+        return [
+            ...$this->presentCart($result, $summaryHtml),
+            'item' => null === $item ? null : $this->presentItem($item),
+        ];
     }
 
     /** @return array<string, mixed> */
-    public function presentRemoval(CartChangeResultDTO $result, int $productId): array
+    public function presentRemoval(CartChangeResultDTO $result, int $productId, ?string $summaryHtml = null): array
     {
-        return [...$this->presentCart($result), 'removedProductId' => $productId];
+        return [...$this->presentCart($result, $summaryHtml), 'removedProductId' => $productId];
     }
 
     /** @return array<string, mixed> */
-    private function presentCart(CartChangeResultDTO $result): array
+    private function presentCart(CartChangeResultDTO $result, ?string $summaryHtml): array
     {
         return [
+            'summaryHtml' => $summaryHtml,
             'success' => true,
             'cartCount' => $result->summary->totalQuantity,
             'isEmpty' => $result->cart->isEmpty(),

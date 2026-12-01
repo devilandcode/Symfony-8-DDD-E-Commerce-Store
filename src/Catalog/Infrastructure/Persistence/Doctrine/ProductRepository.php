@@ -7,7 +7,9 @@ namespace App\Catalog\Infrastructure\Persistence\Doctrine;
 use App\Catalog\Domain\Entity\Product;
 use App\Catalog\Domain\Repository\ProductRepositoryInterface;
 use App\Shared\Domain\ValueObject\Slug;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use LogicException;
 
 final readonly class ProductRepository implements ProductRepositoryInterface
@@ -124,6 +126,35 @@ final readonly class ProductRepository implements ProductRepositoryInterface
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    public function lockByIds(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        if ([] === $ids) {
+            return [];
+        }
+
+        sort($ids);
+
+        /** @var list<Product> $products */
+        $products = $this->entityManager->createQueryBuilder()
+            ->select('product')
+            ->from(Product::class, 'product')
+            ->where('product.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('product.id', \SortDirection::Ascending)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
+
+        $locked = [];
+        foreach ($products as $product) {
+            $locked[(int) $product->getId()] = $product;
+        }
+
+        return $locked;
     }
 
     public function save(Product $product): void
