@@ -9,7 +9,6 @@ use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
 use App\Ordering\Application\Interface\CheckoutCartInterface;
 use App\Ordering\Application\Output\CheckoutCartLineDTO;
 
-/** Reaches the visitor's cart only through Cart application use cases. */
 final readonly class CartCheckoutAdapter implements CheckoutCartInterface
 {
     public function __construct(

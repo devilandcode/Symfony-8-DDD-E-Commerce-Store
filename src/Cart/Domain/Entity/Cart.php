@@ -12,12 +12,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Cart aggregate root. Owned either by an authenticated user (user_id) or by a guest (token).
- * Products are referenced by identifier only; Catalog internals never enter this aggregate.
- *
- * Mapped with Doctrine attributes, consistent with the rest of the project (documented architectural compromise).
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'cart')]
 #[ORM\UniqueConstraint(name: 'uniq_cart_user', columns: ['user_id'])]

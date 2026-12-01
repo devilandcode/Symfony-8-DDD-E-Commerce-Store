@@ -1,13 +1,24 @@
-<div class="w-breadcrumbs pt-10 pb-10">
-<a href="{{ path('index') }}" class="__link">Home</a>
-    <span class="hr"></span>
-    {% if app.request.attributes.get('_route') != 'catalog' %}
-        <a href="{{ path('catalog') }}" class="__link">Catalog</a>
-        <span class="hr"></span>
-    {% endif %}
-    {% if page.parentSlug is defined and page.parentSlug is not null %}
-        <a href="{{ path('level1', {slug: page.parentSlug}) }}" class="__link">{{ page.parentTitle }}</a>
-        <span class="hr"></span>
-    {% endif %}
-    <span class="page-name">{{ page.title }}</span>
-</div>
+{% set breadcrumbItems = [{title: 'Home', url: path('index')}] %}
+{% for ancestor in ancestors|default([]) %}
+    {% set breadcrumbItems = breadcrumbItems|merge([{title: ancestor.title, url: ancestor.url}]) %}
+{% endfor %}
+{% set breadcrumbItems = breadcrumbItems|merge([{title: page.title, url: null}]) %}
+
+<nav class="w-breadcrumbs pt-10 pb-10" aria-label="Breadcrumb"
+     itemscope itemtype="https://schema.org/BreadcrumbList">
+    {% for breadcrumb in breadcrumbItems %}
+        <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            {% if breadcrumb.url is not null %}
+                <a href="{{ absolute_url(breadcrumb.url) }}" class="__link" itemprop="item">
+                    <span itemprop="name">{{ breadcrumb.title }}</span>
+                </a>
+            {% else %}
+                <span class="page-name" itemprop="name">{{ breadcrumb.title }}</span>
+            {% endif %}
+            <meta itemprop="position" content="{{ loop.index }}">
+        </span>
+        {% if not loop.last %}
+            <span class="hr"></span>
+        {% endif %}
+    {% endfor %}
+</nav>

@@ -11,8 +11,7 @@ use App\Ordering\Domain\Enum\OrderStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
-/** Scalar read query for the admin order list (no aggregate hydration, no N+1). */
-final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
+final readonly class OrderListQuery implements OrderListQueryInterface
 {
     public function __construct(private EntityManagerInterface $entityManager)
     {

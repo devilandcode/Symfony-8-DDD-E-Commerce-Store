@@ -63,6 +63,9 @@ final class CatalogPageTemplateTest extends KernelTestCase
         self::assertStringContainsString('Care', $html);
         self::assertStringContainsString('Brand', $html);
         self::assertStringContainsString('Product', $html);
+        self::assertStringContainsString('https://schema.org/BreadcrumbList', $html);
+        self::assertStringContainsString('itemprop="position" content="1"', $html);
+        self::assertStringContainsString('<span class="page-name" itemprop="name">Catalog</span>', $html);
         self::assertStringContainsString('10.00 EUR', $html);
         self::assertStringContainsString('name="categories[]"', $html);
         self::assertStringContainsString('name="brands[]"', $html);
@@ -108,6 +111,9 @@ final class CatalogPageTemplateTest extends KernelTestCase
         }
 
         self::assertStringContainsString('name="characteristics[11][]"', $html);
+        self::assertStringContainsString('<span itemprop="name">Catalog</span>', $html);
+        self::assertStringContainsString('<span itemprop="name">Skin</span>', $html);
+        self::assertStringContainsString('<span class="page-name" itemprop="name">Face care</span>', $html);
         self::assertStringContainsString('Spray', $html);
         self::assertStringContainsString('page=1', $html);
         self::assertStringContainsString('brands%5B', $html);

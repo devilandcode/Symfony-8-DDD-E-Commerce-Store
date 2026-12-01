@@ -23,9 +23,10 @@ final class ProductPageTemplateTest extends KernelTestCase
             ],
         ));
 
-        self::assertStringContainsString('<a href="/catalog/perfumery" class="__link">Perfumery</a>', $html);
-        self::assertStringContainsString('<a href="/catalog/perfumery/perfume" class="__link">Perfume</a>', $html);
-        self::assertStringContainsString('<span class="page-name">Burberry In Motion</span>', $html);
+        self::assertStringContainsString('href="http://localhost/catalog/perfumery" class="__link" itemprop="item"', $html);
+        self::assertStringContainsString('href="http://localhost/catalog/perfumery/perfume" class="__link" itemprop="item"', $html);
+        self::assertStringContainsString('<span class="page-name" itemprop="name">Burberry In Motion</span>', $html);
+        self::assertStringContainsString('itemtype="https://schema.org/BreadcrumbList"', $html);
         self::assertStringContainsString('data-id="product-page-pagetitle">Burberry In Motion EDT</div>', $html);
         self::assertStringContainsString('data-id="product-page-product-type">Perfume</div>', $html);
         self::assertStringContainsString('Бренд: <span class="color-gray">Burberry</span>', $html);

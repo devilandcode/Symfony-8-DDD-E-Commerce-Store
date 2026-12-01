@@ -9,11 +9,6 @@ use App\Ordering\Domain\ValueObject\Money;
 use App\Ordering\Domain\ValueObject\OrderLine;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Order item: internal entity of the Order aggregate, reachable and changeable only through Order.
- * It keeps the product data and price captured when it was added, so later catalog changes never alter it.
- * The product is referenced by id only (no foreign key): the snapshot outlives the catalog product.
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'order_product')]
 #[ORM\UniqueConstraint(name: 'uniq_order_product_order_product', columns: ['order_id', 'product_id'])]
@@ -66,7 +61,6 @@ class OrderProduct
         $this->setQuantity($line->quantity);
     }
 
-    /** @internal Called by Order only. */
     public function changeQuantity(int $quantity): void
     {
         $this->setQuantity($quantity);
@@ -107,13 +101,11 @@ class OrderProduct
         return $this->quantity;
     }
 
-    /** Price paid for the line: unit price times quantity. */
     public function getLineTotal(): Money
     {
         return Money::of((int) $this->lineTotalMinorUnits, $this->currencyCode);
     }
 
-    /** Line value before the product-level discount: old price (or the price when there is none) times quantity. */
     public function getLineRegularTotal(): Money
     {
         return ($this->getUnitOldPrice() ?? $this->getUnitPrice())->multiply($this->quantity);

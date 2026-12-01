@@ -7,7 +7,10 @@
     <section class="s-line s-breadcrumbs">
         <div class="container md-pt-20 md-pb-20 pt-5">
             <div class="w-breadcrumbs-mobile-scroll-shadow">
-                {% include 'general/breadcrumbs.html.twig' with {page: cartPage.page} only %}
+                {% include 'general/breadcrumbs.html.twig' with {
+                    page: cartPage.page,
+                    ancestors: [{title: 'Catalog', url: path('catalog')}]
+                } only %}
             </div>
             <div class="xl-pt-20 mb-20">
                 <h1 class="pagetitle _h2 upper fontCor semibold color-dblue">{{ cartPage.page.h1 ?? cartPage.page.title }}</h1>

@@ -8,10 +8,6 @@ use App\Ordering\Domain\Exception\InvalidOrderDataException;
 use App\Ordering\Domain\ValueObject\PickupPoint;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Delivery option: a free pickup point (name + address). Only active ones can be chosen for new orders,
- * listed by position. Orders keep their own snapshot (PickupPoint), so a referenced point is deactivated, not deleted.
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'delivery')]
 #[ORM\Index(name: 'idx_delivery_active_position', columns: ['is_active', 'position'])]

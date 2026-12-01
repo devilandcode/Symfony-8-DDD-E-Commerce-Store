@@ -7,24 +7,24 @@
     {% set category = product.category %}
     {% set inCart = cart_summary().contains(product.id) %}
     {% set discountPercent = product.discountPercent %}
+    {% set breadcrumbAncestors = [{title: 'Catalog', url: path('catalog')}] %}
+    {% if category.parentSlug is not null %}
+        {% set breadcrumbAncestors = breadcrumbAncestors|merge([{
+            title: category.parentTitle,
+            url: path('level1', {slug: category.parentSlug})
+        }]) %}
+        {% set categoryUrl = path('level2', {parentSlug: category.parentSlug, slug: category.slug}) %}
+    {% else %}
+        {% set categoryUrl = path('level1', {slug: category.slug}) %}
+    {% endif %}
+    {% set breadcrumbAncestors = breadcrumbAncestors|merge([{title: category.title, url: categoryUrl}]) %}
     <section class="s-line s-breadcrumbs">
         <div class="container md-pt-20 md-pb-20 pt-5">
             <div class="w-breadcrumbs-mobile-scroll-shadow">
-                <div class="w-breadcrumbs pt-10 pb-10">
-                    <a href="{{ path('index') }}" class="__link">Home</a>
-                    <span class="hr"></span>
-                    <a href="{{ path('catalog') }}" class="__link">Catalog</a>
-                    <span class="hr"></span>
-                    {% if category.parentSlug is not null %}
-                        <a href="{{ path('level1', {slug: category.parentSlug}) }}" class="__link">{{ category.parentTitle }}</a>
-                        <span class="hr"></span>
-                        <a href="{{ path('level2', {parentSlug: category.parentSlug, slug: category.slug}) }}" class="__link">{{ category.title }}</a>
-                    {% else %}
-                        <a href="{{ path('level1', {slug: category.slug}) }}" class="__link">{{ category.title }}</a>
-                    {% endif %}
-                    <span class="hr"></span>
-                    <span class="page-name">{{ product.title }}</span>
-                </div>
+                {% include 'general/breadcrumbs.html.twig' with {
+                    page: product,
+                    ancestors: breadcrumbAncestors
+                } only %}
             </div>
         </div>
     </section>

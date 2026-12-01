@@ -80,7 +80,7 @@ services:
         alias: App\Ordering\Infrastructure\Persistence\Doctrine\Repository\DeliveryRepository
 
     App\Ordering\Application\Interface\OrderListQueryInterface:
-        alias: App\Ordering\Infrastructure\Persistence\Doctrine\DoctrineOrderListQuery
+        alias: App\Ordering\Infrastructure\Persistence\Doctrine\OrderListQuery
 
     App\Ordering\Application\Interface\CatalogStockInterface:
         alias: App\Ordering\Infrastructure\Catalog\CatalogProductStock

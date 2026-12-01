@@ -29,11 +29,24 @@
     {% set catalogRoute = app.request.attributes.get('_route') %}
     {% set catalogRouteParameters = app.request.attributes.get('_route_params')|default({}) %}
     {% set resetFiltersUrl = path(catalogRoute, catalogRouteParameters) %}
+    {% set breadcrumbAncestors = [] %}
+    {% if catalogRoute != 'catalog' %}
+        {% set breadcrumbAncestors = breadcrumbAncestors|merge([{title: 'Catalog', url: path('catalog')}]) %}
+    {% endif %}
+    {% if catalog.page.parentSlug is defined and catalog.page.parentSlug is not null %}
+        {% set breadcrumbAncestors = breadcrumbAncestors|merge([{
+            title: catalog.page.parentTitle,
+            url: path('level1', {slug: catalog.page.parentSlug})
+        }]) %}
+    {% endif %}
 
     <section class="s-line s-breadcrumbs">
         <div class="container md-pt-20 md-pb-20 pt-5">
             <div class="w-breadcrumbs-mobile-scroll-shadow">
-                {% include 'general/breadcrumbs.html.twig' with {page: catalog.page} only %}
+                {% include 'general/breadcrumbs.html.twig' with {
+                    page: catalog.page,
+                    ancestors: breadcrumbAncestors
+                } only %}
             </div>
         </div>
     </section>

@@ -22,20 +22,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Order aggregate root. Owns its items, status transitions and all totals.
- *
- * Totals (all in the single order currency, integer minor units):
- * - products total  = sum of (old price, or price when there is none) x quantity
- * - product discount = products total - subtotal, where subtotal = sum of price x quantity
- * - promo discount  = promo percentage of the subtotal, rounded half up (see DiscountPercentage)
- * - total           = subtotal - promo discount
- *
- * The customer account (Customer context) is referenced by id only. Stock is not managed here: the application
- * layer reserves and releases stock around the item and status changes of this aggregate.
- *
- * Mapped with Doctrine attributes, consistent with the rest of the project (documented architectural compromise).
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'customer_order')]
 #[ORM\UniqueConstraint(name: 'uniq_customer_order_number', columns: ['number'])]

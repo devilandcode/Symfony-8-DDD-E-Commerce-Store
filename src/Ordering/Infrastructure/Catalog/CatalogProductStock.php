@@ -12,10 +12,6 @@ use App\Ordering\Application\Exception\ProductUnavailableException;
 use App\Ordering\Application\Interface\CatalogStockInterface;
 use App\Ordering\Application\Output\OrderableProductDTO;
 
-/**
- * Ordering's adapter to Catalog stock. Rows are locked with SELECT ... FOR UPDATE through the Catalog repository and
- * stock only changes through the Product aggregate's own methods, which guard the non-negative balance invariant.
- */
 final readonly class CatalogProductStock implements CatalogStockInterface
 {
     public function __construct(private ProductRepositoryInterface $products)
