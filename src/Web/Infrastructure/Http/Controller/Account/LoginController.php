@@ -15,8 +15,7 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 final class LoginController extends AbstractController
 {
     public function __construct(private readonly FindPageBySlugHandler $findPageBySlugHandler)
-    {
-    }
+    {}
 
     #[Route('/login', name: 'app_login')]
     public function getLogin(AuthenticationUtils $authenticationUtils): Response
