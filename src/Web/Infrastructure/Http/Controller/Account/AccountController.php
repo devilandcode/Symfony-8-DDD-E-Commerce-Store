@@ -18,7 +18,7 @@ final class AccountController extends AbstractController
     #[Route('/account', name: 'account.index', methods: ['GET'])]
     public function getAccount(): Response
     {
-        $page = ($this->findPageBySlugHandler)(new Slug('account/index'));
+        $page = ($this->findPageBySlugHandler)(new Slug('account-index'));
 
         return $this->render('account/index.html.twig', [
             'page' => $page,
