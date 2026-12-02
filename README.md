@@ -1,16 +1,18 @@
-# Symfony E-commerce Store
+# Symfony DDD E-commerce Platform
 
 > **Work in progress**
 
-An e-commerce online store built with Symfony 8, following Domain-Driven Design (DDD) principles. EasyAdmin will be used for content management.
+A production-oriented e-commerce modular monolith built with Symfony 8, Doctrine ORM, and PostgreSQL. The application is structured around business domains and follows Domain-Driven Design (DDD) and Clean Architecture principles, with Twig for the storefront and EasyAdmin for back-office operations.
+
+The planned integration roadmap includes a GraphQL API and asynchronous processing with Symfony Messenger and RabbitMQ. These capabilities are planned and are not yet available.
 
 ## About the project
 
-This project is for developers who are learning Symfony and want to understand how to build a monolithic application from the ground up. There are not many examples out there, and most of them are simple pet projects. My goal is to show a real-world, production-ready monolithic e-commerce store.
+This project demonstrates how to build a domain-oriented e-commerce application with explicit business boundaries, application use cases, and infrastructure adapters. Its goal is to provide a technically substantial example of a production-oriented Symfony modular monolith rather than a collection of basic CRUD features.
 
-My process starts with a folder of ready-made frontend markup and styles. I break it down into Twig templates and then populate them with real data from the application.
+The storefront is assembled from existing frontend markup and styles, which are being adapted into Twig templates and connected to application data and use cases.
 
-When the project is finished, I will attach a database dump and a `docker-compose` file, so you will be able to launch the application with a single command.
+When the project is finished, I plan to provide a database dump and a `docker-compose` file to make local setup straightforward.
 
 ## Admin
 
