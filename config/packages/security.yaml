@@ -38,7 +38,7 @@ security:
             form_login:
                 login_path: app_login
                 check_path: app_login
-                default_target_path: index
+                default_target_path: account.index
                 username_parameter: email
                 password_parameter: password
                 enable_csrf: true
@@ -56,7 +56,7 @@ security:
     access_control:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/account, roles: ROLE_USER }
+        - { path: ^/account, roles: [ROLE_USER, ROLE_ADMIN] }
         # - { path: ^/profile, roles: ROLE_USER }
 
 when@test:

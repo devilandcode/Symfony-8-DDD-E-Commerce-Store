@@ -1,6 +1,14 @@
+.input__default.error {
+    border-color: #ff0000 !important;
+    background-color: #ffd7d7;
+    color: #000;
+}
 
+.input__default.error:focus {
+    border-color: #ff0000 !important;
+    box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.2);
+}
 
-/* Cart quantity controls: a step button that would leave the allowed 1..stock range */
 .pcscontrolls .btn.disabled {
     opacity: .4;
     pointer-events: none;

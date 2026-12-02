@@ -19,7 +19,7 @@
 {% macro filterClear(resetUrl) %}
     <div class="col-clear col">
         <div class="w-clear-btn">
-            <a href="{{ resetUrl }}" class="clear-filter color-red nul"><span class="dashed dash">очистить</span></a>
+            <a href="{{ resetUrl }}" class="clear-filter color-red nul"><span class="dashed dash">Clear</span></a>
         </div>
     </div>
 {% endmacro %}
@@ -65,16 +65,17 @@
                                 <div class="col-auto">
                                     <div class="w-cloud-dropper w-catalog-sort-by-dropper css js _js-click-dropper">
                                         <div class="w-parent">
-                                            <div class="parent">Сначала со скидкой</div>
+                                            <div class="parent">First on sale</div>
                                             <div class="b-dropper"></div>
                                             <div class="overlay _js-b-click-dropper"></div>
                                             <div class="inset _js-inset">
                                                 <div class="frame">
                                                     <div class="w-catalog-sort-by-dropper">
-                                                        <div><a href="" class="block __link color-black nul">Сначала дешевые</a></div>
-                                                        <div><a href="" class="block __link color-black nul">Сначала дорогие</a></div>
-                                                        <div><a href="" class="block __link color-black nul">Сначала новые</a></div>
-                                                        <div class="_active"><a href="" class="block __link color-black nul">Сначала со скидкой</a></div>
+                                                        <div><a href="" class="block __link color-black nul">First cheap</a></div>
+                                                        <div><a href="" class="block __link color-black nul">First cheap</a></div>  
+                                                        <div><a href="" class="block __link color-black nul">First expensive</a></div>
+                                                        <div><a href="" class="block __link color-black nul">First new</a></div>
+                                                        <div class="_active"><a href="" class="block __link color-black nul">First on sale</a></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -88,7 +89,7 @@
                                 <a href="" class="button btn-mobile-filters transparent gray block small _js-b-toggle-navigation-menu" data-nav-id="catalog-aside-filters">
                                     <div class="w-icon-left">
                                         <div class="icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="16px" height="16px" x="0" y="0" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512" xml:space="preserve"><path d="m16 90.259h243.605c7.342 33.419 37.186 58.508 72.778 58.508s65.436-25.088 72.778-58.508h90.839c8.836 0 16-7.164 16-16s-7.164-16-16-16h-90.847c-7.356-33.402-37.241-58.507-72.77-58.507-35.548 0-65.419 25.101-72.772 58.507h-243.611c-8.836 0-16 7.164-16 16s7.164 16 16 16zm273.877-15.958c0-.057.001-.115.001-.172.07-23.367 19.137-42.376 42.505-42.376 23.335 0 42.403 18.983 42.504 42.339l.003.235c-.037 23.407-19.091 42.441-42.507 42.441-23.406 0-42.454-19.015-42.507-42.408zm206.123 347.439h-90.847c-7.357-33.401-37.241-58.507-72.77-58.507-35.548 0-65.419 25.102-72.772 58.507h-243.611c-8.836 0-16 7.163-16 16s7.164 16 16 16h243.605c7.342 33.419 37.186 58.508 72.778 58.508s65.436-25.089 72.778-58.508h90.839c8.836 0 16-7.163 16-16s-7.164-16-16-16zm-163.617 58.508c-23.406 0-42.454-19.015-42.507-42.408l.001-.058c0-.058.001-.115.001-.172.07-23.367 19.137-42.377 42.505-42.377 23.335 0 42.403 18.983 42.504 42.338l.003.235c-.034 23.41-19.089 42.442-42.507 42.442zm163.617-240.248h-243.605c-7.342-33.419-37.186-58.507-72.778-58.507s-65.436 25.088-72.778 58.507h-90.839c-8.836 0-16 7.164-16 16 0 8.837 7.164 16 16 16h90.847c7.357 33.401 37.241 58.507 72.77 58.507 35.548 0 65.419-25.102 72.772-58.507h243.611c8.836 0 16-7.163 16-16 0-8.836-7.164-16-16-16zm-273.877 15.958c0 .058-.001.115-.001.172-.07 23.367-19.137 42.376-42.505 42.376-23.335 0-42.403-18.983-42.504-42.338l-.003-.234c.035-23.41 19.09-42.441 42.507-42.441 23.406 0 42.454 19.014 42.507 42.408z"></path></svg></div>
-                                        <div class="text">Фильтры</div>
+                                        <div class="text">Filters</div>
                                     </div>
                                 </a>
                             </div>
@@ -129,7 +130,7 @@
                     <div class="navigation-menu left-side _js-navigation-menu catalog-aside-filters">
                         <div class="menu-layout body-layout _js-b-toggle-navigation-menu catalog-aside-filters" data-nav-id="catalog-aside-filters"></div>
                         <div class="mobile-menu-header">
-                            Подобрать по параметрам
+                            Filter by criteria
                             <a href="" class="close white _js-b-toggle-navigation-menu catalog-aside-filters" data-nav-id="catalog-aside-filters"></a>
                         </div>
                         <div class="navigation-menu-body">
@@ -165,7 +166,7 @@
                             <form method="get" class="w-catalog-aside-filters mt-20">
                                 <div class="w-item mt-20">
                                     <div class="row row-filter-title-clear-aside justify-content-between align-items-end">
-                                        <div class="col-name col-12"><div class="_h4">Стоимость</div></div>
+                                        <div class="col-name col-12"><div class="_h4">Cost</div></div>
                                     </div>
                                     <div class="_range-slider"></div>
                                 </div>
@@ -173,7 +174,7 @@
                                 {% if catalog.categorySlug is null %}
                                     <div class="w-item mt-20">
                                         <div class="row sm-gutters row-filter-title-clear-aside justify-content-between align-items-end">
-                                            <div class="col-name col"><div class="_h4">Категории</div></div>
+                                            <div class="col-name col"><div class="_h4">Catgories</div></div>
                                             {{ catalogUi.filterClear(resetFiltersUrl) }}
                                         </div>
                                         <div class="pt-15">
@@ -189,7 +190,7 @@
                                 {% if catalog.brands is not empty %}
                                     <div class="w-item mt-20">
                                         <div class="row sm-gutters row-filter-title-clear-aside justify-content-between align-items-end">
-                                            <div class="col-name col"><div class="_h4">Бренд</div></div>
+                                            <div class="col-name col"><div class="_h4">Brands</div></div>
                                             {{ catalogUi.filterClear(resetFiltersUrl) }}
                                         </div>
                                         <div class="pt-5 pb-5">
@@ -233,10 +234,10 @@
                                 {% endfor %}
 
                                 <div class="mt-20">
-                                    <button type="submit" class="button medium block dblue">ПОКАЗАТЬ</button>
+                                    <button type="submit" class="button medium block dblue">Show</button>
                                 </div>
                                 <div class="mt-10">
-                                    <a href="{{ resetFiltersUrl }}" class="clear-filter color-red nul"><span class="dashed dash">Сбросить фильтры</span></a>
+                                    <a href="{{ resetFiltersUrl }}" class="clear-filter color-red nul"><span class="dashed dash">Reset Filters</span></a>
                                 </div>
                             </form>
                         </div>
@@ -252,7 +253,7 @@
                             </div>
                         {% else %}
                             <div class="col-12">
-                                <p>Товары не найдены.</p>
+                                <p>Products not found.</p>
                             </div>
                         {% endfor %}
                     </div>
@@ -260,7 +261,7 @@
                     {% if catalog.productPage.totalPages > 1 %}
                         {% set firstPage = max(1, catalog.productPage.currentPage - 2) %}
                         {% set lastPage = min(catalog.productPage.totalPages, catalog.productPage.currentPage + 2) %}
-                        <div class="w-pagination mt-30" aria-label="Страницы каталога">
+                        <div class="w-pagination mt-30" aria-label="Pages of the catalog">
                             <div class="row sm-gutters">
                                 {% if catalog.productPage.currentPage > 1 %}
                                     {% set previousParameters = app.request.query.all|merge({'page': catalog.productPage.currentPage - 1}) %}

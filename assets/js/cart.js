@@ -205,7 +205,6 @@ $(document).ready(function() {
         applyPromoCode();
     });
 
-    // Enter in the promo field applies the code instead of submitting the whole checkout form.
     $(document).on('keydown', '._js-promo-input', function (e) {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -213,8 +212,6 @@ $(document).ready(function() {
         }
     });
 
-    // Floating labels of the checkout form (the form may be re-rendered by Turbo after a failed submission;
-    // browser autofill changes values without a blur).
     $(document).on('input change blur', '._js-checkout-form ._js-label-top-absolute .val', function () {
         let empty = $(this).val() === '';
         $(this).parent('.input').toggleClass('empty', empty).toggleClass('not-empty', !empty);
