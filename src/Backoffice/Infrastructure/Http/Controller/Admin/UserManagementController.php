@@ -6,7 +6,7 @@ namespace App\Backoffice\Infrastructure\Http\Controller\Admin;
 
 use App\Backoffice\Infrastructure\Http\Form\User\UserFormData;
 use App\Backoffice\Infrastructure\Http\Form\User\UserType;
-use App\Customer\Application\AdminUseCases\CreateUser\CreateUserDTO;
+use App\Customer\Application\AdminUseCases\CreateUser\Input\CreateUserDTO;
 use App\Customer\Application\AdminUseCases\CreateUser\CreateUserHandler;
 use App\Customer\Application\AdminUseCases\DeleteUser\DeleteUserHandler;
 use App\Customer\Application\AdminUseCases\Exception\UserEmailAlreadyInUseException;
@@ -14,7 +14,7 @@ use App\Customer\Application\AdminUseCases\Exception\UserNotFoundException;
 use App\Customer\Application\AdminUseCases\FindUser\FindUserHandler;
 use App\Customer\Application\AdminUseCases\ListUsers\ListUsersHandler;
 use App\Customer\Application\AdminUseCases\Output\UserViewDTO;
-use App\Customer\Application\AdminUseCases\UpdateUser\UpdateUserDTO;
+use App\Customer\Application\AdminUseCases\UpdateUser\Input\UpdateUserDTO;
 use App\Customer\Application\AdminUseCases\UpdateUser\UpdateUserHandler;
 use App\Customer\Application\ValueObject\PlainPassword;
 use App\Customer\Domain\Enum\UserStatusEnum;

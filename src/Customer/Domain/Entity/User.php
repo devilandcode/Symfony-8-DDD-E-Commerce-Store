@@ -78,6 +78,7 @@ class User
         UserRoleEnum $role,
         UserStatusEnum $status,
         \DateTime $now,
+        ?string $phone = null,
     ): self {
         $user = new self();
         $user->name = $name;
@@ -86,6 +87,7 @@ class User
         $user->password = $passwordHash;
         $user->role = $role;
         $user->status = $status;
+        $user->phone = null === $phone || '' === trim($phone) ? null : trim($phone);
         $user->created_at = $now;
         $user->updated_at = $now;
 

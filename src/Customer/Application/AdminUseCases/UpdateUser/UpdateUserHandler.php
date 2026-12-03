@@ -6,6 +6,7 @@ namespace App\Customer\Application\AdminUseCases\UpdateUser;
 
 use App\Customer\Application\AdminUseCases\Exception\UserEmailAlreadyInUseException;
 use App\Customer\Application\AdminUseCases\Exception\UserNotFoundException;
+use App\Customer\Application\AdminUseCases\UpdateUser\Input\UpdateUserDTO;
 use App\Customer\Application\PasswordHasherInterface;
 use App\Customer\Domain\Repository\UserRepositoryInterface;
 use App\Shared\Application\FlusherInterface;

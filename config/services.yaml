@@ -111,5 +111,14 @@ services:
                 method: onKernelException
             }
 
+    App\Customer\Infrastructure\Http\EventListener\RegisterUserExceptionEventListener:
+        tags:
+            - {
+                name: kernel.event_listener,
+                event: kernel.exception,
+                priority: 10,
+                method: onKernelException
+            }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

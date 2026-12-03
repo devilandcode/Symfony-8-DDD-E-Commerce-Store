@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Application\AdminUseCases\CreateUser;
 
+use App\Customer\Application\AdminUseCases\CreateUser\Input\CreateUserDTO;
 use App\Customer\Application\AdminUseCases\Exception\UserEmailAlreadyInUseException;
 use App\Customer\Application\PasswordHasherInterface;
 use App\Customer\Domain\Entity\User;

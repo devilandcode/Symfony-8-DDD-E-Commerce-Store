@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Application\FrontUseCases\GetContactDetails;
 
-use App\Customer\Application\FrontUseCases\Output\ContactDetailsDTO;
+use App\Customer\Application\FrontUseCases\GetContactDetails\Output\ContactDetailsDTO;
 use App\Customer\Domain\Repository\UserRepositoryInterface;
 
 /** Contact details of a customer account, e.g. to prefill the checkout form. */

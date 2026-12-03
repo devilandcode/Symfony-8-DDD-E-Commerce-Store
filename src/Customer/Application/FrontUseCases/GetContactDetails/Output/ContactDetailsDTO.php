@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Customer\Application\FrontUseCases\Output;
+namespace App\Customer\Application\FrontUseCases\GetContactDetails\Output;
 
 final readonly class ContactDetailsDTO
 {

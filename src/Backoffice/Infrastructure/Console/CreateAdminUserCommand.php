@@ -2,7 +2,7 @@
 
 namespace App\Backoffice\Infrastructure\Console;
 
-use App\Customer\Application\AdminUseCases\CreateUser\CreateUserDTO;
+use App\Customer\Application\AdminUseCases\CreateUser\Input\CreateUserDTO;
 use App\Customer\Application\AdminUseCases\CreateUser\CreateUserHandler;
 use App\Customer\Application\AdminUseCases\Exception\UserEmailAlreadyInUseException;
 use App\Customer\Application\ValueObject\PlainPassword;

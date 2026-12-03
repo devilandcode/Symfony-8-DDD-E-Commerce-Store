@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Customer\Application;
 
-use App\Customer\Application\AdminUseCases\CreateUser\CreateUserDTO;
+use App\Customer\Application\AdminUseCases\CreateUser\Input\CreateUserDTO;
 use App\Customer\Application\AdminUseCases\CreateUser\CreateUserHandler;
 use App\Customer\Application\AdminUseCases\Exception\UserEmailAlreadyInUseException;
 use App\Customer\Application\PasswordHasherInterface;
-use App\Customer\Application\AdminUseCases\UpdateUser\UpdateUserDTO;
+use App\Customer\Application\AdminUseCases\UpdateUser\Input\UpdateUserDTO;
 use App\Customer\Application\AdminUseCases\UpdateUser\UpdateUserHandler;
+use App\Customer\Application\FrontUseCases\Exception\UserEmailAlreadyInUseException as FrontUserEmailAlreadyInUseException;
+use App\Customer\Application\FrontUseCases\RegisterUser\Input\RegisterUserDTO;
+use App\Customer\Application\FrontUseCases\RegisterUser\RegisterUserHandler;
 use App\Customer\Application\ValueObject\PlainPassword;
 use App\Customer\Domain\Entity\User;
 use App\Customer\Domain\Enum\UserRoleEnum;
@@ -27,6 +30,48 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 
 final class UserHandlersTest extends TestCase
 {
+    public function testFrontRegistrationHashesPasswordCreatesActiveUserAndSavesOptionalPhone(): void
+    {
+        $users = new InMemoryUserRepository();
+        $hasher = new RecordingPasswordHasher();
+        $flusher = new RecordingFlusher();
+        $handler = new RegisterUserHandler($users, $hasher, $flusher);
+
+        $handler(new RegisterUserDTO(
+            new Name('  Alice  '),
+            new Surname(' Smith '),
+            new Email('ALICE@example.com'),
+            new PlainPassword('password123'),
+            '+375 29 123-45-67',
+        ));
+
+        self::assertCount(1, $users->saved);
+        self::assertSame('Alice', $users->saved[0]->getName()->getName());
+        self::assertSame('Smith', $users->saved[0]->getSurname()->getSurname());
+        self::assertSame('alice@example.com', $users->saved[0]->getEmail()->getEmail());
+        self::assertSame('+375 29 123-45-67', $users->saved[0]->getPhone());
+        self::assertSame(UserRoleEnum::USER, $users->saved[0]->getRole());
+        self::assertSame(UserStatusEnum::ACTIVE, $users->saved[0]->getStatus());
+        self::assertSame('hashed:password123', $users->saved[0]->getPassword()->getHashedPassword());
+        self::assertSame(['password123'], $hasher->plainPasswords);
+        self::assertSame(1, $flusher->commits);
+    }
+
+    public function testFrontRegistrationRejectsAnEmailAlreadyInUse(): void
+    {
+        $users = new InMemoryUserRepository();
+        $users->save($this->user('taken@example.com'));
+        $handler = new RegisterUserHandler($users, new RecordingPasswordHasher(), new RecordingFlusher());
+
+        $this->expectException(FrontUserEmailAlreadyInUseException::class);
+        $handler(new RegisterUserDTO(
+            new Name('Alice'),
+            new Surname(),
+            new Email('TAKEN@example.com'),
+            new PlainPassword('password123'),
+        ));
+    }
+
     public function testCreateHandlerHashesPasswordAndSavesTheNewUser(): void
     {
         $users = new InMemoryUserRepository();

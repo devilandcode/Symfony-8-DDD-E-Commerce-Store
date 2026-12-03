@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Customer\Application\AdminUseCases\UpdateUser;
+namespace App\Customer\Application\AdminUseCases\UpdateUser\Input;
 
 use App\Customer\Application\ValueObject\PlainPassword;
 use App\Customer\Domain\Enum\UserRoleEnum;
