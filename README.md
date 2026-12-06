@@ -26,9 +26,19 @@ The storefront is available at [http://localhost:8080](http://localhost:8080). P
 
 The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, and `NGINX_PORT`. Change `APP_SECRET` and service credentials before using the setup outside local development.
 
-Apply the database migrations and optionally create an administrator:
+### Load the provided database dump
+
+The project root contains `database.sql`, a PostgreSQL dump with the schema, data, and migration-version records. Start the Docker services, then import the dump into the Compose database:
 
 ```bash
-docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose up -d
+docker compose exec -T postgres psql -U hv_store -d hv_store < database.sql
+```
+
+This dump drops and recreates existing tables, so import it only into a database whose contents you are willing to replace. The command uses the default Compose database credentials; if you override `POSTGRES_USER` or `POSTGRES_DB`, use those values in the import command too. Since the dump includes the Doctrine migration-version records, do not run the migrations immediately after importing it.
+
+Optionally create an administrator after the import:
+
+```bash
 docker compose exec php php bin/console app:create-admin-user
 ```
