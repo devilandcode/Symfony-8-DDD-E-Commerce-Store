@@ -42,3 +42,11 @@ Optionally create an administrator after the import:
 ```bash
 docker compose exec php php bin/console app:create-admin-user
 ```
+
+Order notification messages are handled asynchronously. Set `MAILER_DSN` to your SMTP provider, configure a sender address accepted by that provider with `MAILER_FROM`, and configure the callback recipient(s) in Backoffice → Settings → Contacts (`email_callback`, comma-separated). Run a Messenger worker to process queued customer and admin notifications:
+
+```bash
+docker compose exec php php bin/console messenger:consume async -vv
+```
+
+The local `.env` uses Symfony's null mailer transport, so it does not deliver email until `MAILER_DSN` is configured.

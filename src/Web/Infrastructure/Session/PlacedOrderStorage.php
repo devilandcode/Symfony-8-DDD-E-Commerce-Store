@@ -6,7 +6,6 @@ namespace App\Web\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 
-/** Access tokens of the orders placed in this session: they grant access to the order confirmation page. */
 final readonly class PlacedOrderStorage
 {
     private const string SESSION_KEY = 'checkout.placed_orders';

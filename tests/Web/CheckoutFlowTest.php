@@ -23,6 +23,8 @@ use App\Customer\Domain\ValueObject\Surname;
 use App\Customer\Infrastructure\Security\SecurityUser;
 use App\Ordering\Application\Interface\CatalogStockInterface;
 use App\Ordering\Application\Interface\PromoCodeProviderInterface;
+use App\Ordering\Application\Order\Notification\AdminOrderPlacedNotification;
+use App\Ordering\Application\Order\Notification\CustomerOrderPlacedNotification;
 use App\Setting\Domain\Entity\SettingSection;
 use App\Setting\Domain\Enum\SettingSectionKey;
 use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
@@ -43,6 +45,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 
 /**
@@ -77,7 +81,9 @@ final class CheckoutFlowTest extends WebTestCase
         $container->set(SettingSectionRepositoryInterface::class, new class implements SettingSectionRepositoryInterface {
             public function findByKey(SettingSectionKey $key): ?SettingSection
             {
-                return null;
+                return SettingSectionKey::CONTACTS === $key
+                    ? new SettingSection(new ContactsSettings(email: 'store@example.test', email_callback: 'admin@example.test'))
+                    : null;
             }
 
             public function save(SettingSection $section): void
@@ -208,6 +214,22 @@ final class CheckoutFlowTest extends WebTestCase
         $this->client->submit($form);
 
         self::assertResponseStatusCodeSame(303);
+        $transport = static::getContainer()->get('messenger.transport.async');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+        $messages = array_map(
+            static fn (Envelope $envelope): object => $envelope->getMessage(),
+            $transport->getSent(),
+        );
+        self::assertCount(2, $messages);
+        $customerNotifications = array_values(array_filter($messages, static fn (object $message): bool => $message instanceof CustomerOrderPlacedNotification));
+        $adminNotifications = array_values(array_filter($messages, static fn (object $message): bool => $message instanceof AdminOrderPlacedNotification));
+        self::assertCount(1, $customerNotifications);
+        self::assertCount(1, $adminNotifications);
+        $customerNotification = $customerNotifications[0];
+        $adminNotification = $adminNotifications[0];
+        self::assertSame('jane@example.com', $customerNotification->recipientEmail);
+        self::assertSame(['admin@example.test'], $adminNotification->recipientEmails);
+
         $location = (string) $this->client->getResponse()->headers->get('Location');
         self::assertMatchesRegularExpression('#^/order/success/[0-9a-f]{64}$#', $location);
 

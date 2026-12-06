@@ -1,0 +1,53 @@
+{% extends 'layouts/main.html.twig' %}
+
+{% block content %}
+    {% set contacts = settings()['contacts']['payload'] %}
+
+    <section class="s-line s-breadcrumbs">
+        <div class="container md-pt-20 md-pb-20 pt-5">
+            <div class="w-breadcrumbs-mobile-scroll-shadow">
+                {% include 'general/breadcrumbs.html.twig' with {page: page} only %}
+            </div>
+            <div class="xl-pt-20 mb-20">
+                <h1 class="pagetitle _h2 upper fontCor semibold color-dblue">{{ page.h1 ?? page.title }}</h1>
+            </div>
+        </div>
+    </section>
+
+    <section class="s-line">
+        <div class="container lg-mb-30 mb-50">
+            {% if page.desc is not empty %}
+                <div class="mb-30">{{ page.desc }}</div>
+            {% endif %}
+            {% if page.content is not empty %}
+                <div class="mb-30">{{ page.content|raw }}</div>
+            {% endif %}
+
+            <div class="row _h5 color-dblue">
+                {% if contacts.footer_shop_1 is not empty %}
+                    <div class="col-xl-3 col-lg-5 col-md-6 col-12 lg-mb-50 mb-30">
+                        {{ contacts.footer_shop_1|raw }}
+                    </div>
+                {% endif %}
+                {% if contacts.footer_shop_2 is not empty %}
+                    <div class="col-xl-5 col-lg-7 col-md-6 col-12 lg-mb-50 mb-30">
+                        {{ contacts.footer_shop_2|raw }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if contacts.email is not empty %}
+                <div class="mb-30">
+                    <a class="color-dblue" href="mailto:{{ contacts.email }}">{{ contacts.email }}</a>
+                </div>
+            {% endif %}
+
+            {% if contacts.company_info is not empty %}
+                <section class="mb-80">
+                    <h2 class="s-name fontCor _h4 upper color-dblue mb-20">Company Information</h2>
+                    <div class="_h6 color-dblue">{{ contacts.company_info|raw }}</div>
+                </section>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

@@ -14,13 +14,6 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
-/**
- * Translates failures of the cart JSON endpoints (add, update, remove, promo: business, CSRF and payload validation)
- * into the JSON error contract.
- *
- * Registered with a priority above the security firewall listener (1), which would otherwise turn the
- * authentication-type CSRF exception into a redirect to the login page.
- */
 final class CartExceptionEventListener
 {
     /** @var list<string> */

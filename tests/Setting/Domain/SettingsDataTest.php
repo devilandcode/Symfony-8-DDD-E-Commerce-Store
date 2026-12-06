@@ -53,6 +53,17 @@ final class SettingsDataTest extends TestCase
         (new ContentSettings(productsCount: '-1'))->productsLimit();
     }
 
+    public function testCallbackAddressesAreSplitOnCommasAndBlankEntriesAreDropped(): void
+    {
+        $settings = new ContactsSettings(email_callback: ' admin-one@example.test, ,admin-two@example.test ');
+
+        self::assertSame(
+            ['admin-one@example.test', 'admin-two@example.test'],
+            $settings->callbackRecipientEmails(),
+        );
+        self::assertSame([], (new ContactsSettings())->callbackRecipientEmails());
+    }
+
     public function testSectionRejectsSettingsForAnotherSection(): void
     {
         $section = new SettingSection(new ContactsSettings());

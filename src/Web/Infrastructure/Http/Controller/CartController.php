@@ -90,7 +90,6 @@ final class CartController extends AbstractController
         return $this->json($this->presenter->presentRemoval($result, $parameters->productId, $this->renderSummary($result->cart)));
     }
 
-    /** Validates the promo code on the server and answers with the re-rendered order summary fragment only. */
     #[Route('/cart/promo', name: 'cart.promo', methods: ['POST'])]
     #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'POST', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function applyPromoCode(#[MapApplyPromoCodePayload] ApplyPromoCodeParameters $parameters): JsonResponse

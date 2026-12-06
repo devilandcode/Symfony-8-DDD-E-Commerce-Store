@@ -94,6 +94,9 @@ services:
     App\Ordering\Application\Interface\OrderReferenceGeneratorInterface:
         alias: App\Ordering\Infrastructure\Reference\RandomOrderReferenceGenerator
 
+    App\Ordering\Application\Interface\OrderPlacedNotifierInterface:
+        alias: App\Ordering\Infrastructure\Messenger\MessengerOrderPlacedNotifier
+
     App\Web\Infrastructure\Http\EventListener\KernelExceptionEventListener:
         tags:
             - {

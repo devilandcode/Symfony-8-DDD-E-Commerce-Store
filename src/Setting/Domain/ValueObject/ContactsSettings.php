@@ -53,6 +53,19 @@ final readonly class ContactsSettings implements SettingsData
         ];
     }
 
+    /**
+     * Callback addresses are stored as one comma-separated string, the same shape the backoffice form edits.
+     *
+     * @return list<string>
+     */
+    public function callbackRecipientEmails(): array
+    {
+        return array_values(array_filter(
+            array_map(trim(...), explode(',', $this->email_callback)),
+            static fn (string $email): bool => '' !== $email,
+        ));
+    }
+
     private static function stringValue(array $data, string $key): string
     {
         $value = $data[$key] ?? '';

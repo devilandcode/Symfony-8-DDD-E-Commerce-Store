@@ -50,7 +50,7 @@ class ViewShareExtenion extends AbstractExtension
             new TwigFunction('settings', function() {
                 if (null === $this->settings) {
                     $this->settings = [
-                        'contacts' => ($this->listContactSettings)(),
+                        'contacts' => ['payload' => ($this->listContactSettings)()->toArray()],
                         'content' => ['payload' => ($this->listContentSetting)()->toArray()],
                     ];
                 }

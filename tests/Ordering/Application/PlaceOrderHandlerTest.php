@@ -20,6 +20,7 @@ use App\Tests\Ordering\Double\FakePromoCodeProvider;
 use App\Tests\Ordering\Double\ImmediateTransaction;
 use App\Tests\Ordering\Double\InMemoryDeliveryRepository;
 use App\Tests\Ordering\Double\InMemoryOrderRepository;
+use App\Tests\Ordering\Double\RecordingOrderPlacedNotifier;
 use App\Tests\Ordering\Double\SequentialOrderReferenceGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ final class PlaceOrderHandlerTest extends TestCase
     private InMemoryDeliveryRepository $deliveries;
     private InMemoryOrderRepository $orders;
     private FakePromoCodeProvider $promoCodes;
+    private RecordingOrderPlacedNotifier $notifications;
     private PlaceOrderHandler $handler;
 
     protected function setUp(): void
@@ -45,6 +47,7 @@ final class PlaceOrderHandlerTest extends TestCase
         $this->deliveries->add(2, 'Closed', 'Nowhere', isActive: false);
         $this->orders = new InMemoryOrderRepository();
         $this->promoCodes = (new FakePromoCodeProvider())->add('TEN', 10, 'Ten percent');
+        $this->notifications = new RecordingOrderPlacedNotifier();
 
         $this->handler = new PlaceOrderHandler(
             $this->transaction,
@@ -54,6 +57,7 @@ final class PlaceOrderHandlerTest extends TestCase
             $this->orders,
             $this->promoCodes,
             new SequentialOrderReferenceGenerator(),
+            $this->notifications,
         );
     }
 
@@ -78,6 +82,35 @@ final class PlaceOrderHandlerTest extends TestCase
         self::assertSame([[1, 2]], $this->stock->lockCalls);
         self::assertTrue($this->cart->cleared);
         self::assertSame(1, $this->transaction->committed);
+        self::assertCount(1, $this->notifications->notifications);
+        self::assertSame($placed->orderNumber, $this->notifications->notifications[0]['orderNumber']);
+        self::assertSame('Call me', $this->notifications->notifications[0]['comment']);
+    }
+
+    public function testNotificationUsesTheContactAndCommentStoredOnTheOrder(): void
+    {
+        $placed = ($this->handler)(new PlaceOrderDTO(
+            '  Jane  ',
+            '  Doe  ',
+            '  +375 29 123-45-67  ',
+            '  Jane@Example.com  ',
+            1,
+            '   ',
+            null,
+            true,
+            null,
+        ));
+
+        self::assertSame(1, $this->transaction->committed);
+        self::assertCount(1, $this->notifications->notifications);
+        $notification = $this->notifications->notifications[0];
+        self::assertSame($placed->orderNumber, $notification['orderNumber']);
+        self::assertSame('Jane', $notification['contact']->getFirstName());
+        self::assertSame('Doe', $notification['contact']->getLastName());
+        self::assertSame('jane@example.com', $notification['contact']->getEmail());
+        self::assertSame('+375 29 123-45-67', $notification['contact']->getPhone());
+        self::assertNull($notification['comment']);
+        self::assertNull($this->orders->orders[1]->getComment());
     }
 
     public function testPricesAreReadFromTheCatalogUnderTheLock(): void
@@ -142,7 +175,11 @@ final class PlaceOrderHandlerTest extends TestCase
 
         $this->expectException(EmptyCartException::class);
 
-        ($this->handler)($this->input());
+        try {
+            ($this->handler)($this->input());
+        } finally {
+            self::assertSame([], $this->notifications->notifications);
+        }
     }
 
     public function testPersonalDataConsentIsRequired(): void
@@ -154,6 +191,7 @@ final class PlaceOrderHandlerTest extends TestCase
         } finally {
             self::assertSame([], $this->orders->orders);
             self::assertSame(0, $this->transaction->committed);
+            self::assertSame([], $this->notifications->notifications);
         }
     }
 
@@ -174,6 +212,7 @@ final class PlaceOrderHandlerTest extends TestCase
         self::assertFalse($this->cart->cleared);
         self::assertSame(0, $this->transaction->committed);
         self::assertSame(1, $this->transaction->rolledBack);
+        self::assertSame([], $this->notifications->notifications);
     }
 
     private function input(int $deliveryId = 1, ?string $promoCode = null, bool $consent = true, ?int $customerId = null): PlaceOrderDTO

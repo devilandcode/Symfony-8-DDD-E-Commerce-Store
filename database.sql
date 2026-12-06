@@ -4,7 +4,7 @@
 -- https://tableplus.com/
 --
 -- Database: hv-store
--- Generation Time: 2026-12-06 12:16:19.2080
+-- Generation Time: 2026-12-06 12:50:31.8650
 -- -------------------------------------------------------------
 
 
@@ -310,7 +310,8 @@ INSERT INTO "public"."page" ("id", "title", "slug", "h1", "description", "conten
 (3, 'Cart', 'cart', NULL, NULL, NULL, NULL, NULL, 3, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30'),
 (4, 'Login', 'login', NULL, NULL, NULL, NULL, NULL, 4, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30'),
 (5, 'Register', 'register', NULL, NULL, NULL, NULL, NULL, 5, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30'),
-(6, 'Account', 'account-index', NULL, NULL, NULL, NULL, NULL, 6, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30');
+(6, 'Account', 'account-index', NULL, NULL, NULL, NULL, NULL, 6, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30'),
+(7, 'Contacts', 'contacts', NULL, NULL, NULL, NULL, NULL, 6, 't', '2026-11-08 16:39:30', '2026-11-08 16:39:30');
 
 INSERT INTO "public"."category_characteristic" ("id", "category_id", "characteristic_id", "in_filter", "is_active", "created_at", "updated_at") VALUES
 (1, 5, 2, 'f', 't', '2026-11-19 09:57:06', '2026-11-19 09:57:06'),

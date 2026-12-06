@@ -37,7 +37,6 @@ final class OrderController extends AbstractController
     ) {
     }
 
-    /** Checkout form submission (POST-redirect-GET). Errors re-render the cart page with the entered values. */
     #[Route('/checkout', name: 'order.place', methods: ['POST'])]
     public function place(Request $request): Response
     {
