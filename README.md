@@ -12,12 +12,23 @@ This project demonstrates how to build a domain-oriented e-commerce application 
 
 The storefront is assembled from existing frontend markup and styles, which are being adapted into Twig templates and connected to application data and use cases.
 
-When the project is finished, I plan to provide a database dump and a `docker-compose` file to make local setup straightforward.
+## Local Docker environment
 
-## Admin
+The project includes a Docker Compose setup for PHP 8.5-FPM, Nginx, PostgreSQL, Redis, and RabbitMQ.
 
-After configuring the database and applying migrations, create the first administrator:
+Start the services from the project root:
 
 ```bash
-php bin/console app:create-admin-user
+docker compose up --build
+```
+
+The storefront is available at [http://localhost:8080](http://localhost:8080). PostgreSQL, Redis, and RabbitMQ ports are exposed on their standard ports; the RabbitMQ management UI is available at [http://localhost:15672](http://localhost:15672) with the default local `hv_store` credentials.
+
+The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, and `NGINX_PORT`. Change `APP_SECRET` and service credentials before using the setup outside local development.
+
+Apply the database migrations and optionally create an administrator:
+
+```bash
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php php bin/console app:create-admin-user
 ```
