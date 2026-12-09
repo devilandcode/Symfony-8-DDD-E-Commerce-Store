@@ -10,8 +10,8 @@ RUN apt-get update \
         libpq-dev \
         libzip-dev \
         unzip \
-    && docker-php-ext-install -j"$(nproc)" intl opcache pdo_pgsql zip \
-    && pecl install imagick \
+    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip \
+    && pecl install imagick-3.8.1 \
     && docker-php-ext-enable imagick \
     && rm -rf /var/lib/apt/lists/* /tmp/pear
 

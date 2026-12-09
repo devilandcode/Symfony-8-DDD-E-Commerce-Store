@@ -3,7 +3,7 @@
         <div class="mobile-menu-header">
             <div class="row sm-gutters align-items-center">
                 <div class="col-auto">
-                    Меню
+                    Menu
                 </div>
                 <div class="col-auto">
                     <div class="burger white">
@@ -18,251 +18,80 @@
         <div class="mobile-menu-body">
             <div class="w-mobile-menu-group-list">
                 <div class="w-mobile-menu-group-list-item">
-                    <ul class="ul-mobile-menu default mt-30">
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper color-red">TRAVEL RETAIL</a>
-                        </li>
-
-                        <li class="li-mobile-menu li-dropper _js-li-dropper">
-                            <div class="w-relative-b-dropper">
-                                <a href="" class="mobile-menu__link upper">ПАРФЮМЕрИЯ</a>
-                                <div class="b-dropper-overlay wide _js-b-dropper"></div>
-                                <div class="b-dropper"></div>
-                            </div>
-                            <div class="inset _js-inset">
-                                <ul class="ul-inset">
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Духи</a>
+                    {% if menu_categories() is not empty %}
+                        <ul class="ul-mobile-menu default mt-30">
+                            {% for menuCategory in menu_categories() %}
+                                {% if menuCategory.children is not empty %}
+                                    <li class="li-mobile-menu li-dropper _js-li-dropper">
+                                        <div class="w-relative-b-dropper">
+                                            <a href="{{ path('level1', { slug: menuCategory.slug.toString() }) }}" class="mobile-menu__link upper">{{ menuCategory.title }}</a>
+                                            <div class="b-dropper-overlay wide _js-b-dropper"></div>
+                                            <div class="b-dropper"></div>
+                                        </div>
+                                        <div class="inset _js-inset">
+                                            <ul class="ul-inset">
+                                                {% for childCategory in menuCategory.children %}
+                                                    <li class="li-mobile-menu">
+                                                        <a href="{{ path('level2', { parentSlug: menuCategory.slug.toString(), slug: childCategory.slug.toString() }) }}" class="mobile-menu__link">{{ childCategory.title }}</a>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
                                     </li>
+                                {% else %}
                                     <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Парфюмерная вода</a>
+                                        <a href="{{ path('level1', { slug: menuCategory.slug.toString() }) }}" class="mobile-menu__link upper">{{ menuCategory.title }}</a>
                                     </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Туалетная вода</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Одеколон</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Для волос</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Для тела</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Для дома</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Для женщин</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Для мужчин</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Унисекс</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Наборы</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Тревел-формат</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Хит продаж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Новинка</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Акции</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="li-mobile-menu li-dropper _js-li-dropper">
-                            <div class="w-relative-b-dropper">
-                                <a href="" class="mobile-menu__link upper">Макияж</a>
-                                <div class="b-dropper-overlay wide _js-b-dropper"></div>
-                                <div class="b-dropper"></div>
-                            </div>
-                            <div class="inset _js-inset">
-                                <ul class="ul-inset">
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Макияж</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="li-mobile-menu li-dropper _js-li-dropper">
-                            <div class="w-relative-b-dropper">
-                                <a href="" class="mobile-menu__link upper">Уход</a>
-                                <div class="b-dropper-overlay wide _js-b-dropper"></div>
-                                <div class="b-dropper"></div>
-                            </div>
-                            <div class="inset _js-inset">
-                                <ul class="ul-inset">
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Уход</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="li-mobile-menu li-dropper _js-li-dropper">
-                            <div class="w-relative-b-dropper">
-                                <a href="" class="mobile-menu__link upper">Аксессуары</a>
-                                <div class="b-dropper-overlay wide _js-b-dropper"></div>
-                                <div class="b-dropper"></div>
-                            </div>
-                            <div class="inset _js-inset">
-                                <ul class="ul-inset">
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                    <li class="li-mobile-menu">
-                                        <a href="" class="mobile-menu__link">Аксессуары</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper color-red">Прайс ХИТ</a>
-                        </li>
-                    </ul>
-                    <!-- <ul class="ul-mobile-menu default mt-30">
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">О нас</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Политика конфиденциальности</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Дисконтная карта</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Новости</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Travel retail</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Вопрос ответ</a>
-                        </li>
-                        <li class="li-mobile-menu">
-                            <a href="" class="mobile-menu__link upper">Контакты</a>
-                        </li>
-                    </ul>
-                    -->
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
                 </div>
 
                 <div class="w-mobile-menu-group-list-item mt-30">
                     <div class="w-mobile-menu-offset-item">
-                        <div class="row align-items-center justify-content-center sm-gutters">
-                            <div class="col-auto">
-                                <a href="" class="mobile-btn__link fcm ig">
-                                    <svg width="29" height="29" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg"><path d="M14.5005 8.48401C13.3107 8.48401 12.1476 8.83682 11.1584 9.49782C10.1691 10.1588 9.39808 11.0983 8.94277 12.1976C8.48747 13.2968 8.36834 14.5063 8.60045 15.6732C8.83257 16.8401 9.4055 17.912 10.2468 18.7533C11.0881 19.5946 12.16 20.1676 13.3269 20.3997C14.4938 20.6318 15.7034 20.5127 16.8026 20.0573C17.9018 19.602 18.8413 18.831 19.5023 17.8417C20.1633 16.8525 20.5161 15.6894 20.5161 14.4996C20.5143 12.9047 19.8799 11.3757 18.7522 10.2479C17.6244 9.12018 16.0954 8.48582 14.5005 8.48401ZM14.5005 19.4215C13.527 19.4215 12.5754 19.1328 11.766 18.592C10.9566 18.0512 10.3258 17.2825 9.95327 16.3832C9.58074 15.4838 9.48327 14.4942 9.67318 13.5394C9.8631 12.5847 10.3319 11.7077 11.0202 11.0193C11.7085 10.331 12.5855 9.86224 13.5403 9.67233C14.495 9.48242 15.4847 9.57989 16.384 9.95241C17.2834 10.3249 18.0521 10.9558 18.5929 11.7652C19.1337 12.5746 19.4224 13.5262 19.4224 14.4996C19.4224 15.805 18.9038 17.0569 17.9808 17.9799C17.0577 18.903 15.8058 19.4215 14.5005 19.4215ZM21.063 0.827759H7.93799C6.05313 0.82993 4.24609 1.57965 2.9133 2.91244C1.5805 4.24524 0.830784 6.05228 0.828613 7.93713V21.0621C0.830784 22.947 1.5805 24.754 2.9133 26.0868C4.24609 27.4196 6.05313 28.1693 7.93799 28.1715H21.063C22.9478 28.1693 24.7549 27.4196 26.0877 26.0868C27.4205 24.754 28.1702 22.947 28.1724 21.0621V7.93713C28.1702 6.05228 27.4205 4.24524 26.0877 2.91244C24.7549 1.57965 22.9478 0.82993 21.063 0.827759ZM27.0786 21.0621C27.0768 22.657 26.4424 24.1861 25.3147 25.3138C24.1869 26.4416 22.6579 27.0759 21.063 27.0778H7.93799C6.3431 27.0759 4.81405 26.4416 3.6863 25.3138C2.55854 24.1861 1.92417 22.657 1.92236 21.0621V7.93713C1.92417 6.34225 2.55854 4.8132 3.6863 3.68544C4.81405 2.55769 6.3431 1.92332 7.93799 1.92151H21.063C22.6579 1.92332 24.1869 2.55769 25.3147 3.68544C26.4424 4.8132 27.0768 6.34225 27.0786 7.93713V21.0621ZM22.7036 7.39026C22.7036 7.60658 22.6395 7.81805 22.5193 7.99791C22.3991 8.17778 22.2283 8.31797 22.0284 8.40075C21.8286 8.48353 21.6086 8.50519 21.3965 8.46299C21.1843 8.42079 20.9894 8.31662 20.8365 8.16366C20.6835 8.01069 20.5793 7.8158 20.5371 7.60364C20.4949 7.39147 20.5166 7.17155 20.5994 6.9717C20.6822 6.77184 20.8223 6.60102 21.0022 6.48084C21.1821 6.36066 21.3935 6.29651 21.6099 6.29651C21.8999 6.29651 22.1781 6.41174 22.3833 6.61686C22.5884 6.82198 22.7036 7.10018 22.7036 7.39026Z"></path></svg>
-                                </a>
+                        {% if settings()['contacts']['payload']['instagram'] is not empty or settings()['contacts']['payload']['facebook'] is not empty %}
+                            <div class="row align-items-center justify-content-center sm-gutters">
+                                {% if settings()['contacts']['payload']['instagram'] is not empty %}
+                                    <div class="col-auto">
+                                        <a href="{{ settings()['contacts']['payload']['instagram'] }}" class="mobile-btn__link fcm ig" target="_blank" rel="nofollow">
+                                            <svg width="29" height="29" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg"><path d="M14.5005 8.48401C13.3107 8.48401 12.1476 8.83682 11.1584 9.49782C10.1691 10.1588 9.39808 11.0983 8.94277 12.1976C8.48747 13.2968 8.36834 14.5063 8.60045 15.6732C8.83257 16.8401 9.4055 17.912 10.2468 18.7533C11.0881 19.5946 12.16 20.1676 13.3269 20.3997C14.4938 20.6318 15.7034 20.5127 16.8026 20.0573C17.9018 19.602 18.8413 18.831 19.5023 17.8417C20.1633 16.8525 20.5161 15.6894 20.5161 14.4996C20.5143 12.9047 19.8799 11.3757 18.7522 10.2479C17.6244 9.12018 16.0954 8.48582 14.5005 8.48401ZM14.5005 19.4215C13.527 19.4215 12.5754 19.1328 11.766 18.592C10.9566 18.0512 10.3258 17.2825 9.95327 16.3832C9.58074 15.4838 9.48327 14.4942 9.67318 13.5394C9.8631 12.5847 10.3319 11.7077 11.0202 11.0193C11.7085 10.331 12.5855 9.86224 13.5403 9.67233C14.495 9.48242 15.4847 9.57989 16.384 9.95241C17.2834 10.3249 18.0521 10.9558 18.5929 11.7652C19.1337 12.5746 19.4224 13.5262 19.4224 14.4996C19.4224 15.805 18.9038 17.0569 17.9808 17.9799C17.0577 18.903 15.8058 19.4215 14.5005 19.4215ZM21.063 0.827759H7.93799C6.05313 0.82993 4.24609 1.57965 2.9133 2.91244C1.5805 4.24524 0.830784 6.05228 0.828613 7.93713V21.0621C0.830784 22.947 1.5805 24.754 2.9133 26.0868C4.24609 27.4196 6.05313 28.1693 7.93799 28.1715H21.063C22.9478 28.1693 24.7549 27.4196 26.0877 26.0868C27.4205 24.754 28.1702 22.947 28.1724 21.0621V7.93713C28.1702 6.05228 27.4205 4.24524 26.0877 2.91244C24.7549 1.57965 22.9478 0.82993 21.063 0.827759ZM27.0786 21.0621C27.0768 22.657 26.4424 24.1861 25.3147 25.3138C24.1869 26.4416 22.6579 27.0759 21.063 27.0778H7.93799C6.3431 27.0759 4.81405 26.4416 3.6863 25.3138C2.55854 24.1861 1.92417 22.657 1.92236 21.0621V7.93713C1.92417 6.34225 2.55854 4.8132 3.6863 3.68544C4.81405 2.55769 6.3431 1.92332 7.93799 1.92151H21.063C22.6579 1.92332 24.1869 2.55769 25.3147 3.68544C26.4424 4.8132 27.0768 6.34225 27.0786 7.93713V21.0621ZM22.7036 7.39026C22.7036 7.60658 22.6395 7.81805 22.5193 7.99791C22.3991 8.17778 22.2283 8.31797 22.0284 8.40075C21.8286 8.48353 21.6086 8.50519 21.3965 8.46299C21.1843 8.42079 20.9894 8.31662 20.8365 8.16366C20.6835 8.01069 20.5793 7.8158 20.5371 7.60364C20.4949 7.39147 20.5166 7.17155 20.5994 6.9717C20.6822 6.77184 20.8223 6.60102 21.0022 6.48084C21.1821 6.36066 21.3935 6.29651 21.6099 6.29651C21.8999 6.29651 22.1781 6.41174 22.3833 6.61686C22.5884 6.82198 22.7036 7.10018 22.7036 7.39026Z"></path></svg>
+                                        </a>
+                                    </div>
+                                {% endif %}
+                                {% if settings()['contacts']['payload']['facebook'] is not empty %}
+                                    <div class="col-auto">
+                                        <a href="{{ settings()['contacts']['payload']['facebook'] }}" class="mobile-btn__link fcm fb">
+                                            <svg width="29" height="29" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg"><path d="M14.5005 0.828033C11.7965 0.828033 9.15314 1.62987 6.90481 3.13216C4.65648 4.63444 2.90412 6.7697 1.86933 9.26791C0.834537 11.7661 0.563788 14.5151 1.09132 17.1672C1.61885 19.8192 2.92097 22.2553 4.83302 24.1674C6.74506 26.0794 9.18116 27.3815 11.8332 27.9091C14.4853 28.4366 17.2343 28.1659 19.7325 27.1311C22.2307 26.0963 24.366 24.3439 25.8682 22.0956C27.3705 19.8473 28.1724 17.2039 28.1724 14.4999C28.1684 10.8751 26.7267 7.39994 24.1636 4.83683C21.6005 2.27372 18.1253 0.832014 14.5005 0.828033ZM15.0474 27.0657V17.2343H18.8755C19.0205 17.2343 19.1596 17.1767 19.2622 17.0741C19.3648 16.9715 19.4224 16.8324 19.4224 16.6874C19.4224 16.5424 19.3648 16.4033 19.2622 16.3007C19.1596 16.1981 19.0205 16.1405 18.8755 16.1405H15.0474V12.3124C15.0474 11.5872 15.3355 10.8917 15.8482 10.3789C16.361 9.86612 17.0565 9.57803 17.7817 9.57803H19.9692C20.1143 9.57803 20.2534 9.52042 20.3559 9.41786C20.4585 9.3153 20.5161 9.1762 20.5161 9.03116C20.5161 8.88612 20.4585 8.74702 20.3559 8.64446C20.2534 8.5419 20.1143 8.48428 19.9692 8.48428H17.7817C16.7665 8.48428 15.7928 8.8876 15.0748 9.60551C14.3569 10.3234 13.9536 11.2971 13.9536 12.3124V16.1405H10.1255C9.98045 16.1405 9.84135 16.1981 9.73879 16.3007C9.63624 16.4033 9.57862 16.5424 9.57862 16.6874C9.57862 16.8324 9.63624 16.9715 9.73879 17.0741C9.84135 17.1767 9.98045 17.2343 10.1255 17.2343H13.9536V27.0657C10.6682 26.9227 7.56937 25.4987 5.32108 23.0988C3.07279 20.6988 1.85384 17.5138 1.92534 14.226C1.99685 10.9382 3.35314 7.80919 5.70365 5.50924C8.05415 3.2093 11.2119 1.92137 14.5005 1.92137C17.7891 1.92137 20.9468 3.2093 23.2973 5.50924C25.6479 7.80919 27.0041 10.9382 27.0756 14.226C27.1472 17.5138 25.9282 20.6988 23.6799 23.0988C21.4316 25.4987 18.3328 26.9227 15.0474 27.0657Z"></path></svg>
+                                        </a>
+                                    </div>
+                                {% endif %}
                             </div>
-                            <div class="col-auto">
-                                <a href="" class="mobile-btn__link fcm fb">
-                                    <svg width="29" height="29" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg"><path d="M14.5005 0.828033C11.7965 0.828033 9.15314 1.62987 6.90481 3.13216C4.65648 4.63444 2.90412 6.7697 1.86933 9.26791C0.834537 11.7661 0.563788 14.5151 1.09132 17.1672C1.61885 19.8192 2.92097 22.2553 4.83302 24.1674C6.74506 26.0794 9.18116 27.3815 11.8332 27.9091C14.4853 28.4366 17.2343 28.1659 19.7325 27.1311C22.2307 26.0963 24.366 24.3439 25.8682 22.0956C27.3705 19.8473 28.1724 17.2039 28.1724 14.4999C28.1684 10.8751 26.7267 7.39994 24.1636 4.83683C21.6005 2.27372 18.1253 0.832014 14.5005 0.828033ZM15.0474 27.0657V17.2343H18.8755C19.0205 17.2343 19.1596 17.1767 19.2622 17.0741C19.3648 16.9715 19.4224 16.8324 19.4224 16.6874C19.4224 16.5424 19.3648 16.4033 19.2622 16.3007C19.1596 16.1981 19.0205 16.1405 18.8755 16.1405H15.0474V12.3124C15.0474 11.5872 15.3355 10.8917 15.8482 10.3789C16.361 9.86612 17.0565 9.57803 17.7817 9.57803H19.9692C20.1143 9.57803 20.2534 9.52042 20.3559 9.41786C20.4585 9.3153 20.5161 9.1762 20.5161 9.03116C20.5161 8.88612 20.4585 8.74702 20.3559 8.64446C20.2534 8.5419 20.1143 8.48428 19.9692 8.48428H17.7817C16.7665 8.48428 15.7928 8.8876 15.0748 9.60551C14.3569 10.3234 13.9536 11.2971 13.9536 12.3124V16.1405H10.1255C9.98045 16.1405 9.84135 16.1981 9.73879 16.3007C9.63624 16.4033 9.57862 16.5424 9.57862 16.6874C9.57862 16.8324 9.63624 16.9715 9.73879 17.0741C9.84135 17.1767 9.98045 17.2343 10.1255 17.2343H13.9536V27.0657C10.6682 26.9227 7.56937 25.4987 5.32108 23.0988C3.07279 20.6988 1.85384 17.5138 1.92534 14.226C1.99685 10.9382 3.35314 7.80919 5.70365 5.50924C8.05415 3.2093 11.2119 1.92137 14.5005 1.92137C17.7891 1.92137 20.9468 3.2093 23.2973 5.50924C25.6479 7.80919 27.0041 10.9382 27.0756 14.226C27.1472 17.5138 25.9282 20.6988 23.6799 23.0988C21.4316 25.4987 18.3328 26.9227 15.0474 27.0657Z"></path></svg>
-                                </a>
-                            </div>
-                        </div>
+                        {% endif %}
 
-                        <div class="w-icon-left w-contact-item adress mt-30">
-                            <div class="icon top">
-                                <svg width="15" height="19" viewBox="0 0 15 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12715 0.812676C3.64528 0.812676 0.8127 3.6444 0.8127 7.12626C0.812724 9.31546 3.48102 12.915 5.62536 15.8068C6.17145 16.5433 6.69369 17.2477 7.12712 17.8707C7.55981 17.2476 8.08205 16.5434 8.62808 15.8068C10.7725 12.915 13.4407 9.31546 13.4407 7.12626C13.4408 3.64437 10.6082 0.812676 7.12715 0.812676ZM7.12715 19C6.99001 19 6.86302 18.9315 6.78767 18.8172C6.31622 18.1035 5.66346 17.2231 4.97267 16.2911C2.75728 13.3027 0 9.58382 0 7.12626C7.19904e-05 3.19657 3.19743 1.35107e-10 7.12712 1.35107e-10C11.0561 -2.39967e-05 14.2534 3.19657 14.2534 7.12626C14.2535 9.5838 11.4962 13.3027 9.28077 16.2911C8.58999 17.2231 7.9373 18.1036 7.46577 18.8172C7.39049 18.9314 7.26345 19 7.12715 19Z" fill="#8A9EAD"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12713 4.58243C5.77611 4.58243 4.6772 5.68129 4.6772 7.03238C4.67725 8.38263 5.77602 9.48231 7.12711 9.48231C8.47741 9.48229 9.5762 8.38263 9.5762 7.03238C9.57627 5.68129 8.47739 4.58245 7.12713 4.58243ZM7.12713 10.295C5.32821 10.295 3.8645 8.8313 3.8645 7.03238C3.8646 5.23344 5.32819 3.76978 7.12711 3.76978C8.92608 3.76973 10.3889 5.23346 10.3889 7.03238C10.3889 8.8313 8.92605 10.295 7.12713 10.295Z" fill="#8A9EAD"></path></svg>
+                        {% if settings()['contacts']['payload']['footer_shop_1'] is not empty %}
+                            <div class="w-icon-left w-contact-item adress mt-30">
+                                <div class="icon top">
+                                    <svg width="15" height="19" viewBox="0 0 15 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12715 0.812676C3.64528 0.812676 0.8127 3.6444 0.8127 7.12626C0.812724 9.31546 3.48102 12.915 5.62536 15.8068C6.17145 16.5433 6.69369 17.2477 7.12712 17.8707C7.55981 17.2476 8.08205 16.5434 8.62808 15.8068C10.7725 12.915 13.4407 9.31546 13.4407 7.12626C13.4408 3.64437 10.6082 0.812676 7.12715 0.812676ZM7.12715 19C6.99001 19 6.86302 18.9315 6.78767 18.8172C6.31622 18.1035 5.66346 17.2231 4.97267 16.2911C2.75728 13.3027 0 9.58382 0 7.12626C7.19904e-05 3.19657 3.19743 1.35107e-10 7.12712 1.35107e-10C11.0561 -2.39967e-05 14.2534 3.19657 14.2534 7.12626C14.2535 9.5838 11.4962 13.3027 9.28077 16.2911C8.58999 17.2231 7.9373 18.1036 7.46577 18.8172C7.39049 18.9314 7.26345 19 7.12715 19Z" fill="#8A9EAD"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12713 4.58243C5.77611 4.58243 4.6772 5.68129 4.6772 7.03238C4.67725 8.38263 5.77602 9.48231 7.12711 9.48231C8.47741 9.48229 9.5762 8.38263 9.5762 7.03238C9.57627 5.68129 8.47739 4.58245 7.12713 4.58243ZM7.12713 10.295C5.32821 10.295 3.8645 8.8313 3.8645 7.03238C3.8646 5.23344 5.32819 3.76978 7.12711 3.76978C8.92608 3.76973 10.3889 5.23346 10.3889 7.03238C10.3889 8.8313 8.92605 10.295 7.12713 10.295Z" fill="#8A9EAD"></path></svg>
+                                </div>
+                                <div class="content">
+                                    {{ settings()['contacts']['payload']['footer_shop_1']|raw }}
+                                </div>
                             </div>
-                            <div class="content">
-                                <div>ул. Замковая 27</div>
-                                <div>+375 (29) 634-14-44</div>
-                                <div>Режим работы: 10:00-19:00</div>
+                        {% endif %}
+                        {% if settings()['contacts']['payload']['footer_shop_2'] is not empty %}
+                            <div class="w-icon-left w-contact-item adress mt-30">
+                                <div class="icon top">
+                                    <svg width="15" height="19" viewBox="0 0 15 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12715 0.812676C3.64528 0.812676 0.8127 3.6444 0.8127 7.12626C0.812724 9.31546 3.48102 12.915 5.62536 15.8068C6.17145 16.5433 6.69369 17.2477 7.12712 17.8707C7.55981 17.2476 8.08205 16.5434 8.62808 15.8068C10.7725 12.915 13.4407 9.31546 13.4407 7.12626C13.4408 3.64437 10.6082 0.812676 7.12715 0.812676ZM7.12715 19C6.99001 19 6.86302 18.9315 6.78767 18.8172C6.31622 18.1035 5.66346 17.2231 4.97267 16.2911C2.75728 13.3027 0 9.58382 0 7.12626C7.19904e-05 3.19657 3.19743 1.35107e-10 7.12712 1.35107e-10C11.0561 -2.39967e-05 14.2534 3.19657 14.2534 7.12626C14.2535 9.5838 11.4962 13.3027 9.28077 16.2911C8.58999 17.2231 7.9373 18.1036 7.46577 18.8172C7.39049 18.9314 7.26345 19 7.12715 19Z" fill="#8A9EAD"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12713 4.58243C5.77611 4.58243 4.6772 5.68129 4.6772 7.03238C4.67725 8.38263 5.77602 9.48231 7.12711 9.48231C8.47741 9.48229 9.5762 8.38263 9.5762 7.03238C9.57627 5.68129 8.47739 4.58245 7.12713 4.58243ZM7.12713 10.295C5.32821 10.295 3.8645 8.8313 3.8645 7.03238C3.8646 5.23344 5.32819 3.76978 7.12711 3.76978C8.92608 3.76973 10.3889 5.23346 10.3889 7.03238C10.3889 8.8313 8.92605 10.295 7.12713 10.295Z" fill="#8A9EAD"></path></svg>
+                                </div>
+                                <div class="content">
+                                    {{ settings()['contacts']['payload']['footer_shop_2']|raw }}
+                                </div>
                             </div>
-                        </div>
-                        <div class="w-icon-left w-contact-item adress mt-30">
-                            <div class="icon top">
-                                <svg width="15" height="19" viewBox="0 0 15 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12715 0.812676C3.64528 0.812676 0.8127 3.6444 0.8127 7.12626C0.812724 9.31546 3.48102 12.915 5.62536 15.8068C6.17145 16.5433 6.69369 17.2477 7.12712 17.8707C7.55981 17.2476 8.08205 16.5434 8.62808 15.8068C10.7725 12.915 13.4407 9.31546 13.4407 7.12626C13.4408 3.64437 10.6082 0.812676 7.12715 0.812676ZM7.12715 19C6.99001 19 6.86302 18.9315 6.78767 18.8172C6.31622 18.1035 5.66346 17.2231 4.97267 16.2911C2.75728 13.3027 0 9.58382 0 7.12626C7.19904e-05 3.19657 3.19743 1.35107e-10 7.12712 1.35107e-10C11.0561 -2.39967e-05 14.2534 3.19657 14.2534 7.12626C14.2535 9.5838 11.4962 13.3027 9.28077 16.2911C8.58999 17.2231 7.9373 18.1036 7.46577 18.8172C7.39049 18.9314 7.26345 19 7.12715 19Z" fill="#8A9EAD"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M7.12713 4.58243C5.77611 4.58243 4.6772 5.68129 4.6772 7.03238C4.67725 8.38263 5.77602 9.48231 7.12711 9.48231C8.47741 9.48229 9.5762 8.38263 9.5762 7.03238C9.57627 5.68129 8.47739 4.58245 7.12713 4.58243ZM7.12713 10.295C5.32821 10.295 3.8645 8.8313 3.8645 7.03238C3.8646 5.23344 5.32819 3.76978 7.12711 3.76978C8.92608 3.76973 10.3889 5.23346 10.3889 7.03238C10.3889 8.8313 8.92605 10.295 7.12713 10.295Z" fill="#8A9EAD"></path></svg>
-                            </div>
-                            <div class="content">
-                                <div>Национальный аэропорт «Минск», 3 этаж, Travel Retail “Helen Valery”</div>
-                                <div>+375 (29) 634-14-44</div>
-                                <div>Режим работы: 10:00-19:00</div>
-                            </div>
-                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
-            
         </div>
     </div>
     <div class="mobile-menu-background _js-b-toggle-mobile-menu"></div>

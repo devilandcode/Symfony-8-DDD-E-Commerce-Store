@@ -57,7 +57,7 @@ $(document).ready(function(){
         $('.s-popup').hide();
         $('.w-popup').hide();
         $('.s-popup__background').hide();
-        $('.w-popup').removeClass('animate');E
+        $('.w-popup').removeClass('animate');
         return false;
     });
 ////////////toggler-button-inset-default
@@ -96,7 +96,7 @@ $(document).ready(function(){
     });
 ////////////mobile-menu-new-toggle-inset
     $('._js-s-toggle-mobile-menu .ul-mobile-menu.default ._js-b-dropper').on('click', function () {
-        insetMenuCurrent = $(this).closest('._js-li-dropper').children('._js-inset');
+        let insetMenuCurrent = $(this).closest('._js-li-dropper').children('._js-inset');
         if (insetMenuCurrent.is(":visible")){
             insetMenuCurrent.slideUp();
             $(this).removeClass('_toggled');

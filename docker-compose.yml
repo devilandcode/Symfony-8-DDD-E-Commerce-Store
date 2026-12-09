@@ -7,7 +7,7 @@ services:
             APP_ENV: dev
             APP_DEBUG: "1"
             APP_SECRET: "${APP_SECRET:-local-development-secret-change-me}"
-            DATABASE_URL: "postgresql://${POSTGRES_USER:-hv_store}:${POSTGRES_PASSWORD:-hv_symfony}@postgres:5432/${POSTGRES_DB:-hv_symfony}?serverVersion=18&charset=utf8"
+            DATABASE_URL: "postgresql://${POSTGRES_USER:-hv_store}:${POSTGRES_PASSWORD:-hv_store}@postgres:5432/${POSTGRES_DB:-hv_store}?serverVersion=18&charset=utf8"
             MAILER_FROM: "${MAILER_FROM:-no-reply@hv-symfony.com}"
             MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
         volumes:

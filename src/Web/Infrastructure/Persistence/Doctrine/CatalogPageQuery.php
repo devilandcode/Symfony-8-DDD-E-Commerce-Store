@@ -211,9 +211,14 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
             ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)');
 
         if (null !== $categorySlug) {
-            $queryBuilder
-                ->andWhere('category.slug.value = :categorySlug')
-                ->setParameter('categorySlug', $categorySlug);
+            $categoryIds = $this->categoryIdsWithDescendants($categorySlug);
+            if ([] === $categoryIds) {
+                $queryBuilder->andWhere('category.id = 0');
+            } else {
+                $queryBuilder
+                    ->andWhere('category.id IN (:listingCategoryIds)')
+                    ->setParameter('listingCategoryIds', $categoryIds);
+            }
         }
 
         if ([] !== $filters->categoryIds) {
@@ -241,6 +246,55 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
         }
 
         return $queryBuilder;
+    }
+
+    /**
+     * The opened category plus every descendant, so a parent listing includes
+     * products assigned only to a child category.
+     *
+     * @return list<int>
+     */
+    private function categoryIdsWithDescendants(string $slug): array
+    {
+        /** @var list<array{id: int|string, slug: string, parentId: int|string|null}> $rows */
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('category.id AS id', 'category.slug.value AS slug', 'IDENTITY(category.parent) AS parentId')
+            ->from(Category::class, 'category')
+            ->getQuery()
+            ->getArrayResult();
+
+        $childrenByParent = [];
+        $openedCategoryId = null;
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+            if ($slug === (string) $row['slug']) {
+                $openedCategoryId = $id;
+            }
+            if (null !== $parentId) {
+                $childrenByParent[$parentId][] = $id;
+            }
+        }
+
+        if (null === $openedCategoryId) {
+            return [];
+        }
+
+        $ids = [];
+        $pending = [$openedCategoryId];
+        while ([] !== $pending) {
+            $current = array_pop($pending);
+            if (isset($ids[$current])) {
+                continue;
+            }
+
+            $ids[$current] = $current;
+            foreach ($childrenByParent[$current] ?? [] as $childId) {
+                $pending[] = $childId;
+            }
+        }
+
+        return array_values($ids);
     }
 
     /**
