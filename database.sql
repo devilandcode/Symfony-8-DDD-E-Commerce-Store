@@ -4,7 +4,7 @@
 -- https://tableplus.com/
 --
 -- Database: hv-store
--- Generation Time: 2026-12-06 12:50:31.8650
+-- Generation Time: 2026-12-09 15:11:17.6320
 -- -------------------------------------------------------------
 
 
@@ -298,7 +298,11 @@ INSERT INTO "public"."doctrine_migration_versions" ("version", "executed_at", "e
 ('App\Migrations\Version20261130132923', '2026-11-30 13:29:47', 167);
 
 INSERT INTO "public"."user" ("id", "name", "surname", "email", "email_verified_at", "password", "role", "status", "phone", "verify_token", "verify_token_expire", "remember_token", "created_at", "updated_at") VALUES
-(1, 'admin', 'super', 'i@zmitroc.by', NULL, '$2y$13$wT.Xv8q64AdmhctO1O2A8OMN/qQDFqibi4xnrOB6VboCmYLZhRzt2', 'admin', 'active', NULL, NULL, NULL, NULL, '2026-11-05 17:58:27', '2026-11-06 19:00:28');
+(1, 'admin', 'super', 'admin@hv.de', NULL, '$2y$13$wT.Xv8q64AdmhctO1O2A8OMN/qQDFqibi4xnrOB6VboCmYLZhRzt2', 'admin', 'active', NULL, NULL, NULL, NULL, '2026-11-05 17:58:27', '2026-11-06 19:00:28');
+
+INSERT INTO "public"."messenger_messages" ("id", "body", "headers", "queue_name", "created_at", "available_at", "delivered_at") VALUES
+(1, 'O:36:\"Symfony\\Component\\Messenger\\Envelope\":2:{s:44:\"\0Symfony\\Component\\Messenger\\Envelope\0stamps\";a:1:{s:46:\"Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\";a:1:{i:0;O:46:\"Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\":1:{s:55:\"\0Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\0busName\";s:21:\"messenger.bus.default\";}}}s:45:\"\0Symfony\\Component\\Messenger\\Envelope\0message\";O:75:\"App\\Ordering\\Application\\Order\\Notification\\CustomerOrderPlacedNotification\":3:{s:11:\"orderNumber\";s:16:\"HV-261209-A3SN87\";s:14:\"recipientEmail\";s:13:\"tom@gmail.com\";s:17:\"customerFirstName\";s:3:\"Tom\";}}', '[]', 'default', '2026-12-09 12:06:21', '2026-12-09 12:06:21', NULL),
+(2, 'O:36:\"Symfony\\Component\\Messenger\\Envelope\":2:{s:44:\"\0Symfony\\Component\\Messenger\\Envelope\0stamps\";a:1:{s:46:\"Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\";a:1:{i:0;O:46:\"Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\":1:{s:55:\"\0Symfony\\Component\\Messenger\\Stamp\\BusNameStamp\0busName\";s:21:\"messenger.bus.default\";}}}s:45:\"\0Symfony\\Component\\Messenger\\Envelope\0message\";O:72:\"App\\Ordering\\Application\\Order\\Notification\\AdminOrderPlacedNotification\":6:{s:11:\"orderNumber\";s:16:\"HV-261209-A3SN87\";s:15:\"recipientEmails\";a:0:{}s:12:\"customerName\";s:9:\"Tom Soyer\";s:13:\"customerEmail\";s:13:\"tom@gmail.com\";s:13:\"customerPhone\";s:12:\"+44235671245\";s:15:\"customerComment\";N;}}', '[]', 'default', '2026-12-09 12:06:21', '2026-12-09 12:06:21', NULL);
 
 INSERT INTO "public"."store_settings" ("id", "section_key", "payload") VALUES
 (1, 'contacts', '{"email":"test@gmail.com","email_callback":"","company_info":"HV-store LLC\nFamous e-commerce online store","footer_shop_1":"Torstra\u00dfe 112, 10119 Berlin \n+49 176 4829 1034 \nWork time: 10:00-19:00","footer_shop_2":"Bergmannstra\u00dfe 24, 10961 Berlin\n+49 151 7392 8410 \nWork time: 10:00-19:00","instagram":"https:\/\/instagram.com","facebook":"https:\/\/facebook.com"}'),
@@ -369,13 +373,13 @@ INSERT INTO "public"."product_characteristic" ("id", "product_id", "characterist
 (10, 10, 2, '100');
 
 INSERT INTO "public"."product" ("id", "category_id", "brand_id", "title", "slug", "h1", "description", "price_minor", "old_price_minor", "currency_code", "balance", "image", "add_images", "seo_title", "seo_description", "pos", "is_active", "created_at", "updated_at", "is_new", "is_hit") VALUES
-(1, 6, 1, 'Boss In Motion', 'boss-eau-de-toilette', NULL, 'Famous and luxury spirit', 14000, NULL, 'USD', 10, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-30 12:54:10', 't', 't'),
+(1, 6, 1, 'Boss In Motion', 'boss-eau-de-toilette', NULL, 'Famous and luxury spirit', 14000, NULL, 'USD', 6, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-12-09 12:06:21', 't', 't'),
 (2, 5, 2, 'Burberry In Motion', 'burberry-eau-de-toilette', NULL, NULL, 12000, 13000, 'USD', 5, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 't', 'f'),
 (3, 7, 3, 'Clarins In Motion', 'clarins-eau-de-toilette', NULL, NULL, 11000, NULL, 'USD', 10, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 'f'),
 (4, 5, 4, 'Diesel In Motion', 'diessel-eau-de-toilette', NULL, NULL, 10000, NULL, 'USD', 8, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 'f'),
 (5, 6, 5, 'Gucci In Motion', 'gucci-eau-de-toilette', NULL, NULL, 15000, 16000, 'USD', 10, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 't', 'f'),
 (6, 7, 1, 'Boss In Motion', 'boss-eau-de-toilette-1', NULL, NULL, 16000, NULL, 'USD', 9, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 'f'),
-(7, 5, 2, 'Burberry  In Motion', 'burbery-eau-de-toilette-2', NULL, NULL, 17000, NULL, 'USD', 10, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 't'),
+(7, 5, 2, 'Burberry  In Motion', 'burbery-eau-de-toilette-2', NULL, NULL, 17000, NULL, 'USD', 8, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-12-09 12:07:39', 'f', 't'),
 (8, 6, 3, 'Clarins In Motion', 'clarins-eau-de-toilette-3', NULL, NULL, 19000, NULL, 'USD', 4, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 'f'),
 (9, 7, 4, 'Diesel In Motion', 'diesel-eau-de-toilette-4', NULL, NULL, 11000, 12000, 'USD', 10, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 't'),
 (10, 5, 5, 'Gucci In Motion', 'gucci-eau-de-toilette-5', NULL, NULL, 12200, NULL, 'USD', 3, 'uploads/products/84840783423eadeee5339d9197206f6a.jpg', NULL, NULL, NULL, 0, 't', '2026-11-20 11:31:20', '2026-11-20 11:32:00', 'f', 'f');
@@ -391,7 +395,8 @@ INSERT INTO "public"."cart" ("id", "user_id", "guest_token", "created_at", "upda
 (2, NULL, 'bfb3a922d3185ce8d8ea90fd6ad81d9e2b017944e8e5b6ee56b21ec524c16331', '2026-11-26 16:52:13', '2026-11-26 18:52:11'),
 (4, NULL, 'a678e92d7fc4140ab51b76e29aba37ce9f0376049ba16a4c4fcc0ecd7ea452e2', '2026-11-29 14:41:03', '2026-11-29 14:41:03'),
 (5, NULL, '34c4ac200e96fa4002f50d8171147bd2af295eef1282d93436a3b6a32866643c', '2026-11-30 12:55:59', '2026-11-30 12:59:39'),
-(7, 1, NULL, '2026-12-01 18:25:18', '2026-12-01 18:25:18');
+(7, 1, NULL, '2026-12-01 18:25:18', '2026-12-01 18:25:18'),
+(8, NULL, '7394fa7ee05200cf76eb651dd7d3daab0d54176695e2718ee5872306221d5f26', '2026-12-09 12:04:58', '2026-12-09 12:06:21');
 
 INSERT INTO "public"."page_content" ("id", "page_id", "payload") VALUES
 (1, 1, '{"slides":[{"heading":"New store","description":"Black Friday - 30%","buttonLabel":"To the catalog","buttonUrl":"\/catalog","desktopImage":"uploads\/page-content\/9487c1e98867b7760f235aed04deb7c1.png","mobileImage":"uploads\/page-content\/c262603d54b09e2d90a316575efe7c25.png","isActive":true}],"sections":{"new_arrivals":{"heading":"New arrivals","buttonLabel":"See more","buttonUrl":null},"popular_brands":{"heading":"Popular brands","buttonLabel":"All brands","buttonUrl":null},"price_hits":{"heading":"Price hits","buttonLabel":"See more","buttonUrl":null}}}');
@@ -399,6 +404,13 @@ INSERT INTO "public"."page_content" ("id", "page_id", "payload") VALUES
 INSERT INTO "public"."delivery" ("id", "name", "address", "is_active", "position", "created_at", "updated_at") VALUES
 (1, 'HV Store', 'Torstraße 112,Berlin', 't', 10, '2026-11-30 16:29:47', '2026-11-30 16:29:47'),
 (2, 'HV Store', 'Bergmannstra 24,Berlin ', 't', 20, '2026-11-30 16:29:47', '2026-11-30 16:29:47');
+
+INSERT INTO "public"."customer_order" ("id", "number", "access_token_hash", "customer_id", "status", "comment", "currency_code", "products_total_minor", "product_discount_minor", "promo_discount_minor", "total_minor", "promo_code", "promo_title", "promo_percentage", "created_at", "updated_at", "customer_first_name", "customer_last_name", "customer_phone", "customer_email", "delivery_id", "pickup_point_name", "pickup_point_address") VALUES
+(2, 'HV-261209-A3SN87', '85e07c5bf434698059bd2ced85410b6c2974189b3d7fece2ef251f5966e660cb', NULL, 'new', NULL, 'USD', 90000, 0, 0, 90000, NULL, NULL, NULL, '2026-12-09 12:06:21', '2026-12-09 12:07:39', 'Tom', 'Soyer', '+44235671245', 'tom@gmail.com', 1, 'HV Store', 'Torstraße 112,Berlin');
+
+INSERT INTO "public"."order_product" ("id", "product_id", "title", "slug", "unit_price_minor", "unit_old_price_minor", "currency_code", "quantity", "line_total_minor", "order_id") VALUES
+(3, 7, 'Burberry  In Motion', 'burbery-eau-de-toilette-2', 17000, NULL, 'USD', 2, 34000, 2),
+(4, 1, 'Boss In Motion', 'boss-eau-de-toilette', 14000, NULL, 'USD', 4, 56000, 2);
 
 
 
@@ -421,8 +433,8 @@ CREATE UNIQUE INDEX uniq_page_slug ON public.page USING btree (slug);
 -- Indices
 CREATE UNIQUE INDEX uniq_category_characteristic ON public.category_characteristic USING btree (category_id, characteristic_id);
 CREATE INDEX idx_category_characteristic_characteristic ON public.category_characteristic USING btree (characteristic_id);
-ALTER TABLE "public"."category_characteristic" ADD FOREIGN KEY ("characteristic_id") REFERENCES "public"."characteristic"("id") ON DELETE CASCADE;
 ALTER TABLE "public"."category_characteristic" ADD FOREIGN KEY ("category_id") REFERENCES "public"."category"("id") ON DELETE CASCADE;
+ALTER TABLE "public"."category_characteristic" ADD FOREIGN KEY ("characteristic_id") REFERENCES "public"."characteristic"("id") ON DELETE CASCADE;
 
 
 -- Indices
@@ -448,16 +460,16 @@ ALTER TABLE "public"."cart_item" ADD FOREIGN KEY ("cart_id") REFERENCES "public"
 CREATE UNIQUE INDEX uniq_product_characteristic ON public.product_characteristic USING btree (product_id, characteristic_id);
 CREATE INDEX idx_product_characteristic_characteristic ON public.product_characteristic USING btree (characteristic_id);
 CREATE INDEX idx_146d77c4584665a ON public.product_characteristic USING btree (product_id);
-ALTER TABLE "public"."product_characteristic" ADD FOREIGN KEY ("product_id") REFERENCES "public"."product"("id") ON DELETE CASCADE;
 ALTER TABLE "public"."product_characteristic" ADD FOREIGN KEY ("characteristic_id") REFERENCES "public"."characteristic"("id") ON DELETE CASCADE;
+ALTER TABLE "public"."product_characteristic" ADD FOREIGN KEY ("product_id") REFERENCES "public"."product"("id") ON DELETE CASCADE;
 
 
 -- Indices
 CREATE UNIQUE INDEX uniq_product_slug ON public.product USING btree (slug);
 CREATE INDEX idx_product_category ON public.product USING btree (category_id);
 CREATE INDEX idx_product_brand ON public.product USING btree (brand_id);
-ALTER TABLE "public"."product" ADD FOREIGN KEY ("brand_id") REFERENCES "public"."brand"("id") ON DELETE RESTRICT;
 ALTER TABLE "public"."product" ADD FOREIGN KEY ("category_id") REFERENCES "public"."category"("id") ON DELETE RESTRICT;
+ALTER TABLE "public"."product" ADD FOREIGN KEY ("brand_id") REFERENCES "public"."brand"("id") ON DELETE RESTRICT;
 ALTER TABLE "public"."product" ADD CONSTRAINT "chk_product_old_price_higher" CHECK (((old_price_minor IS NULL) OR (old_price_minor > price_minor)));
 
 
