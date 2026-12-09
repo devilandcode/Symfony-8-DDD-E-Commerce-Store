@@ -26,7 +26,7 @@
             </div>
             {% if not cart.isEmpty %}
                 <div class="w-cart-page _js-cart-page">
-                    {{ form_start(checkoutForm, {attr: {class: '_js-checkout-form', novalidate: 'novalidate'}}) }}
+                    <form class="form-checkout _js-checkout-form" method="post" action="{{ path('order.place') }}" novalidate>
                     <div class="row row-cart-page">
                         <div class="col-xl-6 col-lg-7 col-md-8 col-12 pb-30">
                             <div class="w-cart-list xl-mb-40 mb-20 _js-cart-items">
@@ -101,20 +101,20 @@
                                 </div>
                                 {% endfor %}
                             </div>
-                            {% if not checkoutForm.vars.valid and checkoutForm.vars.errors|length > 0 %}
-                                <div class="xl-mb-40 mb-20 _js-checkout-errors" role="alert">
-                                    {% for error in checkoutForm.vars.errors %}
-                                        <div class="_h5 color-red mb-5">{{ error.message }}</div>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-
                             <div class="xl-mb-40 mb-20 _js-checkout-personal">
                                 <div class="s-name fontCor _h4 upper color-dblue mb-20">1 Personal details</div>
                                 <div class="row">
-                                    {% for field in [checkoutForm.firstName, checkoutForm.lastName, checkoutForm.phone, checkoutForm.email] %}
+                                    {% for field in [
+                                        {name: 'firstName', label: 'First name*', type: 'text', value: checkout.firstName, autocomplete: 'given-name'},
+                                        {name: 'lastName', label: 'Last name*', type: 'text', value: checkout.lastName, autocomplete: 'family-name'},
+                                        {name: 'phone', label: 'Phone*', type: 'tel', value: checkout.phone, autocomplete: 'tel'},
+                                        {name: 'email', label: 'E-mail*', type: 'email', value: checkout.email, autocomplete: 'email'},
+                                    ] %}
                                         <div class="col-md-6 col-sm-6 col-12 mb-20">
-                                            {{ _self.text_field(field) }}
+                                            <div class="input mb-5 _js-label-top-absolute label-top-absolute {{ field.value is empty ? 'empty' : 'not-empty' }}">
+                                                <input type="{{ field.type }}" name="{{ field.name }}" value="{{ field.value }}" class="input__default transparent val" placeholder="" autocomplete="{{ field.autocomplete }}">
+                                                <label class="hidden-label">{{ field.label }}</label>
+                                            </div>
                                         </div>
                                     {% endfor %}
                                 </div>
@@ -122,25 +122,24 @@
 
                             <div class="xl-mb-40 mb-20 _js-checkout-delivery">
                                 <div class="s-name fontCor _h4 upper color-dblue mb-20">2 Delivery</div>
-                                <div class="_h4 mb-15">{{ checkoutForm.pickupPoint.vars.label }}</div>
-                                {% for choice in checkoutForm.pickupPoint %}
+                                <div class="_h4 mb-15">Choose a pickup point</div>
+                                {% for point in cartPage.pickupPoints %}
                                     <div class="custom-selector radio mb-10">
-                                        <label class="label block pointer" for="{{ choice.vars.id }}">
+                                        <label class="label block pointer">
                                             <div class="input">
-                                                {{ form_widget(choice, {attr: {class: 'selector hidden' ~ (checkoutForm.pickupPoint.vars.valid ? '' : ' _error')}}) }}
+                                                <input type="radio" name="pickupPoint" value="{{ point.id }}" class="selector hidden">
                                                 <div class="styled-figure">
                                                     <div class="border">
                                                         <div class="inset-figure"></div>
                                                     </div>
                                                 </div>
-                                                <div class="label label-inner">{{ choice.vars.label }}</div>
+                                                <div class="label label-inner">{{ point.name }}: {{ point.address }}</div>
                                             </div>
                                         </label>
                                     </div>
                                 {% else %}
                                     <div class="_h5 color-red">No pickup points are available at the moment.</div>
                                 {% endfor %}
-                                {{ _self.field_errors(checkoutForm.pickupPoint) }}
                             </div>
 
                             <div class="xl-mb-40 mb-20">
@@ -150,11 +149,10 @@
 
                             <div class="_js-checkout-comment">
                                 <div class="s-name fontCor _h4 upper color-dblue mb-20">4 Order comment</div>
-                                <div class="input mb-20 _js-label-top-absolute label-top-absolute {{ checkoutForm.comment.vars.value is empty ? 'empty' : 'not-empty' }}">
-                                    {{ form_widget(checkoutForm.comment, {attr: {class: 'textarea__default transparent val' ~ (checkoutForm.comment.vars.valid ? '' : ' _error'), placeholder: ''}}) }}
-                                    <label class="hidden-label" for="{{ checkoutForm.comment.vars.id }}">{{ checkoutForm.comment.vars.label }}</label>
+                                <div class="input mb-20 _js-label-top-absolute label-top-absolute empty">
+                                    <textarea name="comment" class="textarea__default transparent val" placeholder=""></textarea>
+                                    <label class="hidden-label">Comment</label>
                                 </div>
-                                {{ _self.field_errors(checkoutForm.comment) }}
                             </div>
 
                         </div>
@@ -164,13 +162,11 @@
                                     <div class="w-promocode xl-mb-20 mb-10 _js-promo">
                                         <div class="row row-promocode sm-gutters">
                                             <div class="col-input col-xl-7 col-lg-6 col-md-12 col-xs-7 col-12 col mb-10">
-                                                {{ form_widget(checkoutForm.promoCode, {attr: {class: 'input__default _js-promo-input' ~ (checkoutForm.promoCode.vars.valid ? '' : ' _error'), placeholder: 'enter promo code', autocomplete: 'off', 'aria-label': checkoutForm.promoCode.vars.label}}) }}
+                                                <input type="text" name="promoCode" value="{{ checkout.promoCode }}" class="input__default _js-promo-input" placeholder="enter promo code" autocomplete="off" aria-label="Promo code">
                                             </div>
                                             <div class="col-btn col-xl-5 col-lg-6 col-md-12 col-xs-5 col-12 col mb-10"><button type="button" class="button block medium _js-promo-apply" data-url="{{ path('cart.promo') }}">APPLY</button></div>
                                         </div>
-                                        <div class="small-text mb-10 _js-promo-message" aria-live="polite">
-                                            {% for error in checkoutForm.promoCode.vars.errors %}<span class="color-red">{{ error.message }}</span>{% endfor %}
-                                        </div>
+                                        <div class="small-text mb-10 _js-promo-message" aria-live="polite"></div>
                                     </div>
 
                                     <div class="_h4 upper fontCor semibold color-dblue">Order total</div>
@@ -181,9 +177,9 @@
 
                                     <div class="mb-20">
                                         <div class="custom-selector check xl-mb-10 mb-0">
-                                            <label class="label block pointer" for="{{ checkoutForm.personalDataConsent.vars.id }}">
+                                            <label class="label block pointer">
                                                 <div class="input">
-                                                    {{ form_widget(checkoutForm.personalDataConsent, {attr: {class: 'selector hidden' ~ (checkoutForm.personalDataConsent.vars.valid ? '' : ' _error')}}) }}
+                                                    <input type="checkbox" name="personalDataConsent" class="selector hidden">
                                                     <div class="styled-figure">
                                                         <div class="border">
                                                             <div class="inset-figure"></div>
@@ -197,7 +193,6 @@
                                                 </div>
                                             </label>
                                         </div>
-                                        {{ _self.field_errors(checkoutForm.personalDataConsent) }}
                                     </div>
 
                                     <div class="row justify-content-end mt-20">
@@ -209,23 +204,9 @@
                             </div>
                         </div>
                     </div>
-                    {{ form_end(checkoutForm) }}
+                    </form>
                 </div>
             {% endif %}
         </div>
     </section>
 {% endblock %}
-
-{% macro field_errors(field) %}
-    {% for error in field.vars.errors %}
-        <div class="small-text color-red mt-5 mb-10 _js-field-error">{{ error.message }}</div>
-    {% endfor %}
-{% endmacro %}
-
-{% macro text_field(field) %}
-    <div class="input mb-5 _js-label-top-absolute label-top-absolute {{ field.vars.value is empty ? 'empty' : 'not-empty' }}">
-        {{ form_widget(field, {attr: {class: 'input__default transparent val' ~ (field.vars.valid ? '' : ' _error'), placeholder: ''}}) }}
-        <label class="hidden-label" for="{{ field.vars.id }}">{{ field.vars.label }}</label>
-    </div>
-    {{ _self.field_errors(field) }}
-{% endmacro %}

@@ -17,7 +17,6 @@ use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
 use App\Web\Application\CartPage\Output\CartSummaryTotalView;
 use App\Web\Application\CartPage\Output\CartSummaryView;
 use App\Web\Application\CartPage\Output\ViewCartPageDTO;
-use App\Web\Infrastructure\Http\Form\Checkout\CheckoutFormFactory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -109,12 +108,12 @@ final class CartPageTemplateTest extends KernelTestCase
         );
 
         self::assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', str_replace('Корзина', '', $html));
-        self::assertStringContainsString('_js-checkout-form', $html);
-        self::assertStringContainsString('name="checkout[_token]"', $html);
+        self::assertStringContainsString('form-checkout', $html);
+        self::assertStringNotContainsString('name="checkout[', $html);
         foreach (['firstName', 'lastName', 'phone', 'email', 'comment', 'promoCode', 'personalDataConsent'] as $field) {
-            self::assertStringContainsString('name="checkout['.$field.']"', $html);
+            self::assertStringContainsString('name="'.$field.'"', $html);
         }
-        self::assertSame(2, substr_count($html, 'name="checkout[pickupPoint]"'));
+        self::assertSame(2, substr_count($html, 'name="pickupPoint"'));
         self::assertStringContainsString('HV Store: Zamkovaya 27', $html);
         self::assertStringContainsString('_js-promo-apply', $html);
         self::assertStringContainsString('PLACE ORDER', $html);
@@ -122,8 +121,8 @@ final class CartPageTemplateTest extends KernelTestCase
 
         // The summary fragment that cart.js swaps must not contain any checkout form field.
         $summary = substr($html, (int) strpos($html, '<div class="_js-cart-summary">'));
-        $summary = substr($summary, 0, (int) strpos($summary, 'checkout[personalDataConsent]'));
-        self::assertStringNotContainsString('name="checkout[', $summary);
+        $summary = substr($summary, 0, (int) strpos($summary, 'name="personalDataConsent"'));
+        self::assertStringNotContainsString('name="', $summary);
         self::assertStringContainsString('Promo code discount (15%)', $summary);
         self::assertStringContainsString('30.00 BYN', $summary);
         self::assertStringContainsString('170.00 BYN', $summary);
@@ -193,11 +192,18 @@ final class CartPageTemplateTest extends KernelTestCase
         );
 
         try {
-            $checkoutForm = static::getContainer()->get(CheckoutFormFactory::class)->create($cartPage)->createView();
-
             return static::getContainer()->get('twig')
                 ->load('cart.html.twig')
-                ->renderBlock('content', ['cartPage' => $cartPage, 'checkoutForm' => $checkoutForm]);
+                ->renderBlock('content', [
+                    'cartPage' => $cartPage,
+                    'checkout' => [
+                        'firstName' => '',
+                        'lastName' => '',
+                        'email' => '',
+                        'phone' => '',
+                        'promoCode' => '',
+                    ],
+                ]);
         } finally {
             $requestStack->pop();
         }

@@ -123,5 +123,14 @@ services:
                 method: onKernelException
             }
 
+    App\Web\Infrastructure\Http\EventListener\PlaceOrderExceptionEventListener:
+        tags:
+            - {
+                name: kernel.event_listener,
+                event: kernel.exception,
+                priority: 10,
+                method: onKernelException
+            }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

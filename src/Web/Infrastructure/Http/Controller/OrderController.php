@@ -5,31 +5,27 @@ declare(strict_types=1);
 namespace App\Web\Infrastructure\Http\Controller;
 
 use App\Customer\Infrastructure\Security\SecurityUser;
-use App\Ordering\Application\Exception\OrderingApplicationException;
 use App\Ordering\Application\Exception\OrderNotFoundException;
-use App\Ordering\Application\Exception\PickupPointUnavailableException;
-use App\Ordering\Application\Order\FrontUseCases\Exception\InvalidPromoCodeException;
 use App\Ordering\Application\Order\FrontUseCases\GetOrderSuccess\GetOrderSuccessHandler;
 use App\Ordering\Application\Order\FrontUseCases\Input\GetOrderSuccessDTO;
 use App\Ordering\Application\Order\FrontUseCases\PlaceOrder\PlaceOrderHandler;
-use App\Ordering\Domain\Exception\OrderingDomainException;
-use App\Web\Application\CartPage\Handler\GetCartPageHandler;
-use App\Web\Infrastructure\Http\Form\Checkout\CheckoutFormData;
-use App\Web\Infrastructure\Http\Form\Checkout\CheckoutFormFactory;
+use App\Web\Infrastructure\Http\Request\MapPlaceOrderPayload;
+use App\Web\Infrastructure\Http\Request\PlaceOrderParameters;
 use App\Web\Infrastructure\Session\AppliedPromoCodeStorage;
 use App\Web\Infrastructure\Session\PlacedOrderStorage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\FormError;
-use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
 final class OrderController extends AbstractController
 {
+    public const string CSRF_TOKEN_ID = 'app';
+
+    public const string CSRF_HEADER = 'X-CSRF-TOKEN';
+
     public function __construct(
-        private readonly GetCartPageHandler $getCartPage,
-        private readonly CheckoutFormFactory $checkoutForms,
         private readonly PlaceOrderHandler $placeOrder,
         private readonly GetOrderSuccessHandler $getOrderSuccess,
         private readonly AppliedPromoCodeStorage $promoCodes,
@@ -38,42 +34,15 @@ final class OrderController extends AbstractController
     }
 
     #[Route('/checkout', name: 'order.place', methods: ['POST'])]
-    public function place(Request $request): Response
+    #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'POST', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function place(#[MapPlaceOrderPayload] PlaceOrderParameters $payload): JsonResponse
     {
-        $cartPage = ($this->getCartPage)($this->promoCodes->get());
-        if ($cartPage->cart->isEmpty()) {
-            return $this->redirectToRoute('cart.index', status: Response::HTTP_SEE_OTHER);
-        }
+        $placed = ($this->placeOrder)($payload->toPlaceOrderDto($this->customerId()));
 
-        $form = $this->checkoutForms->create($cartPage);
-        $form->handleRequest($request);
+        $this->placedOrders->remember($placed->accessToken);
+        $this->promoCodes->forget();
 
-        if (!$form->isSubmitted()) {
-            return $this->redirectToRoute('cart.index', status: Response::HTTP_SEE_OTHER);
-        }
-
-        if ($form->isValid()) {
-            /** @var CheckoutFormData $data */
-            $data = $form->getData();
-
-            try {
-                $placed = ($this->placeOrder)($data->toPlaceOrderDto($this->customerId()));
-
-                $this->placedOrders->remember($placed->accessToken);
-                $this->promoCodes->forget();
-
-                return $this->redirectToRoute('order.success', ['token' => $placed->accessToken], Response::HTTP_SEE_OTHER);
-            } catch (OrderingApplicationException|OrderingDomainException $exception) {
-                $this->addBusinessError($form, $exception);
-            }
-
-            $cartPage = ($this->getCartPage)($this->promoCodes->get());
-        }
-
-        return $this->render('cart.html.twig', [
-            'cartPage' => $cartPage,
-            'checkoutForm' => $form->createView(),
-        ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
+        return $this->json(['redirect' => $this->generateUrl('order.success', ['token' => $placed->accessToken])]);
     }
 
     #[Route('/order/success/{token}', name: 'order.success', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET'])]
@@ -99,21 +68,6 @@ final class OrderController extends AbstractController
         $response->headers->set('X-Robots-Tag', 'noindex');
 
         return $response;
-    }
-
-    private function addBusinessError(FormInterface $form, \RuntimeException|\DomainException $exception): void
-    {
-        $field = match (true) {
-            $exception instanceof InvalidPromoCodeException => 'promoCode',
-            $exception instanceof PickupPointUnavailableException => 'pickupPoint',
-            default => null,
-        };
-
-        if ($exception instanceof InvalidPromoCodeException) {
-            $this->promoCodes->forget();
-        }
-
-        (null === $field ? $form : $form->get($field))->addError(new FormError($exception->getMessage()));
     }
 
     private function customerId(): ?int

@@ -44,7 +44,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
@@ -167,53 +166,57 @@ final class CheckoutFlowTest extends WebTestCase
         $crawler = $this->client->request('GET', '/cart');
 
         self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('form._js-checkout-form'));
+        self::assertCount(1, $crawler->filter('form.form-checkout'));
         self::assertSelectorTextContains('._js-checkout-delivery', 'HV Store: Zamkovaya 27');
         self::assertSelectorTextContains('._js-checkout-delivery', 'Helen Valery: Minsk National Airport, 3rd floor');
         self::assertSelectorTextContains('._js-cart-summary', '25.50 USD');
     }
 
-    public function testAnInvalidSubmissionIsRejectedAndKeepsTheEnteredValues(): void
+    public function testAnInvalidSubmissionReturnsFieldErrors(): void
     {
-        $form = $this->checkoutForm();
-        $form['checkout[firstName]'] = 'Jane';
-        $form['checkout[email]'] = 'not-an-email';
-        $form['checkout[comment]'] = 'Call me first';
-
-        $crawler = $this->client->submit($form);
+        $response = $this->placeOrder([
+            'firstName' => 'Jane',
+            'email' => 'not-an-email',
+            'comment' => 'Call me first',
+        ]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('Jane', $crawler->filter('input[name="checkout[firstName]"]')->attr('value'));
-        self::assertSame('not-an-email', $crawler->filter('input[name="checkout[email]"]')->attr('value'));
-        self::assertSame('Call me first', $crawler->filter('textarea[name="checkout[comment]"]')->text());
-        $errors = $crawler->filter('._js-field-error')->each(static fn ($node): string => $node->text());
-        self::assertContains('Please enter your last name.', $errors);
-        self::assertContains('Please enter your phone number.', $errors);
-        self::assertContains('Please enter a valid e-mail address.', $errors);
-        self::assertContains('Please choose a pickup point.', $errors);
-        self::assertContains('Please agree to the processing of personal data.', $errors);
+        self::assertSame('Please enter your last name.', $response['errors']['lastName'][0]);
+        self::assertSame('Please enter your phone number.', $response['errors']['phone'][0]);
+        self::assertSame('Please enter a valid e-mail address.', $response['errors']['email'][0]);
+        self::assertSame('Please choose a pickup point.', $response['errors']['pickupPoint'][0]);
+        self::assertSame('Please agree to the processing of personal data.', $response['errors']['personalDataConsent'][0]);
         self::assertSame(0, $this->orderCount());
     }
 
     public function testAForgedCsrfTokenIsRejected(): void
     {
-        $form = $this->filledForm();
-        $form['checkout[_token]'] = 'forged';
+        $response = $this->placeOrder($this->validOrder(), 'forged');
 
-        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(['Invalid CSRF token.'], $response['errors']['form']);
+        self::assertSame(0, $this->orderCount());
+    }
+
+    public function testAnInvalidPromoCodeIsReturnedAsAFieldError(): void
+    {
+        $response = $this->placeOrder([...$this->validOrder(), 'promoCode' => 'NOPE']);
 
         self::assertResponseStatusCodeSame(422);
+        self::assertSame(['The promo code is invalid or no longer active.'], $response['errors']['promoCode']);
         self::assertSame(0, $this->orderCount());
     }
 
     public function testAValidOrderRedirectsToItsSuccessPageWhichOnlyThisSessionCanSee(): void
     {
         $this->sendJson('POST', '/cart/promo', ['code' => 'ten']);
-        $form = $this->filledForm();
+        $crawler = $this->client->request('GET', '/cart');
+        $response = $this->placeOrder([
+            ...$this->validOrder(),
+            'promoCode' => (string) $crawler->filter('input[name="promoCode"]')->attr('value'),
+        ]);
 
-        $this->client->submit($form);
-
-        self::assertResponseStatusCodeSame(303);
+        self::assertResponseIsSuccessful();
         $transport = static::getContainer()->get('messenger.transport.async');
         self::assertInstanceOf(InMemoryTransport::class, $transport);
         $messages = array_map(
@@ -230,7 +233,7 @@ final class CheckoutFlowTest extends WebTestCase
         self::assertSame('jane@example.com', $customerNotification->recipientEmail);
         self::assertSame(['admin@example.test'], $adminNotification->recipientEmails);
 
-        $location = (string) $this->client->getResponse()->headers->get('Location');
+        $location = $response['redirect'];
         self::assertMatchesRegularExpression('#^/order/success/[0-9a-f]{64}$#', $location);
 
         $crawler = $this->client->request('GET', $location);
@@ -264,19 +267,23 @@ final class CheckoutFlowTest extends WebTestCase
         $this->startSession(SecurityUser::fromDomainUser($this->customer));
         $this->fillCart();
 
-        $form = $this->checkoutForm();
+        $crawler = $this->client->request('GET', '/cart');
 
-        self::assertSame('Helen', $form['checkout[firstName]']->getValue());
-        self::assertSame('Valery', $form['checkout[lastName]']->getValue());
-        self::assertSame('helen@example.com', $form['checkout[email]']->getValue());
-        self::assertSame('', $form['checkout[phone]']->getValue());
+        self::assertSame('Helen', $crawler->filter('input[name="firstName"]')->attr('value'));
+        self::assertSame('Valery', $crawler->filter('input[name="lastName"]')->attr('value'));
+        self::assertSame('helen@example.com', $crawler->filter('input[name="email"]')->attr('value'));
+        self::assertSame('', $crawler->filter('input[name="phone"]')->attr('value'));
 
-        $form['checkout[phone]'] = '+375 29 765-43-21';
-        $form['checkout[pickupPoint]']->select((string) $this->deliveryId);
-        $form['checkout[personalDataConsent]']->tick();
-        $this->client->submit($form);
+        $this->placeOrder([
+            'firstName' => 'Helen',
+            'lastName' => 'Valery',
+            'phone' => '+375 29 765-43-21',
+            'email' => 'helen@example.com',
+            'pickupPoint' => (string) $this->deliveryId,
+            'personalDataConsent' => 'on',
+        ]);
 
-        self::assertResponseStatusCodeSame(303);
+        self::assertResponseIsSuccessful();
         self::assertSame(42, (int) $this->connection->fetchOne("SELECT customer_id FROM customer_order WHERE customer_email = 'helen@example.com'"));
     }
 
@@ -294,7 +301,7 @@ final class CheckoutFlowTest extends WebTestCase
         self::assertTrue($applied['promoApplied']);
         self::assertStringContainsString('Promo code discount (10%)', $applied['summaryHtml']);
         self::assertStringContainsString('22.95 USD', $applied['summaryHtml']);
-        self::assertStringNotContainsString('name="checkout[', $applied['summaryHtml']);
+        self::assertStringNotContainsString('name="', $applied['summaryHtml']);
 
         // The applied code survives quantity changes: the refreshed summary is recalculated with it.
         $updated = $this->sendJson('PATCH', '/cart/update', ['productId' => 1, 'quantity' => 1]);
@@ -341,25 +348,36 @@ final class CheckoutFlowTest extends WebTestCase
         $this->sendJson('POST', '/cart/add', ['productId' => 2, 'quantity' => 1]);
     }
 
-    private function checkoutForm(): Form
+    /**
+     * @param array<string, string> $payload
+     *
+     * @return array<string, mixed>
+     */
+    private function placeOrder(array $payload, string $csrfToken = self::CSRF_TOKEN): array
     {
-        $crawler = $this->client->request('GET', '/cart');
-        self::assertResponseIsSuccessful();
+        $this->client->request('POST', '/checkout', $payload, server: [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_CSRF_TOKEN' => $csrfToken,
+        ]);
 
-        return $crawler->selectButton('PLACE ORDER')->form();
+        $decoded = json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return \is_array($decoded) ? $decoded : [];
     }
 
-    private function filledForm(): Form
+    /**
+     * @return array<string, string>
+     */
+    private function validOrder(): array
     {
-        $form = $this->checkoutForm();
-        $form['checkout[firstName]'] = 'Jane';
-        $form['checkout[lastName]'] = 'Doe';
-        $form['checkout[phone]'] = '+375 29 123-45-67';
-        $form['checkout[email]'] = 'Jane@Example.com';
-        $form['checkout[pickupPoint]']->select((string) $this->deliveryId);
-        $form['checkout[personalDataConsent]']->tick();
-
-        return $form;
+        return [
+            'firstName' => 'Jane',
+            'lastName' => 'Doe',
+            'phone' => '+375 29 123-45-67',
+            'email' => 'Jane@Example.com',
+            'pickupPoint' => (string) $this->deliveryId,
+            'personalDataConsent' => 'on',
+        ];
     }
 
     private function orderCount(): int

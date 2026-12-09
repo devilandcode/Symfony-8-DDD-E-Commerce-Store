@@ -4,9 +4,20 @@
     color: #000;
 }
 
-.input__default.error:focus {
+.input__default.error:focus,
+.textarea__default.error:focus {
     border-color: #ff0000 !important;
     box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.2);
+}
+
+.textarea__default.error {
+    border-color: #ff0000 !important;
+    background-color: #ffd7d7;
+    color: #000;
+}
+
+.custom-selector .styled-figure.error .border {
+    border-color: #ff0000;
 }
 
 .pcscontrolls .btn.disabled {

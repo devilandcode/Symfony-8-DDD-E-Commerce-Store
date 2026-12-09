@@ -10,10 +10,11 @@ use App\Cart\Application\FrontUseCases\Output\CartChangeResultDTO;
 use App\Cart\Application\FrontUseCases\Output\CartDTO;
 use App\Cart\Application\FrontUseCases\RemoveFromCart\RemoveFromCartHandler;
 use App\Cart\Application\FrontUseCases\UpdateCartItemQuantity\UpdateCartItemQuantityHandler;
+use App\Customer\Application\FrontUseCases\GetContactDetails\GetContactDetailsHandler;
+use App\Customer\Infrastructure\Security\SecurityUser;
 use App\Web\Application\CartPage\CartSummaryComposer;
 use App\Web\Application\CartPage\Handler\GetCartPageHandler;
 use App\Web\Application\CartPage\Output\CartSummaryView;
-use App\Web\Infrastructure\Http\Form\Checkout\CheckoutFormFactory;
 use App\Web\Infrastructure\Http\Presenter\CartChangePresenter;
 use App\Web\Infrastructure\Http\Request\AddToCartParameters;
 use App\Web\Infrastructure\Http\Request\ApplyPromoCodeParameters;
@@ -44,7 +45,7 @@ final class CartController extends AbstractController
         private readonly GetCartHandler $getCart,
         private readonly CartSummaryComposer $composeSummary,
         private readonly CartChangePresenter $presenter,
-        private readonly CheckoutFormFactory $checkoutForms,
+        private readonly GetContactDetailsHandler $getContactDetails,
         private readonly AppliedPromoCodeStorage $promoCodes,
     ) {
     }
@@ -56,8 +57,25 @@ final class CartController extends AbstractController
 
         return $this->render('cart.html.twig', [
             'cartPage' => $cartPage,
-            'checkoutForm' => $this->checkoutForms->create($cartPage)->createView(),
+            'checkout' => $this->checkoutDefaults(),
         ]);
+    }
+
+    /**
+     * @return array{firstName: string, lastName: string, email: string, phone: string, promoCode: string}
+     */
+    private function checkoutDefaults(): array
+    {
+        $user = $this->getUser();
+        $contact = $user instanceof SecurityUser ? ($this->getContactDetails)($user->getId()) : null;
+
+        return [
+            'firstName' => $contact?->name ?? '',
+            'lastName' => $contact?->surname ?? '',
+            'email' => $contact?->email ?? '',
+            'phone' => $contact?->phone ?? '',
+            'promoCode' => $this->promoCodes->get() ?? '',
+        ];
     }
 
     #[Route('/cart/add', name: 'cart.add', methods: ['POST'])]

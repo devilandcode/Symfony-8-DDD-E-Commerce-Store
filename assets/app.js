@@ -28,6 +28,7 @@ import 'owl.carousel';
 import './js/main.js';
 import './js/cart.js';
 import './js/register.js';
+import './js/order.js';
 // import './js/map-dealers.js';
 
 console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
