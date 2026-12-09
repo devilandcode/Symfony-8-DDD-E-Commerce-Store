@@ -6,6 +6,7 @@ namespace App\Web\Infrastructure\Http\Controller;
 
 use App\Cart\Application\FrontUseCases\AddToCart\AddToCartHandler;
 use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
+use App\Cart\Application\FrontUseCases\Output\CartChangeResultDTO;
 use App\Cart\Application\FrontUseCases\Output\CartDTO;
 use App\Cart\Application\FrontUseCases\RemoveFromCart\RemoveFromCartHandler;
 use App\Cart\Application\FrontUseCases\UpdateCartItemQuantity\UpdateCartItemQuantityHandler;
@@ -76,18 +77,28 @@ final class CartController extends AbstractController
     #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'PATCH', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function updateCart(#[MapUpdateCartItemPayload] UpdateCartItemParameters $parameters): JsonResponse
     {
-        $result = ($this->updateCartItemQuantity)($parameters->toDto());
+        $summary = ($this->updateCartItemQuantity)($parameters->toDto());
+        $cart = ($this->getCart)();
 
-        return $this->json($this->presenter->presentUpdate($result, $parameters->productId, $this->renderSummary($result->cart)));
+        return $this->json($this->presenter->presentUpdate(
+            new CartChangeResultDTO($summary, $cart),
+            $parameters->productId,
+            $this->renderSummary($cart),
+        ));
     }
 
     #[Route('/cart/remove', name: 'cart.remove', methods: ['DELETE'])]
     #[IsCsrfTokenValid(self::CSRF_TOKEN_ID, tokenKey: self::CSRF_HEADER, methods: 'DELETE', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function removeCart(#[MapRemoveFromCartPayload] RemoveFromCartParameters $parameters): JsonResponse
     {
-        $result = ($this->removeFromCart)($parameters->toDto());
+        $summary = ($this->removeFromCart)($parameters->toDto());
+        $cart = ($this->getCart)();
 
-        return $this->json($this->presenter->presentRemoval($result, $parameters->productId, $this->renderSummary($result->cart)));
+        return $this->json($this->presenter->presentRemoval(
+            new CartChangeResultDTO($summary, $cart),
+            $parameters->productId,
+            $this->renderSummary($cart),
+        ));
     }
 
     #[Route('/cart/promo', name: 'cart.promo', methods: ['POST'])]

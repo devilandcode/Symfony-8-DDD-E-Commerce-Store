@@ -11,5 +11,8 @@ interface CartRepositoryInterface
 {
     public function findByOwner(CartOwner $owner): ?Cart;
 
+    /** Loads the cart and locks its row until the surrounding transaction ends. */
+    public function lockByOwner(CartOwner $owner): ?Cart;
+
     public function save(Cart $cart): void;
 }

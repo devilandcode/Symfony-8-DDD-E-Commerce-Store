@@ -9,8 +9,14 @@ use App\Ordering\Application\Output\CheckoutCartLineDTO;
 /** Port to the current visitor's cart (Cart context). */
 interface CheckoutCartInterface
 {
-    /** @return list<CheckoutCartLineDTO> the lines the visitor sees in the cart (available products only) */
+    /**
+     * Every line stored in the current cart, including products that can no longer be bought.
+     * Must run inside the place-order transaction: the cart row stays locked until that transaction ends.
+     *
+     * @return list<CheckoutCartLineDTO>
+     */
     public function currentLines(): array;
 
+    /** Empties the cart locked by currentLines(). The caller commits. */
     public function clear(): void;
 }

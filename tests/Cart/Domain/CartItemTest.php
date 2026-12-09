@@ -77,7 +77,7 @@ final class CartItemTest extends TestCase
 
     private function item(int $productId, int $quantity, int $stock): CartItem
     {
-        $cart = Cart::create(CartOwner::guest(hash('sha256', 'guest')), new \DateTime());
+        $cart = Cart::create(CartOwner::guest(hash('sha256', 'guest')), new \DateTimeImmutable());
 
         return new CartItem($cart, $productId, Quantity::of($quantity), StockLimit::ofUnits($stock));
     }

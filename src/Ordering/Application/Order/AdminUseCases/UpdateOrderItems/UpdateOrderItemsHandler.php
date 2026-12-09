@@ -9,14 +9,17 @@ use App\Ordering\Application\Exception\ProductUnavailableException;
 use App\Ordering\Application\Interface\CatalogStockInterface;
 use App\Ordering\Application\Order\AdminUseCases\Input\UpdateOrderItemsDTO;
 use App\Ordering\Domain\Entity\Order;
+use App\Ordering\Domain\Exception\EmptyOrderException;
+use App\Ordering\Domain\Exception\OrderItemNotFoundException;
 use App\Ordering\Domain\Repository\OrderRepositoryInterface;
 use App\Ordering\Domain\ValueObject\Money;
 use App\Ordering\Domain\ValueObject\OrderLine;
 use App\Shared\Application\TransactionInterface;
 
 /**
- * Changes quantities, removes items and adds a product, then moves the difference in stock: more units are withdrawn
- * (rejected when the locked stock is insufficient), fewer units are returned. Totals are recalculated by the Order.
+ * Replaces quantities, removes lines and adds a product, then moves the difference in stock.
+ * The finished order is checked for emptiness before any line changes, so the last line can be
+ * swapped for another product. A product that remains keeps its price snapshot.
  * The order and all touched product rows are locked for the whole transaction.
  */
 final readonly class UpdateOrderItemsHandler
@@ -35,26 +38,21 @@ final readonly class UpdateOrderItemsHandler
             $order = $this->orders->lockById($input->orderId) ?? throw OrderNotFoundException::create();
 
             $before = $order->reservedQuantities();
-            $productIds = array_keys($before + $input->quantities);
-            if (null !== $input->addProductId) {
-                $productIds[] = $input->addProductId;
+            $final = $this->finalQuantities($before, $input);
+            if ([] === $final) {
+                throw EmptyOrderException::create();
             }
-            $products = $this->stock->lockForOrder($productIds);
 
-            foreach ($input->quantities as $productId => $quantity) {
-                if ($quantity === $order->quantityOf($productId)) {
+            $products = $this->stock->lockForOrder(array_keys($before + $final));
+
+            foreach ($final as $productId => $quantity) {
+                if (isset($before[$productId])) {
                     continue;
                 }
 
-                0 === $quantity
-                    ? $order->removeItem($productId, $now)
-                    : $order->changeItemQuantity($productId, $quantity, $now);
-            }
-
-            if (null !== $input->addProductId) {
-                $product = $products[$input->addProductId] ?? null;
+                $product = $products[$productId] ?? null;
                 if (null === $product || !$product->isActive) {
-                    throw ProductUnavailableException::withId($input->addProductId);
+                    throw ProductUnavailableException::withId($productId);
                 }
 
                 $order->addItem(new OrderLine(
@@ -63,13 +61,56 @@ final readonly class UpdateOrderItemsHandler
                     $product->slug,
                     Money::of($product->priceMinorUnits, $product->currencyCode),
                     $product->oldPriceMinorUnits,
-                    $input->addQuantity,
+                    $quantity,
                 ), $now);
+            }
+
+            foreach ($final as $productId => $quantity) {
+                if (!isset($before[$productId]) || $quantity === $before[$productId]) {
+                    continue;
+                }
+
+                $order->changeItemQuantity($productId, $quantity, $now);
+            }
+
+            foreach (array_keys($before) as $productId) {
+                if (!isset($final[$productId])) {
+                    $order->removeItem($productId, $now);
+                }
             }
 
             $this->moveStock($before, $order);
             $this->orders->save($order);
         });
+    }
+
+    /**
+     * @param array<int, int> $before
+     *
+     * @return array<int, int>
+     */
+    private function finalQuantities(array $before, UpdateOrderItemsDTO $input): array
+    {
+        $final = $before;
+
+        foreach ($input->quantities as $productId => $quantity) {
+            if (!array_key_exists($productId, $before)) {
+                throw OrderItemNotFoundException::withProductId($productId);
+            }
+
+            if (0 === $quantity) {
+                unset($final[$productId]);
+                continue;
+            }
+
+            $final[$productId] = $quantity;
+        }
+
+        if (null !== $input->addProductId) {
+            $final[$input->addProductId] = ($final[$input->addProductId] ?? 0) + $input->addQuantity;
+        }
+
+        return $final;
     }
 
     /** @param array<int, int> $before */

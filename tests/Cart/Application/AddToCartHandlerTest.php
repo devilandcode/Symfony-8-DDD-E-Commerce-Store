@@ -12,10 +12,10 @@ use App\Cart\Application\FrontUseCases\Input\AddToCartDTO;
 use App\Cart\Application\FrontUseCases\Output\PurchasableProductDTO;
 use App\Cart\Domain\Exception\InvalidCartQuantityException;
 use App\Cart\Domain\ValueObject\CartOwner;
-use App\Tests\Cart\Double\CountingFlusher;
 use App\Tests\Cart\Double\FakeOwnerProvider;
 use App\Tests\Cart\Double\FakeProductProvider;
 use App\Tests\Cart\Double\InMemoryCartRepository;
+use App\Tests\Ordering\Double\ImmediateTransaction;
 use PHPUnit\Framework\TestCase;
 
 final class AddToCartHandlerTest extends TestCase
@@ -23,7 +23,7 @@ final class AddToCartHandlerTest extends TestCase
     private InMemoryCartRepository $carts;
     private FakeOwnerProvider $owners;
     private FakeProductProvider $products;
-    private CountingFlusher $flusher;
+    private ImmediateTransaction $transaction;
     private AddToCartHandler $handler;
 
     protected function setUp(): void
@@ -35,8 +35,8 @@ final class AddToCartHandlerTest extends TestCase
             2 => new PurchasableProductDTO(2, false, 10),
             3 => new PurchasableProductDTO(3, true, 0),
         ]);
-        $this->flusher = new CountingFlusher();
-        $this->handler = new AddToCartHandler($this->carts, $this->owners, $this->products, $this->flusher);
+        $this->transaction = new ImmediateTransaction();
+        $this->handler = new AddToCartHandler($this->carts, $this->owners, $this->products, $this->transaction);
     }
 
     public function testCreatesCartAndReturnsSummary(): void
@@ -46,7 +46,7 @@ final class AddToCartHandlerTest extends TestCase
         self::assertSame(2, $summary->totalQuantity);
         self::assertTrue($summary->contains(1));
         self::assertCount(1, $this->carts->all());
-        self::assertSame(1, $this->flusher->commits);
+        self::assertSame(1, $this->transaction->committed);
     }
 
     public function testAddingSameProductTwiceKeepsOneLineAndIncreasesQuantity(): void
@@ -68,7 +68,7 @@ final class AddToCartHandlerTest extends TestCase
         }
 
         self::assertSame([], $this->carts->all());
-        self::assertSame(0, $this->flusher->commits);
+        self::assertSame(0, $this->transaction->committed);
         self::assertSame(0, $this->owners->resolveCalls, 'No guest identity must be created for a rejected request.');
     }
 
@@ -82,7 +82,7 @@ final class AddToCartHandlerTest extends TestCase
             }
         }
 
-        self::assertSame(0, $this->flusher->commits);
+        self::assertSame(0, $this->transaction->committed);
     }
 
     public function testQuantityAboveStockIsRejected(): void

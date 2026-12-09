@@ -15,7 +15,7 @@ use App\Cart\Domain\Exception\InvalidCartQuantityException;
 use App\Cart\Domain\Repository\CartRepositoryInterface;
 use App\Cart\Domain\ValueObject\Quantity;
 use App\Cart\Domain\ValueObject\StockLimit;
-use App\Shared\Application\FlusherInterface;
+use App\Shared\Application\TransactionInterface;
 
 final readonly class AddToCartHandler
 {
@@ -23,7 +23,7 @@ final readonly class AddToCartHandler
         private CartRepositoryInterface $cartRepository,
         private CartOwnerProviderInterface $ownerProvider,
         private PurchasableProductProviderInterface $productProvider,
-        private FlusherInterface $flusher,
+        private TransactionInterface $transaction,
     ) {
     }
 
@@ -42,14 +42,16 @@ final readonly class AddToCartHandler
         }
 
         $owner = $this->ownerProvider->resolveCurrent();
-        $now = new \DateTime();
-        $cart = $this->cartRepository->findByOwner($owner) ?? Cart::create($owner, $now);
 
-        $cart->addProduct($product->id, Quantity::of($data->quantity), StockLimit::ofUnits($product->availableUnits), $now);
+        return $this->transaction->run(function () use ($data, $product, $owner): CartSummaryDTO {
+            $now = new \DateTimeImmutable();
+            $cart = $this->cartRepository->lockByOwner($owner) ?? Cart::create($owner, $now);
 
-        $this->cartRepository->save($cart);
-        $this->flusher->commit();
+            $cart->addProduct($product->id, Quantity::of($data->quantity), StockLimit::ofUnits($product->availableUnits), $now);
 
-        return new CartSummaryDTO($cart->getTotalQuantity(), $cart->getProductIds());
+            $this->cartRepository->save($cart);
+
+            return new CartSummaryDTO($cart->getTotalQuantity(), $cart->getProductIds());
+        });
     }
 }

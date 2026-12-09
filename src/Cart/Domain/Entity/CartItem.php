@@ -6,12 +6,12 @@ namespace App\Cart\Domain\Entity;
 
 use App\Cart\Domain\ValueObject\Quantity;
 use App\Cart\Domain\ValueObject\StockLimit;
-use App\Catalog\Domain\Entity\Product;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'cart_item')]
 #[ORM\UniqueConstraint(name: 'uniq_cart_item_cart_product', columns: ['cart_id', 'product_id'])]
+#[ORM\Index(name: 'IDX_F0FE25274584665A', columns: ['product_id'])]
 class CartItem
 {
     #[ORM\Id]
@@ -23,12 +23,8 @@ class CartItem
     #[ORM\JoinColumn(name: 'cart_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_cart_item_cart')]
     private Cart $cart;
 
-    #[ORM\Column(name: 'product_id', type: 'bigint', nullable: false, insertable: false, updatable: false)]
+    #[ORM\Column(name: 'product_id', type: 'bigint', nullable: false)]
     private int $productId;
-
-    #[ORM\ManyToOne(targetEntity: Product::class)]
-    #[ORM\JoinColumn(name: 'product_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_cart_item_product')]
-    private ?Product $product = null;
 
     #[ORM\Column(type: 'integer', nullable: false)]
     private int $quantity;
@@ -50,7 +46,7 @@ class CartItem
 
     public function getProductId(): int
     {
-        return $this->productId;
+        return (int) $this->productId;
     }
 
     public function getQuantity(): Quantity

@@ -218,7 +218,11 @@ $(document).ready(function() {
     });
 
 
+    let latestCartRequest = 0;
+
     function sendToCart(url, method, data) {
+        let requestId = ++latestCartRequest;
+
         $.ajax({
             url: url,
             method: method,
@@ -228,6 +232,9 @@ $(document).ready(function() {
             },
             data: JSON.stringify(data),
             success: function (response) {
+                if (requestId !== latestCartRequest) {
+                    return;
+                }
  
                 // if (!response.totalSum) {
                 //     window.location = '/'
@@ -263,6 +270,10 @@ $(document).ready(function() {
 
             },
             error: function(xhr) {
+                if (requestId !== latestCartRequest) {
+                    return;
+                }
+
                 let message = xhr.responseJSON && xhr.responseJSON.message;
 
                 showValidationPopup(message || 'The cart could not be updated', 'error');

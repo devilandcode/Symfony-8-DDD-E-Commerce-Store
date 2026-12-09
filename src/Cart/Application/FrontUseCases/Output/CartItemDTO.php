@@ -18,16 +18,15 @@ final readonly class CartItemDTO
         public int $availableUnits,
         public ?string $volume = null,
         public ?string $color = null,
+        public bool $isActive = true,
     ) {
     }
 
-    /** True while the cart quantity is below the stock balance, i.e. one more unit can be added. */
     public function canIncreaseQuantity(): bool
     {
-        return $this->quantity < $this->availableUnits;
+        return $this->isActive && $this->quantity < $this->availableUnits;
     }
 
-    /** Whole-percent discount of the old price versus the current price, when an old price exists. */
     public function discountPercent(): ?int
     {
         if (null === $this->unitOldPriceMinorUnits || $this->unitOldPriceMinorUnits <= $this->unitPriceMinorUnits) {

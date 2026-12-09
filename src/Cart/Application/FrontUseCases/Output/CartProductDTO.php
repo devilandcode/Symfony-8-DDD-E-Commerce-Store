@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cart\Application\FrontUseCases\Output;
 
-/** Catalog data the cart page needs about one product. Money is expressed in integer minor units. */
 final readonly class CartProductDTO
 {
     public function __construct(
@@ -16,6 +15,7 @@ final readonly class CartProductDTO
         public ?int $oldPriceMinorUnits,
         public string $currencyCode,
         public int $availableUnits,
+        public bool $isActive = true,
     ) {
     }
 }

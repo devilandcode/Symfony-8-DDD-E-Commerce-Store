@@ -11,7 +11,9 @@ use App\Ordering\Application\Order\AdminUseCases\ChangeOrderStatus\ChangeOrderSt
 use App\Ordering\Application\Order\AdminUseCases\Input\ChangeOrderStatusDTO;
 use App\Ordering\Application\Order\AdminUseCases\Input\UpdateOrderItemsDTO;
 use App\Ordering\Application\Order\AdminUseCases\UpdateOrderItems\UpdateOrderItemsHandler;
+use App\Ordering\Domain\Entity\Order;
 use App\Ordering\Domain\Enum\OrderStatus;
+use App\Ordering\Domain\Exception\EmptyOrderException;
 use App\Ordering\Domain\Exception\InvalidOrderStatusTransitionException;
 use App\Ordering\Domain\Exception\OrderItemsNotEditableException;
 use App\Tests\Ordering\Double\FakeCatalogStock;
@@ -127,6 +129,39 @@ final class AdminOrderHandlersTest extends TestCase
         }
 
         self::assertSame(3, $this->stock->stock[1]);
+    }
+
+    public function testReplacingTheOnlyLineWithAnotherProductMovesStock(): void
+    {
+        $order = OrderFixture::order([OrderFixture::line(1, 1000, 2, 1500)]);
+        (new \ReflectionProperty(Order::class, 'id'))->setValue($order, 1);
+        $this->orders->orders = [1 => $order];
+
+        $this->updateItems([1 => 0], addProductId: 3, addQuantity: 2);
+
+        $updated = $this->orders->orders[1];
+        self::assertSame([3 => 2], $updated->reservedQuantities());
+        self::assertSame(450, $updated->getItems()[0]->getUnitPrice()->getMinorUnits());
+        self::assertSame(5, $this->stock->stock[1]);
+        self::assertSame(2, $this->stock->stock[3]);
+        self::assertSame(1, $this->transaction->committed);
+    }
+
+    public function testRemovingTheOnlyLineWithoutAReplacementIsRejected(): void
+    {
+        $order = OrderFixture::order([OrderFixture::line(1, 1000, 2, 1500)]);
+        (new \ReflectionProperty(Order::class, 'id'))->setValue($order, 1);
+        $this->orders->orders = [1 => $order];
+
+        try {
+            $this->updateItems([1 => 0]);
+            self::fail('An order cannot be emptied.');
+        } catch (EmptyOrderException) {
+        }
+
+        self::assertSame(2, $this->orders->orders[1]->quantityOf(1));
+        self::assertSame(3, $this->stock->stock[1]);
+        self::assertSame(1, $this->transaction->rolledBack);
     }
 
     private function changeStatus(OrderStatus $status): void

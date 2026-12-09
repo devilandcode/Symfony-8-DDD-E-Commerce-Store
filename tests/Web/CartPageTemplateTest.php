@@ -129,6 +129,31 @@ final class CartPageTemplateTest extends KernelTestCase
         self::assertStringContainsString('170.00 BYN', $summary);
     }
 
+    public function testAnInactiveLineCanOnlyBeRemoved(): void
+    {
+        $html = $this->renderCart(new CartDTO(
+            [new CartItemDTO(
+                productId: 10,
+                title: 'Weekend',
+                brandTitle: 'Burberry',
+                image: null,
+                quantity: 2,
+                unitPriceMinorUnits: 10000,
+                unitOldPriceMinorUnits: null,
+                currencyCode: 'BYN',
+                availableUnits: 5,
+                isActive: false,
+            )],
+            [],
+        ));
+
+        self::assertStringContainsString('This product is no longer available.', $html);
+        self::assertStringContainsString('data-product-id="10"', $html);
+        self::assertStringNotContainsString('_js-b-plus', $html);
+        self::assertStringNotContainsString('_js-b-minus', $html);
+        self::assertStringContainsString('_js-b-remove', $html);
+    }
+
     private function renderCart(CartDTO $cart, ?CartPromoQuoteDTO $promo = null): string
     {
         self::bootKernel();

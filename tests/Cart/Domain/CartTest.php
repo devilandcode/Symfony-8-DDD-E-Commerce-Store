@@ -17,7 +17,7 @@ final class CartTest extends TestCase
     public function testNewCartIsEmptyAndKeepsItsOwner(): void
     {
         $owner = CartOwner::user(5);
-        $cart = Cart::create($owner, new \DateTime());
+        $cart = Cart::create($owner, new \DateTimeImmutable());
 
         self::assertTrue($cart->isEmpty());
         self::assertSame(0, $cart->getTotalQuantity());
@@ -29,8 +29,8 @@ final class CartTest extends TestCase
     {
         $cart = $this->guestCart();
 
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTime());
-        $cart->addProduct(11, Quantity::of(1), StockLimit::ofUnits(50), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTimeImmutable());
+        $cart->addProduct(11, Quantity::of(1), StockLimit::ofUnits(50), new \DateTimeImmutable());
 
         self::assertSame(3, $cart->getTotalQuantity());
         self::assertCount(2, $cart->getItems());
@@ -43,8 +43,8 @@ final class CartTest extends TestCase
     {
         $cart = $this->guestCart();
 
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTime());
-        $cart->addProduct(10, Quantity::of(3), StockLimit::ofUnits(50), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTimeImmutable());
+        $cart->addProduct(10, Quantity::of(3), StockLimit::ofUnits(50), new \DateTimeImmutable());
 
         self::assertSame(5, $cart->getTotalQuantity());
         self::assertCount(1, $cart->getItems());
@@ -54,18 +54,18 @@ final class CartTest extends TestCase
     public function testQuantityCannotExceedAvailableStock(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(3), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(3), new \DateTimeImmutable());
 
         $this->expectException(InvalidCartQuantityException::class);
 
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(3), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(3), new \DateTimeImmutable());
     }
 
     public function testQuantityIsLimitedOnlyByStockNotByAFixedCap(): void
     {
         $cart = $this->guestCart();
 
-        $cart->addProduct(10, Quantity::of(150), StockLimit::ofUnits(150), new \DateTime());
+        $cart->addProduct(10, Quantity::of(150), StockLimit::ofUnits(150), new \DateTimeImmutable());
 
         self::assertSame(150, $cart->getItems()[0]->getQuantity()->getValue());
     }
@@ -73,21 +73,21 @@ final class CartTest extends TestCase
     public function testChangeQuantitySetsTheExactQuantity(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTimeImmutable());
 
-        $cart->changeQuantity(10, Quantity::of(5), StockLimit::ofUnits(50), new \DateTime());
+        $cart->changeQuantity(10, Quantity::of(5), StockLimit::ofUnits(50), new \DateTimeImmutable());
         self::assertSame(5, $cart->getItems()[0]->getQuantity()->getValue());
 
-        $cart->changeQuantity(10, Quantity::of(1), StockLimit::ofUnits(50), new \DateTime());
+        $cart->changeQuantity(10, Quantity::of(1), StockLimit::ofUnits(50), new \DateTimeImmutable());
         self::assertSame(1, $cart->getItems()[0]->getQuantity()->getValue());
     }
 
     public function testChangeQuantityAllowsExactlyTheStockBalance(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(1), StockLimit::ofUnits(4), new \DateTime());
+        $cart->addProduct(10, Quantity::of(1), StockLimit::ofUnits(4), new \DateTimeImmutable());
 
-        $cart->changeQuantity(10, Quantity::of(4), StockLimit::ofUnits(4), new \DateTime());
+        $cart->changeQuantity(10, Quantity::of(4), StockLimit::ofUnits(4), new \DateTimeImmutable());
 
         self::assertSame(4, $cart->getItems()[0]->getQuantity()->getValue());
     }
@@ -95,10 +95,10 @@ final class CartTest extends TestCase
     public function testChangeQuantityCannotExceedStockAndKeepsTheOldQuantity(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(4), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(4), new \DateTimeImmutable());
 
         try {
-            $cart->changeQuantity(10, Quantity::of(5), StockLimit::ofUnits(4), new \DateTime());
+            $cart->changeQuantity(10, Quantity::of(5), StockLimit::ofUnits(4), new \DateTimeImmutable());
             self::fail('Expected quantity rejection.');
         } catch (InvalidCartQuantityException) {
         }
@@ -110,26 +110,26 @@ final class CartTest extends TestCase
     {
         $this->expectException(ProductNotInCartException::class);
 
-        $this->guestCart()->changeQuantity(10, Quantity::of(1), StockLimit::ofUnits(4), new \DateTime());
+        $this->guestCart()->changeQuantity(10, Quantity::of(1), StockLimit::ofUnits(4), new \DateTimeImmutable());
     }
 
     public function testTotalQuantityFollowsChangesAndRemovals(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTime());
-        $cart->addProduct(11, Quantity::of(4), StockLimit::ofUnits(50), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTimeImmutable());
+        $cart->addProduct(11, Quantity::of(4), StockLimit::ofUnits(50), new \DateTimeImmutable());
 
-        $cart->changeQuantity(10, Quantity::of(7), StockLimit::ofUnits(50), new \DateTime());
+        $cart->changeQuantity(10, Quantity::of(7), StockLimit::ofUnits(50), new \DateTimeImmutable());
         self::assertSame(11, $cart->getTotalQuantity());
 
-        $cart->removeProduct(11, new \DateTime());
+        $cart->removeProduct(11, new \DateTimeImmutable());
         self::assertSame(7, $cart->getTotalQuantity());
     }
 
     public function testMutationsTouchUpdatedAt(): void
     {
         $cart = $this->guestCart();
-        $later = new \DateTime('+1 hour');
+        $later = new \DateTimeImmutable('+1 hour');
 
         $cart->addProduct(10, Quantity::of(1), StockLimit::ofUnits(5), $later);
 
@@ -138,11 +138,11 @@ final class CartTest extends TestCase
 
     public function testRejectedChangeDoesNotTouchUpdatedAt(): void
     {
-        $created = new \DateTime('2026-01-01');
+        $created = new \DateTimeImmutable('2026-01-01');
         $cart = Cart::create(CartOwner::guest(hash('sha256', 'guest')), $created);
 
         try {
-            $cart->addProduct(10, Quantity::of(9), StockLimit::ofUnits(5), new \DateTime('2026-02-01'));
+            $cart->addProduct(10, Quantity::of(9), StockLimit::ofUnits(5), new \DateTimeImmutable('2026-02-01'));
             self::fail('Expected quantity rejection.');
         } catch (InvalidCartQuantityException) {
         }
@@ -154,10 +154,10 @@ final class CartTest extends TestCase
     public function testRemoveProductDropsOnlyThatLine(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTime());
-        $cart->addProduct(11, Quantity::of(1), StockLimit::ofUnits(50), new \DateTime());
+        $cart->addProduct(10, Quantity::of(2), StockLimit::ofUnits(50), new \DateTimeImmutable());
+        $cart->addProduct(11, Quantity::of(1), StockLimit::ofUnits(50), new \DateTimeImmutable());
 
-        $cart->removeProduct(10, new \DateTime());
+        $cart->removeProduct(10, new \DateTimeImmutable());
 
         self::assertSame([11], $cart->getProductIds());
         self::assertFalse($cart->containsProduct(10));
@@ -167,16 +167,16 @@ final class CartTest extends TestCase
     {
         $this->expectException(ProductNotInCartException::class);
 
-        $this->guestCart()->removeProduct(10, new \DateTime());
+        $this->guestCart()->removeProduct(10, new \DateTimeImmutable());
     }
 
     public function testRejectedAdditionLeavesCartUnchanged(): void
     {
         $cart = $this->guestCart();
-        $cart->addProduct(10, Quantity::of(1), StockLimit::ofUnits(5), new \DateTime());
+        $cart->addProduct(10, Quantity::of(1), StockLimit::ofUnits(5), new \DateTimeImmutable());
 
         try {
-            $cart->addProduct(10, Quantity::of(10), StockLimit::ofUnits(5), new \DateTime());
+            $cart->addProduct(10, Quantity::of(10), StockLimit::ofUnits(5), new \DateTimeImmutable());
             self::fail('Expected quantity rejection.');
         } catch (InvalidCartQuantityException) {
         }
@@ -186,6 +186,6 @@ final class CartTest extends TestCase
 
     private function guestCart(): Cart
     {
-        return Cart::create(CartOwner::guest(hash('sha256', 'guest')), new \DateTime());
+        return Cart::create(CartOwner::guest(hash('sha256', 'guest')), new \DateTimeImmutable());
     }
 }

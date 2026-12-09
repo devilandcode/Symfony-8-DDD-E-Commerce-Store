@@ -24,6 +24,11 @@ final class InMemoryCartRepository implements CartRepositoryInterface
         return null;
     }
 
+    public function lockByOwner(CartOwner $owner): ?Cart
+    {
+        return $this->findByOwner($owner);
+    }
+
     public function save(Cart $cart): void
     {
         if (!\in_array($cart, $this->carts, true)) {

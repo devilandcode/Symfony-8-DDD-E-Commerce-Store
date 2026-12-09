@@ -8,12 +8,13 @@ use App\Cart\Application\FrontUseCases\Output\CartProductDTO;
 use App\Cart\Application\Interface\CartProductProviderInterface;
 use App\Cart\Domain\Entity\Cart;
 use App\Cart\Domain\Entity\CartItem;
+use App\Catalog\Domain\Entity\Product;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 
 /**
  * Reads Catalog data for the cart page with one scalar query, so no Catalog entities cross the boundary.
- * The product is reached through the read-only CartItem::$product association (see the CartItem docblock),
- * joined in the same query, so the stock balance (`max` in the UI) never costs an extra query per line.
+ * The product is joined by id. Inactive products stay in the result so the page can show lines that block checkout.
  */
 final readonly class CatalogCartProductProvider implements CartProductProviderInterface
 {
@@ -21,7 +22,7 @@ final readonly class CatalogCartProductProvider implements CartProductProviderIn
     {
     }
 
-    public function findActiveInCart(Cart $cart): array
+    public function findInCart(Cart $cart): array
     {
         if (null === $cart->getId()) {
             return [];
@@ -37,12 +38,12 @@ final readonly class CatalogCartProductProvider implements CartProductProviderIn
                 'product.price.currencyCode AS currencyCode',
                 'product.oldPrice.minorUnits AS oldPriceMinorUnits',
                 'product.balance.units AS availableUnits',
+                'product.isActive AS isActive',
             )
             ->from(CartItem::class, 'item')
-            ->join('item.product', 'product')
-            ->join('product.brand', 'brand')
+            ->innerJoin(Product::class, 'product', Join::WITH, 'product.id = item.productId')
+            ->innerJoin('product.brand', 'brand')
             ->where('item.cart = :cart')
-            ->andWhere('product.isActive = true')
             ->setParameter('cart', $cart)
             ->getQuery()
             ->getArrayResult();
@@ -59,6 +60,7 @@ final readonly class CatalogCartProductProvider implements CartProductProviderIn
                 oldPriceMinorUnits: null === $row['oldPriceMinorUnits'] ? null : (int) $row['oldPriceMinorUnits'],
                 currencyCode: (string) $row['currencyCode'],
                 availableUnits: (int) $row['availableUnits'],
+                isActive: (bool) $row['isActive'],
             );
         }
 

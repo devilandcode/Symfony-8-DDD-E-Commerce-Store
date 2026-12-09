@@ -33,13 +33,13 @@ class Cart
     #[ORM\OneToMany(mappedBy: 'cart', targetEntity: CartItem::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $items;
 
-    #[ORM\Column(name: 'created_at', type: 'datetime', nullable: false)]
-    private \DateTime $createdAt;
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable', nullable: false)]
+    private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(name: 'updated_at', type: 'datetime', nullable: false)]
-    private \DateTime $updatedAt;
+    #[ORM\Column(name: 'updated_at', type: 'datetime_immutable', nullable: false)]
+    private \DateTimeImmutable $updatedAt;
 
-    private function __construct(CartOwner $owner, \DateTime $now)
+    private function __construct(CartOwner $owner, \DateTimeImmutable $now)
     {
         $this->userId = $owner->getUserId();
         $this->guestToken = $owner->getGuestToken();
@@ -48,13 +48,13 @@ class Cart
         $this->updatedAt = $now;
     }
 
-    public static function create(CartOwner $owner, \DateTime $now): self
+    public static function create(CartOwner $owner, \DateTimeImmutable $now): self
     {
         return new self($owner, $now);
     }
 
     /** Adds a product, or increases its quantity when it is already in the cart. The line enforces the stock rule. */
-    public function addProduct(int $productId, Quantity $quantity, StockLimit $stock, \DateTime $now): void
+    public function addProduct(int $productId, Quantity $quantity, StockLimit $stock, \DateTimeImmutable $now): void
     {
         $item = $this->findItem($productId);
 
@@ -68,7 +68,7 @@ class Cart
     }
 
     /** Sets the exact quantity of a product that is already in the cart. Use removeProduct() to drop a line. */
-    public function changeQuantity(int $productId, Quantity $quantity, StockLimit $stock, \DateTime $now): void
+    public function changeQuantity(int $productId, Quantity $quantity, StockLimit $stock, \DateTimeImmutable $now): void
     {
         $item = $this->findItem($productId) ?? throw ProductNotInCartException::withProductId($productId);
 
@@ -76,7 +76,7 @@ class Cart
         $this->updatedAt = $now;
     }
 
-    public function removeProduct(int $productId, \DateTime $now): void
+    public function removeProduct(int $productId, \DateTimeImmutable $now): void
     {
         $item = $this->findItem($productId) ?? throw ProductNotInCartException::withProductId($productId);
 
@@ -85,7 +85,7 @@ class Cart
     }
 
     /** Empties the cart, e.g. once its contents became an order. */
-    public function clear(\DateTime $now): void
+    public function clear(\DateTimeImmutable $now): void
     {
         $this->items->clear();
         $this->updatedAt = $now;
@@ -137,12 +137,12 @@ class Cart
         return $this->id;
     }
 
-    public function getCreatedAt(): \DateTime
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): \DateTime
+    public function getUpdatedAt(): \DateTimeImmutable
     {
         return $this->updatedAt;
     }

@@ -7,7 +7,7 @@ namespace App\Cart\Application\FrontUseCases\Output;
 final readonly class CartSummaryDTO
 {
     /**
-     * @param int       $totalQuantity sum of the quantities of all cart lines (units, not number of lines)
+     * @param int       
      * @param list<int> $productIds
      */
     public function __construct(

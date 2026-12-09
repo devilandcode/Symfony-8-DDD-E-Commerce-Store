@@ -83,7 +83,25 @@ final class GetCartHandlerTest extends TestCase
         self::assertSame([100, 200], array_map(static fn ($total): int => $total->totalMinorUnits, $totals));
     }
 
-    public function testProductsThatAreNoLongerActiveAreSkipped(): void
+    public function testInactiveProductsStayListedAndAreLeftOutOfTheTotal(): void
+    {
+        $this->addToCart([10 => 1, 11 => 1]);
+        $products = new FakeCartProductProvider([
+            10 => new CartProductDTO(10, 'Perfume', 'Burberry', null, 10000, null, 'BYN', 5, false),
+            11 => new CartProductDTO(11, 'Cream', 'Dior', null, 550, null, 'BYN', 5),
+        ]);
+
+        $cart = $this->handler($products)();
+
+        self::assertCount(2, $cart->items);
+        self::assertFalse($cart->items[0]->isActive);
+        self::assertFalse($cart->items[0]->canIncreaseQuantity());
+        self::assertTrue($cart->items[1]->isActive);
+        self::assertCount(1, $cart->totals);
+        self::assertSame(550, $cart->totals[0]->totalMinorUnits);
+    }
+
+    public function testAProductMissingFromTheCatalogIsOmitted(): void
     {
         $this->addToCart([10 => 1, 11 => 1]);
         $products = new FakeCartProductProvider([
@@ -110,7 +128,7 @@ final class GetCartHandlerTest extends TestCase
     /** @param array<int, int> $quantitiesByProductId */
     private function addToCart(array $quantitiesByProductId): void
     {
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         $cart = Cart::create($this->owner, $now);
         foreach ($quantitiesByProductId as $productId => $quantity) {
             $cart->addProduct($productId, Quantity::of($quantity), StockLimit::ofUnits(50), $now);

@@ -9,11 +9,11 @@ use App\Cart\Application\FrontUseCases\Output\PurchasableProductDTO;
 use App\Cart\Application\Interface\CartProductProviderInterface;
 use App\Cart\Application\Interface\PurchasableProductProviderInterface;
 use App\Cart\Domain\Repository\CartRepositoryInterface;
-use App\Shared\Application\FlusherInterface;
-use App\Tests\Cart\Double\CountingFlusher;
+use App\Shared\Application\TransactionInterface;
 use App\Tests\Cart\Double\FakeCartProductProvider;
 use App\Tests\Cart\Double\FakeProductProvider;
 use App\Tests\Cart\Double\InMemoryCartRepository;
+use App\Tests\Ordering\Double\ImmediateTransaction;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -33,7 +33,7 @@ final class CartItemEndpointsTest extends WebTestCase
 
         $this->carts = new InMemoryCartRepository();
         $container->set(CartRepositoryInterface::class, $this->carts);
-        $container->set(FlusherInterface::class, new CountingFlusher());
+        $container->set(TransactionInterface::class, new ImmediateTransaction());
         $container->set(PurchasableProductProviderInterface::class, new FakeProductProvider([
             1 => new PurchasableProductDTO(1, true, 150),
             2 => new PurchasableProductDTO(2, true, 3),

@@ -17,7 +17,7 @@ final class FakeCartProductProvider implements CartProductProviderInterface
     {
     }
 
-    public function findActiveInCart(Cart $cart): array
+    public function findInCart(Cart $cart): array
     {
         ++$this->calls;
 

@@ -11,10 +11,6 @@ use App\Ordering\Domain\ValueObject\CustomerContact;
 use App\Setting\Application\FrontUseCases\ListContactSettings\ListContactSettingsHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 
-/**
- * Publishes the two order notifications on the application bus. Recipient addresses come from the contact
- * already stored on the order and from the contacts settings section; this adapter does not interpret HTTP input.
- */
 final readonly class MessengerOrderPlacedNotifier implements OrderPlacedNotifierInterface
 {
     public function __construct(

@@ -7,11 +7,9 @@ namespace App\Tests\Cart\Application;
 use App\Cart\Application\FrontUseCases\AddToCart\AddToCartHandler;
 use App\Cart\Application\FrontUseCases\Exception\ProductNotFoundException;
 use App\Cart\Application\FrontUseCases\Exception\ProductNotPurchasableException;
-use App\Cart\Application\FrontUseCases\GetCart\GetCartHandler;
 use App\Cart\Application\FrontUseCases\Input\AddToCartDTO;
 use App\Cart\Application\FrontUseCases\Input\RemoveFromCartDTO;
 use App\Cart\Application\FrontUseCases\Input\UpdateCartItemQuantityDTO;
-use App\Cart\Application\FrontUseCases\Output\CartProductDTO;
 use App\Cart\Application\FrontUseCases\Output\PurchasableProductDTO;
 use App\Cart\Application\FrontUseCases\RemoveFromCart\RemoveFromCartHandler;
 use App\Cart\Application\FrontUseCases\UpdateCartItemQuantity\UpdateCartItemQuantityHandler;
@@ -20,18 +18,17 @@ use App\Cart\Domain\Exception\ProductNotInCartException;
 use App\Cart\Domain\ValueObject\CartOwner;
 use App\Cart\Domain\ValueObject\Quantity;
 use App\Cart\Domain\ValueObject\StockLimit;
-use App\Tests\Cart\Double\CountingFlusher;
-use App\Tests\Cart\Double\FakeCartProductProvider;
 use App\Tests\Cart\Double\FakeOwnerProvider;
 use App\Tests\Cart\Double\FakeProductProvider;
 use App\Tests\Cart\Double\InMemoryCartRepository;
+use App\Tests\Ordering\Double\ImmediateTransaction;
 use PHPUnit\Framework\TestCase;
 
 final class UpdateAndRemoveCartItemHandlerTest extends TestCase
 {
     private InMemoryCartRepository $carts;
     private FakeOwnerProvider $owners;
-    private CountingFlusher $flusher;
+    private ImmediateTransaction $transaction;
     private AddToCartHandler $add;
     private UpdateCartItemQuantityHandler $update;
     private RemoveFromCartHandler $remove;
@@ -45,31 +42,24 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
             2 => new PurchasableProductDTO(2, true, 3),
             3 => new PurchasableProductDTO(3, false, 10),
         ]);
-        $display = new FakeCartProductProvider([
-            1 => new CartProductDTO(1, 'Perfume', 'Burberry', null, 1000, 2000, 'BYN', 10),
-            2 => new CartProductDTO(2, 'Cream', 'Dior', null, 500, null, 'BYN', 3),
-        ]);
-        $this->flusher = new CountingFlusher();
-        $getCart = new GetCartHandler($this->carts, $this->owners, $display);
+        $this->transaction = new ImmediateTransaction();
 
-        $this->add = new AddToCartHandler($this->carts, $this->owners, $purchasable, $this->flusher);
-        $this->update = new UpdateCartItemQuantityHandler($this->carts, $this->owners, $purchasable, $getCart, $this->flusher);
-        $this->remove = new RemoveFromCartHandler($this->carts, $this->owners, $getCart, $this->flusher);
+        $this->add = new AddToCartHandler($this->carts, $this->owners, $purchasable, $this->transaction);
+        $this->update = new UpdateCartItemQuantityHandler($this->carts, $this->owners, $purchasable, $this->transaction);
+        $this->remove = new RemoveFromCartHandler($this->carts, $this->owners, $this->transaction);
 
         ($this->add)(new AddToCartDTO(1, 2));
         ($this->add)(new AddToCartDTO(2, 1));
-        $this->flusher->commits = 0;
+        $this->transaction->committed = 0;
     }
 
-    public function testUpdateSetsQuantityAndReturnsTheRefreshedCart(): void
+    public function testUpdateSetsTheQuantity(): void
     {
-        $result = ($this->update)(new UpdateCartItemQuantityDTO(1, 7));
+        $summary = ($this->update)(new UpdateCartItemQuantityDTO(1, 7));
 
-        self::assertSame(8, $result->summary->totalQuantity);
-        self::assertSame(7, $result->cart->items[0]->quantity);
-        self::assertSame(7000, $result->cart->items[0]->totalMinorUnits());
-        self::assertSame(7000 + 500, $result->cart->totals[0]->totalMinorUnits);
-        self::assertSame(1, $this->flusher->commits);
+        self::assertSame(8, $summary->totalQuantity);
+        self::assertSame(7, $this->carts->all()[0]->getItems()[0]->getQuantity()->getValue());
+        self::assertSame(1, $this->transaction->committed);
     }
 
     public function testQuantityUpToTheStockBalanceIsAcceptedAndAboveIsRejected(): void
@@ -89,7 +79,7 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
         } catch (InvalidCartQuantityException) {
         }
 
-        self::assertSame(0, $this->flusher->commits);
+        self::assertSame(0, $this->transaction->committed);
         self::assertSame(1, $this->carts->all()[0]->getItems()[1]->getQuantity()->getValue());
     }
 
@@ -111,8 +101,8 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
 
     public function testUpdateOfAProductRemovedFromCatalogOrDeactivatedIsRejected(): void
     {
-        $this->carts->all()[0]->addProduct(3, Quantity::of(1), StockLimit::ofUnits(10), new \DateTime());
-        $this->carts->all()[0]->addProduct(4, Quantity::of(1), StockLimit::ofUnits(10), new \DateTime());
+        $this->carts->all()[0]->addProduct(3, Quantity::of(1), StockLimit::ofUnits(10), new \DateTimeImmutable());
+        $this->carts->all()[0]->addProduct(4, Quantity::of(1), StockLimit::ofUnits(10), new \DateTimeImmutable());
 
         foreach ([[3, ProductNotPurchasableException::class], [4, ProductNotFoundException::class]] as [$productId, $exception]) {
             try {
@@ -124,23 +114,23 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
         }
     }
 
-    public function testRemoveDropsTheLineAndReturnsTheRefreshedCart(): void
+    public function testRemoveDropsTheLine(): void
     {
-        $result = ($this->remove)(new RemoveFromCartDTO(1));
+        $summary = ($this->remove)(new RemoveFromCartDTO(1));
 
-        self::assertSame(1, $result->summary->totalQuantity);
-        self::assertCount(1, $result->cart->items);
-        self::assertSame(2, $result->cart->items[0]->productId);
-        self::assertSame(1, $this->flusher->commits);
+        self::assertSame(1, $summary->totalQuantity);
+        self::assertCount(1, $this->carts->all()[0]->getItems());
+        self::assertSame(2, $this->carts->all()[0]->getItems()[0]->getProductId());
+        self::assertSame(1, $this->transaction->committed);
     }
 
     public function testRemovingTheLastProductEmptiesTheCart(): void
     {
         ($this->remove)(new RemoveFromCartDTO(1));
-        $result = ($this->remove)(new RemoveFromCartDTO(2));
+        $summary = ($this->remove)(new RemoveFromCartDTO(2));
 
-        self::assertSame(0, $result->summary->totalQuantity);
-        self::assertTrue($result->cart->isEmpty());
+        self::assertSame(0, $summary->totalQuantity);
+        self::assertTrue($this->carts->all()[0]->isEmpty());
     }
 
     public function testRemoveOfAProductNotInTheCartIsRejected(): void
@@ -151,7 +141,7 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
         } catch (ProductNotInCartException) {
         }
 
-        self::assertSame(0, $this->flusher->commits);
+        self::assertSame(0, $this->transaction->committed);
     }
 
     public function testRemoveWithoutOwnerIsRejected(): void

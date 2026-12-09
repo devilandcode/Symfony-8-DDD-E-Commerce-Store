@@ -29,13 +29,13 @@ final readonly class GetCartHandler
             return CartDTO::empty();
         }
 
-        $products = $this->productProvider->findActiveInCart($cart);
+        $products = $this->productProvider->findInCart($cart);
 
         $items = [];
         foreach ($cart->getItems() as $cartItem) {
             $product = $products[$cartItem->getProductId()] ?? null;
             if (null === $product) {
-                // The product was deactivated or removed from the catalog after it was added to the cart.
+                // The product was removed from the catalog after it was added to the cart.
                 continue;
             }
 
@@ -49,6 +49,7 @@ final readonly class GetCartHandler
                 unitOldPriceMinorUnits: $product->oldPriceMinorUnits,
                 currencyCode: $product->currencyCode,
                 availableUnits: $product->availableUnits,
+                isActive: $product->isActive,
             );
         }
 
@@ -65,6 +66,10 @@ final readonly class GetCartHandler
         /** @var array<string, array{products: int, total: int}> $sums */
         $sums = [];
         foreach ($items as $item) {
+            if (!$item->isActive) {
+                continue;
+            }
+
             $sums[$item->currencyCode] ??= ['products' => 0, 'total' => 0];
             $sums[$item->currencyCode]['products'] += $item->oldTotalMinorUnits() ?? $item->totalMinorUnits();
             $sums[$item->currencyCode]['total'] += $item->totalMinorUnits();
