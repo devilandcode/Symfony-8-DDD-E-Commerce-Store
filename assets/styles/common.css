@@ -106,6 +106,9 @@
 .mobile-btn__link.fav svg path.inset {
 	fill: transparent;
 }
+.mobile-btn__link.fav._active svg path.inset {
+	fill: #f25656;
+}
 .mobile-btn__link.fav .count {
 	display: none;
 }

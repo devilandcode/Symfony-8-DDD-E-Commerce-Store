@@ -70,6 +70,15 @@ services:
     App\Cart\Application\Interface\CartProductProviderInterface:
         alias: App\Cart\Infrastructure\Catalog\CatalogCartProductProvider
 
+    App\Favorite\Domain\Repository\FavoriteRepositoryInterface:
+        alias: App\Favorite\Infrastructure\Persistence\Doctrine\FavoriteRepository
+
+    App\Favorite\Application\Interface\FavoriteOwnerProviderInterface:
+        alias: App\Favorite\Infrastructure\Session\SessionFavoriteOwnerProvider
+
+    App\Favorite\Application\Interface\FavoritableProductProviderInterface:
+        alias: App\Favorite\Infrastructure\Catalog\CatalogFavoritableProductProvider
+
     App\Shared\Application\TransactionInterface:
         alias: App\Shared\Infrastructure\Persistence\DoctrineTransaction
 
@@ -106,6 +115,15 @@ services:
             }
 
     App\Web\Infrastructure\Http\EventListener\CartExceptionEventListener:
+        tags:
+            - {
+                name: kernel.event_listener,
+                event: kernel.exception,
+                priority: 10,
+                method: onKernelException
+            }
+
+    App\Web\Infrastructure\Http\EventListener\FavoriteExceptionEventListener:
         tags:
             - {
                 name: kernel.event_listener,

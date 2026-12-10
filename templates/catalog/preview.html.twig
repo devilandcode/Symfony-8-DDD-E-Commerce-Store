@@ -22,8 +22,9 @@
                 </a>
             </div>
             <div class="item">
-                <label class="pointer block" title="В избранное">
-                    <input type="checkbox" class="selector hidden" checked>
+                {% set inFavorites = favorite_summary().contains(product.id) %}
+                <label class="pointer block _js-favorite" title="В избранное" data-product-id="{{ product.id }}">
+                    <input type="checkbox" class="selector hidden"{% if inFavorites %} checked{% endif %}>
                     <div class="custom">
                         <div class="icon fav">
                             <svg width="26px" height="26px" viewBox="0 -28 512.00002 512" xmlns="http://www.w3.org/2000/svg">

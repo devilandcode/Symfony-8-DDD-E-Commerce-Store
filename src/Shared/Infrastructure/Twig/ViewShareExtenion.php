@@ -6,6 +6,8 @@ namespace App\Shared\Infrastructure\Twig;
 
 use App\Cart\Application\FrontUseCases\GetCartSummary\GetCartSummaryHandler;
 use App\Cart\Application\FrontUseCases\Output\CartSummaryDTO;
+use App\Favorite\Application\FrontUseCases\GetFavoriteSummary\GetFavoriteSummaryHandler;
+use App\Favorite\Application\FrontUseCases\Output\FavoriteSummaryDTO;
 use App\Catalog\Application\Category\FrontUseCases\ListCategory\ListActiveRootCategoryHandler;
 use App\Content\Application\SiteMenu\FrontUseCases\ListActiveRootMenus\ListActiveRootMenusHandler;
 use App\Content\Domain\Entity\SiteMenu;
@@ -27,6 +29,8 @@ class ViewShareExtenion extends AbstractExtension
 
     private ?CartSummaryDTO $cartSummary = null;
 
+    private ?FavoriteSummaryDTO $favoriteSummary = null;
+
     public function __construct(
         private ListActiveRootMenusHandler $listActiveRootMenus,
         private ListContactSettingsHandler $listContactSettings,
@@ -34,6 +38,7 @@ class ViewShareExtenion extends AbstractExtension
         private ListActiveRootCategoryHandler $listActiveRootCategories,
         private readonly ImageVariantProcessor $imageVariantProcessor,
         private readonly GetCartSummaryHandler $getCartSummary,
+        private readonly GetFavoriteSummaryHandler $getFavoriteSummary,
     ){}
 
     public function getFunctions(): array
@@ -67,6 +72,8 @@ class ViewShareExtenion extends AbstractExtension
             }),
 
             new TwigFunction('cart_summary', fn (): CartSummaryDTO => $this->cartSummary ??= ($this->getCartSummary)()),
+
+            new TwigFunction('favorite_summary', fn (): FavoriteSummaryDTO => $this->favoriteSummary ??= ($this->getFavoriteSummary)()),
 
             new TwigFunction('image_variant', $this->createVariant(...)),
         ];

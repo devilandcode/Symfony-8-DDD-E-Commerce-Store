@@ -6,6 +6,7 @@
     {% set product = productPage.product %}
     {% set category = product.category %}
     {% set inCart = cart_summary().contains(product.id) %}
+    {% set inFavorites = favorite_summary().contains(product.id) %}
     {% set discountPercent = product.discountPercent %}
     {% set breadcrumbAncestors = [{title: 'Catalog', url: path('catalog')}] %}
     {% if category.parentSlug is not null %}
@@ -205,8 +206,8 @@
                                             {% endif %}
                                         </div>
                                         <div class="col-fav-btn col">
-                                            <label class="pointer fav-btn" title="В избранное">
-                                                <input type="checkbox" class="selector hidden">
+                                            <label class="pointer fav-btn _js-favorite" title="В избранное" data-product-id="{{ product.id }}">
+                                                <input type="checkbox" class="selector hidden"{% if inFavorites %} checked{% endif %}>
                                                 <div class="custom">
                                                     <div class="button block">
                                                         <div class="icon fav">
