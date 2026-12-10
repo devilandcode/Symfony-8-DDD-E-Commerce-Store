@@ -1,0 +1,78 @@
+{% extends 'layouts/main.html.twig' %}
+
+{% block content %}
+    {% set favoritesRoute = app.request.attributes.get('_route') %}
+    {% set favoritesRouteParameters = app.request.attributes.get('_route_params')|default({}) %}
+
+    <section class="s-line s-breadcrumbs">
+        <div class="container md-pt-20 md-pb-20 pt-5">
+            <div class="w-breadcrumbs-mobile-scroll-shadow">
+                {% include 'general/breadcrumbs.html.twig' with {
+                    page: favorites,
+                    ancestors: []
+                } only %}
+            </div>
+        </div>
+    </section>
+
+    <section class="s-line">
+        <div class="container pb-60">
+            <div class="row sm-md-gutters sm-gutters align-items-center xl-mb-10 mb-10">
+                <div class="col-12">
+                    <h1 class="pagetitle _h3 upper fontCor semibold color-dblue">{{ favorites.h1 ?? favorites.title }}</h1>
+                </div>
+            </div>
+
+            <div class="row row-catalog-list _js-catalog-list-view _js-short-view xl-lg-gutters md-md-gutters sm-gutters">
+                {% for product in favorites.productPage.products %}
+                    <div class="col-xl-4 col-md-4 col-xs-6 col-12 col xl-mb-30 md-mb-20 mb-10">
+                        <div class="w-catalog-list-item-frame">
+                            {% include 'catalog/preview.html.twig' with {product: product} only %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="col-12">
+                        <p>You have no favorite products.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if favorites.productPage.totalPages > 1 %}
+                {% set firstPage = max(1, favorites.productPage.currentPage - 2) %}
+                {% set lastPage = min(favorites.productPage.totalPages, favorites.productPage.currentPage + 2) %}
+                <div class="w-pagination mt-30" aria-label="Pages of favorites">
+                    <div class="row sm-gutters">
+                        {% if favorites.productPage.currentPage > 1 %}
+                            {% set previousParameters = app.request.query.all|merge({'page': favorites.productPage.currentPage - 1}) %}
+                            <div class="col-sm-auto col">
+                                <a href="{{ path(favoritesRoute, favoritesRouteParameters|merge(previousParameters)) }}" class="link w-arrow prev">
+                                    <div class="_arrow _prev"></div>
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {% for pageNumber in firstPage..lastPage %}
+                            {% set pageParameters = app.request.query.all|merge({'page': pageNumber}) %}
+                            <div class="col-sm-auto col">
+                                <a
+                                    class="link{% if pageNumber == favorites.productPage.currentPage %} _active{% endif %}"
+                                    href="{{ path(favoritesRoute, favoritesRouteParameters|merge(pageParameters)) }}"
+                                    {% if pageNumber == favorites.productPage.currentPage %}aria-current="page"{% endif %}
+                                >{{ pageNumber }}</a>
+                            </div>
+                        {% endfor %}
+
+                        {% if favorites.productPage.currentPage < favorites.productPage.totalPages %}
+                            {% set nextParameters = app.request.query.all|merge({'page': favorites.productPage.currentPage + 1}) %}
+                            <div class="col-sm-auto col">
+                                <a href="{{ path(favoritesRoute, favoritesRouteParameters|merge(nextParameters)) }}" class="link w-arrow next">
+                                    <div class="_arrow _next"></div>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

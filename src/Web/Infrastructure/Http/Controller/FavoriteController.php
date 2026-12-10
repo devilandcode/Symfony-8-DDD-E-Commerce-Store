@@ -6,10 +6,14 @@ namespace App\Web\Infrastructure\Http\Controller;
 
 use App\Favorite\Application\FrontUseCases\AddToFavorites\AddToFavoritesHandler;
 use App\Favorite\Application\FrontUseCases\RemoveFromFavorites\RemoveFromFavoritesHandler;
+use App\Web\Application\FavoritePage\Handler\GetFavoritePageHandler;
+use App\Web\Infrastructure\Http\Request\FavoritePageQueryParameters;
 use App\Web\Infrastructure\Http\Request\FavoriteProductParameters;
 use App\Web\Infrastructure\Http\Request\MapFavoriteProductPayload;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
@@ -21,7 +25,21 @@ final class FavoriteController extends AbstractController
     public function __construct(
         private readonly AddToFavoritesHandler $addToFavorites,
         private readonly RemoveFromFavoritesHandler $removeFromFavorites,
+        private readonly GetFavoritePageHandler $getFavoritePage,
     ) {
+    }
+
+    #[Route('/favorites', name: 'favorite.index', methods: ['GET'])]
+    public function index(
+        #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)]
+        FavoritePageQueryParameters $query = new FavoritePageQueryParameters(),
+    ): Response {
+        $favorites = ($this->getFavoritePage)($query->toPageNumber());
+
+        return $this->render('favorites.html.twig', [
+            'favorites' => $favorites,
+            'page' => $favorites,
+        ]);
     }
 
     #[Route('/favorite/add', name: 'favorite.add', methods: ['POST'])]

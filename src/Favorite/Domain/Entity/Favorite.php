@@ -27,8 +27,13 @@ class Favorite
     #[ORM\Column(name: 'guest_token', type: 'string', length: 64, nullable: true)]
     private ?string $guestToken;
 
-    /** @var Collection<int, FavoriteItem> */
+    /**
+     * Saved products in insertion order: the oldest item is first, the most recently added is last.
+     *
+     * @var Collection<int, FavoriteItem>
+     */
     #[ORM\OneToMany(mappedBy: 'favorite', targetEntity: FavoriteItem::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $items;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable', nullable: false)]
