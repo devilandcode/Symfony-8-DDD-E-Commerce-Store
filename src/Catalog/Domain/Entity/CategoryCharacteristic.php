@@ -7,11 +7,9 @@ namespace App\Catalog\Domain\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(
-    name: 'category_characteristic',
-    uniqueConstraints: [new ORM\UniqueConstraint(name: 'uniq_category_characteristic', columns: ['category_id', 'characteristic_id'])],
-    indexes: [new ORM\Index(name: 'idx_category_characteristic_characteristic', columns: ['characteristic_id'])],
-)]
+#[ORM\Table(name: 'category_characteristic')]
+#[ORM\UniqueConstraint(name: 'uniq_category_characteristic', columns: ['category_id', 'characteristic_id'])]
+#[ORM\Index(name: 'idx_category_characteristic_characteristic', columns: ['characteristic_id'])]
 class CategoryCharacteristic
 {
     #[ORM\Id]

@@ -7,6 +7,7 @@ namespace App\Tests\Web;
 use App\Web\Application\CatalogPage\Output\CatalogBrandView;
 use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
 use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogPriceBounds;
 use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use App\Web\Application\CatalogPage\Output\CatalogProductView;
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
@@ -75,7 +76,7 @@ final class CatalogPageTemplateTest extends KernelTestCase
     public function testItPreservesCategoryFiltersInPaginationLinks(): void
     {
         self::bootKernel();
-        $request = Request::create('/catalog/skin/face?brands%5B%5D=9&characteristics%5B11%5D%5B%5D=Spray&page=2');
+        $request = Request::create('/catalog/skin/face?brands%5B%5D=9&characteristics%5B11%5D%5B%5D=Spray&priceMin=1000&priceMax=5000&page=2');
         $request->attributes->set('_route', 'level2');
         $request->attributes->set('_route_params', ['parentSlug' => 'skin', 'slug' => 'face']);
         $requestStack = static::getContainer()->get('request_stack');
@@ -103,7 +104,8 @@ final class CatalogPageTemplateTest extends KernelTestCase
                             pageSize: 5,
                             totalPages: 3,
                         ),
-                        filters: new CatalogPageFilters([], [9], [11 => ['Spray']]),
+                        filters: new CatalogPageFilters([], [9], [11 => ['Spray']], 1000, 5000),
+                        priceBounds: new CatalogPriceBounds(1000, 9000, 'USD', 2, 100),
                     ),
                 ]);
         } finally {
@@ -118,5 +120,9 @@ final class CatalogPageTemplateTest extends KernelTestCase
         self::assertStringContainsString('page=1', $html);
         self::assertStringContainsString('brands%5B', $html);
         self::assertStringContainsString('characteristics%5B11%5D', $html);
+        self::assertStringContainsString('data-bounds-min="1000"', $html);
+        self::assertStringContainsString('name="priceMin"', $html);
+        self::assertStringContainsString('priceMin=1000', $html);
+        self::assertStringContainsString('priceMax=5000', $html);
     }
 }

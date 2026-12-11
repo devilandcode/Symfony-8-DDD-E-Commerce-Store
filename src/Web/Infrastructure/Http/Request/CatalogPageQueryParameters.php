@@ -34,6 +34,14 @@ final class CatalogPageQueryParameters
     #[Assert\Callback([self::class, 'validateCharacteristicIds'])]
     public array $characteristics = [];
 
+    /** Inclusive lower bound in the same minor units stored on the product. */
+    #[Assert\PositiveOrZero]
+    public ?int $priceMin = null;
+
+    /** Inclusive upper bound in the same minor units stored on the product. */
+    #[Assert\PositiveOrZero]
+    public ?int $priceMax = null;
+
     public function toPageNumber(): PageNumber
     {
         return new PageNumber($this->page);
@@ -49,10 +57,18 @@ final class CatalogPageQueryParameters
             }
         }
 
+        $minimumPriceMinor = $this->priceMin;
+        $maximumPriceMinor = $this->priceMax;
+        if (null !== $minimumPriceMinor && null !== $maximumPriceMinor && $minimumPriceMinor > $maximumPriceMinor) {
+            [$minimumPriceMinor, $maximumPriceMinor] = [$maximumPriceMinor, $minimumPriceMinor];
+        }
+
         return new CatalogPageFilters(
             categoryIds: array_values(array_unique(array_map(intval(...), $this->categories))),
             brandIds: array_values(array_unique(array_map(intval(...), $this->brands))),
             characteristicValues: $characteristicValues,
+            minimumPriceMinor: $minimumPriceMinor,
+            maximumPriceMinor: $maximumPriceMinor,
         );
     }
 

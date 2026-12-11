@@ -50,6 +50,7 @@ final class CatalogPageQueryBrandsTest extends KernelTestCase
 
         self::assertSame(['Visible brand'], $this->testBrandTitles($query->findActiveBrands(null)));
         self::assertSame(['Visible brand'], $this->testBrandTitles($query->findActiveBrands('brands-test-visible')));
+        self::assertSame(['Visible brand'], $this->testBrandTitles($query->findActiveBrands('brands-test-active-parent')));
         self::assertSame([], $this->testBrandTitles($query->findActiveBrands('brands-test-inactive')));
     }
 

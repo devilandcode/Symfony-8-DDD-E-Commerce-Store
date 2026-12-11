@@ -423,6 +423,10 @@
 .ul-aside-catalog .li._active .__link {
 	color: #b5b5b5;
 }
+.w-catalog-aside-filters ._range-slider {
+    width: 100%;
+    min-height: 48px;
+}
 .ui-rangeSlider-withArrows .ui-rangeSlider-container {
     margin: 27px 0 0 0;
 }

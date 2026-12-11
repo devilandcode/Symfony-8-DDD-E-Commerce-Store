@@ -26,7 +26,7 @@ final class GetCategoryCatalogPageHandlerTest extends TestCase
 {
     public function testTopLevelCategoryUsesTheSlugAndDropsCategoryIds(): void
     {
-        $filters = new CatalogPageFilters([7], [9], [11 => ['Spray']]);
+        $filters = new CatalogPageFilters([7], [9], [11 => ['Spray']], 1500, 9000);
         $productPage = new CatalogProductPage([], 3, 1, 5, 1);
 
         $categoryRepository = $this->createMock(CategoryRepositoryInterface::class);
@@ -45,7 +45,9 @@ final class GetCategoryCatalogPageHandlerTest extends TestCase
                 'face',
                 self::callback(static fn (CatalogPageFilters $f): bool => [] === $f->categoryIds
                     && [9] === $f->brandIds
-                    && [11 => ['Spray']] === $f->characteristicValues),
+                    && [11 => ['Spray']] === $f->characteristicValues
+                    && 1500 === $f->minimumPriceMinor
+                    && 9000 === $f->maximumPriceMinor),
                 self::callback(static fn (PageNumber $p): bool => 1 === $p->value),
                 5,
             )

@@ -11,7 +11,9 @@ import $ from 'jquery';
 window.$ = window.jQuery = $;
 
 // Import jQuery плагины
+import './js/preserve-jquery-dimensions.js';
 import './js/vendor/jquery-ui-1.8.13.slider.min.js';
+import './js/restore-jquery-dimensions.js';
 import './js/vendor/detectmobilebrowser.js';
 import './js/vendor/jquery.fancybox.min.js';
 import './js/vendor/jQRangeSlider-min.js';

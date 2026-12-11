@@ -7,6 +7,7 @@ namespace App\Web\Application\CatalogPage\Output;
 use App\Web\Application\CatalogPage\Output\CatalogBrandView;
 use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
 use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogPriceBounds;
 use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use App\Catalog\Application\Category\FrontUseCases\Output\ViewCategoryDTO;
 use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
@@ -27,6 +28,7 @@ final readonly class ViewCatalogPageDTO
         public array $characteristics,
         public CatalogProductPage $productPage,
         public CatalogPageFilters $filters,
+        public ?CatalogPriceBounds $priceBounds = null,
     ) {
     }
 }

@@ -14,6 +14,7 @@ use App\Web\Application\CatalogPage\Interface\CatalogPageQueryInterface;
 use App\Web\Application\CatalogPage\Output\CatalogBrandView;
 use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
 use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogPriceBounds;
 use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 use App\Web\Application\CatalogPage\Output\CatalogProductView;
 use App\Web\Infrastructure\Money\PriceFormatter;
@@ -72,11 +73,7 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
             ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)')
             ->distinct();
 
-        if (null !== $categorySlug) {
-            $queryBuilder
-                ->andWhere('category.slug.value = :categorySlug')
-                ->setParameter('categorySlug', $categorySlug);
-        }
+        $this->restrictToCategoryTree($queryBuilder, $categorySlug);
 
         $rows = $queryBuilder
             ->orderBy('brand.pos', \SortDirection::Ascending)
@@ -98,10 +95,12 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
         $queryBuilder = $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
             ->join('product.category', 'category')
-            ->where('category.slug.value = :categorySlug')
-            ->andWhere('category.is_active = true')
+            ->leftJoin('category.parent', 'categoryParent')
+            ->where('category.is_active = true')
             ->andWhere('product.isActive = true')
-            ->setParameter('categorySlug', $categorySlug);
+            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)');
+
+        $this->restrictToCategoryTree($queryBuilder, $categorySlug);
 
         [, $productValueAlias, $characteristicAlias] = $this->joinFilterableCharacteristic($queryBuilder, 'Options');
 
@@ -143,6 +142,33 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
         }
 
         return $views;
+    }
+
+    public function findPriceBounds(?string $categorySlug): ?CatalogPriceBounds
+    {
+        $row = $this->visibleProductQuery($categorySlug)
+            ->select(
+                'MIN(product.price.minorUnits) AS minimumMinorUnits',
+                'MAX(product.price.minorUnits) AS maximumMinorUnits',
+                'MIN(product.price.currencyCode) AS currencyCode',
+            )
+            ->getQuery()
+            ->getSingleResult();
+
+        if (null === $row['minimumMinorUnits'] || null === $row['maximumMinorUnits'] || null === $row['currencyCode']) {
+            return null;
+        }
+
+        $currencyCode = (string) $row['currencyCode'];
+        $fractionDigits = $this->priceFormatter->fractionDigits($currencyCode);
+        $step = max(1, 10 ** $fractionDigits);
+        $minimum = intdiv((int) $row['minimumMinorUnits'], $step) * $step;
+        $maximum = intdiv((int) $row['maximumMinorUnits'] + $step - 1, $step) * $step;
+        if ($maximum <= $minimum) {
+            $maximum = $minimum + $step;
+        }
+
+        return new CatalogPriceBounds($minimum, $maximum, $currencyCode, $fractionDigits, $step);
     }
 
     public function findProducts(
@@ -201,25 +227,8 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
 
     private function buildProductQuery(?string $categorySlug, CatalogPageFilters $filters): QueryBuilder
     {
-        $queryBuilder = $this->entityManager->createQueryBuilder()
-            ->from(Product::class, 'product')
-            ->join('product.brand', 'brand')
-            ->join('product.category', 'category')
-            ->leftJoin('category.parent', 'categoryParent')
-            ->where('product.isActive = true')
-            ->andWhere('category.is_active = true')
-            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)');
-
-        if (null !== $categorySlug) {
-            $categoryIds = $this->categoryIdsWithDescendants($categorySlug);
-            if ([] === $categoryIds) {
-                $queryBuilder->andWhere('category.id = 0');
-            } else {
-                $queryBuilder
-                    ->andWhere('category.id IN (:listingCategoryIds)')
-                    ->setParameter('listingCategoryIds', $categoryIds);
-            }
-        }
+        $queryBuilder = $this->visibleProductQuery($categorySlug)
+            ->join('product.brand', 'brand');
 
         if ([] !== $filters->categoryIds) {
             $queryBuilder
@@ -231,6 +240,18 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
             $queryBuilder
                 ->andWhere('brand.id IN (:brandIds)')
                 ->setParameter('brandIds', $filters->brandIds);
+        }
+
+        if (null !== $filters->minimumPriceMinor) {
+            $queryBuilder
+                ->andWhere('product.price.minorUnits >= :minimumPriceMinor')
+                ->setParameter('minimumPriceMinor', $filters->minimumPriceMinor);
+        }
+
+        if (null !== $filters->maximumPriceMinor) {
+            $queryBuilder
+                ->andWhere('product.price.minorUnits <= :maximumPriceMinor')
+                ->setParameter('maximumPriceMinor', $filters->maximumPriceMinor);
         }
 
         $index = 0;
@@ -246,6 +267,42 @@ final readonly class CatalogPageQuery implements CatalogPageQueryInterface
         }
 
         return $queryBuilder;
+    }
+
+    private function visibleProductQuery(?string $categorySlug): QueryBuilder
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->from(Product::class, 'product')
+            ->join('product.category', 'category')
+            ->leftJoin('category.parent', 'categoryParent')
+            ->where('product.isActive = true')
+            ->andWhere('category.is_active = true')
+            ->andWhere('(categoryParent.id IS NULL OR categoryParent.is_active = true)');
+
+        $this->restrictToCategoryTree($queryBuilder, $categorySlug);
+
+        return $queryBuilder;
+    }
+
+    /**
+     * The opened category plus every descendant. A null slug leaves the catalog unscoped.
+     */
+    private function restrictToCategoryTree(QueryBuilder $queryBuilder, ?string $categorySlug): void
+    {
+        if (null === $categorySlug) {
+            return;
+        }
+
+        $categoryIds = $this->categoryIdsWithDescendants($categorySlug);
+        if ([] === $categoryIds) {
+            $queryBuilder->andWhere('category.id = 0');
+
+            return;
+        }
+
+        $queryBuilder
+            ->andWhere('category.id IN (:listingCategoryIds)')
+            ->setParameter('listingCategoryIds', $categoryIds);
     }
 
     /**

@@ -168,7 +168,22 @@
                                     <div class="row row-filter-title-clear-aside justify-content-between align-items-end">
                                         <div class="col-name col-12"><div class="_h4">Cost</div></div>
                                     </div>
-                                    <div class="_range-slider"></div>
+                                    {% if catalog.priceBounds is not null %}
+                                        {% set priceFrom = catalog.filters.minimumPriceMinor ?? catalog.priceBounds.minimumMinorUnits %}
+                                        {% set priceTo = catalog.filters.maximumPriceMinor ?? catalog.priceBounds.maximumMinorUnits %}
+                                        <input type="hidden" name="priceMin" value="{{ priceFrom }}">
+                                        <input type="hidden" name="priceMax" value="{{ priceTo }}">
+                                        <div
+                                            class="_range-slider"
+                                            data-bounds-min="{{ catalog.priceBounds.minimumMinorUnits }}"
+                                            data-bounds-max="{{ catalog.priceBounds.maximumMinorUnits }}"
+                                            data-value-min="{{ priceFrom }}"
+                                            data-value-max="{{ priceTo }}"
+                                            data-fraction-digits="{{ catalog.priceBounds.fractionDigits }}"
+                                            data-step="{{ catalog.priceBounds.stepMinorUnits }}"
+                                            data-currency="{{ catalog.priceBounds.currencyCode }}"
+                                        ></div>
+                                    {% endif %}
                                 </div>
 
                                 {% if catalog.categorySlug is null %}

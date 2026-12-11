@@ -8,13 +8,22 @@ use Symfony\Component\Intl\Currencies;
 
 final readonly class PriceFormatter
 {
+    public function fractionDigits(string $currencyCode): int
+    {
+        if (!Currencies::exists($currencyCode)) {
+            throw new \InvalidArgumentException('A valid currency code is required.');
+        }
+
+        return Currencies::getFractionDigits($currencyCode);
+    }
+
     public function format(int $minorUnits, string $currencyCode): string
     {
         if ($minorUnits < 0 || !Currencies::exists($currencyCode)) {
             throw new \InvalidArgumentException('A non-negative amount and valid currency code are required.');
         }
 
-        $fractionDigits = Currencies::getFractionDigits($currencyCode);
+        $fractionDigits = $this->fractionDigits($currencyCode);
         if (0 === $fractionDigits) {
             return sprintf('%d %s', $minorUnits, $currencyCode);
         }

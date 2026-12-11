@@ -25,7 +25,7 @@ final class GetRootCatalogPageHandlerTest extends TestCase
 {
     public function testItUsesCategoryIdsAndSkipsCharacteristicFilters(): void
     {
-        $filters = new CatalogPageFilters([7], [9], [11 => ['Spray']]);
+        $filters = new CatalogPageFilters([7], [9], [11 => ['Spray']], 1500, 9000);
         $productPage = new CatalogProductPage([], 0, 2, 5, 0);
 
         $pageRepository = $this->createMock(PageRepositoryInterface::class);
@@ -44,7 +44,9 @@ final class GetRootCatalogPageHandlerTest extends TestCase
                 null,
                 self::callback(static fn (CatalogPageFilters $f): bool => [7] === $f->categoryIds
                     && [9] === $f->brandIds
-                    && [] === $f->characteristicValues),
+                    && [] === $f->characteristicValues
+                    && 1500 === $f->minimumPriceMinor
+                    && 9000 === $f->maximumPriceMinor),
                 self::callback(static fn (PageNumber $p): bool => 2 === $p->value),
                 5,
             )

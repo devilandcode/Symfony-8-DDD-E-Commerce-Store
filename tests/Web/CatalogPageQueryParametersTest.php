@@ -17,12 +17,25 @@ final class CatalogPageQueryParametersTest extends TestCase
         $query->categories = ['2', '2', '4'];
         $query->brands = ['7'];
         $query->characteristics = [11 => [' Eau de parfum ', '']];
+        $query->priceMin = 9000;
+        $query->priceMax = 1500;
 
         self::assertCount(0, self::validator()->validate($query));
         self::assertSame(2, $query->toPageNumber()->value);
-        self::assertSame([2, 4], $query->toFilters()->categoryIds);
-        self::assertSame([7], $query->toFilters()->brandIds);
-        self::assertSame([11 => ['Eau de parfum']], $query->toFilters()->characteristicValues);
+        $filters = $query->toFilters();
+        self::assertSame([2, 4], $filters->categoryIds);
+        self::assertSame([7], $filters->brandIds);
+        self::assertSame([11 => ['Eau de parfum']], $filters->characteristicValues);
+        self::assertSame(1500, $filters->minimumPriceMinor);
+        self::assertSame(9000, $filters->maximumPriceMinor);
+    }
+
+    public function testItRejectsANegativePrice(): void
+    {
+        $query = new CatalogPageQueryParameters();
+        $query->priceMin = -1;
+
+        self::assertGreaterThan(0, self::validator()->validate($query)->count());
     }
 
     public function testItRejectsInvalidPageAndFilterValues(): void

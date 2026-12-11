@@ -31,10 +31,20 @@ final readonly class CatalogPageComposer
         PageNumber $pageNumber,
     ): ViewCatalogPageDTO {
         // The root page filters by category ids; a category page is already scoped by its slug
-        // and offers characteristic filters instead.
+        // and offers characteristic filters instead. Price applies on both.
         $productFilters = null === $categorySlug
-            ? new CatalogPageFilters(categoryIds: $filters->categoryIds, brandIds: $filters->brandIds)
-            : new CatalogPageFilters(brandIds: $filters->brandIds, characteristicValues: $filters->characteristicValues);
+            ? new CatalogPageFilters(
+                categoryIds: $filters->categoryIds,
+                brandIds: $filters->brandIds,
+                minimumPriceMinor: $filters->minimumPriceMinor,
+                maximumPriceMinor: $filters->maximumPriceMinor,
+            )
+            : new CatalogPageFilters(
+                brandIds: $filters->brandIds,
+                characteristicValues: $filters->characteristicValues,
+                minimumPriceMinor: $filters->minimumPriceMinor,
+                maximumPriceMinor: $filters->maximumPriceMinor,
+            );
 
         return new ViewCatalogPageDTO(
             page: $page,
@@ -51,6 +61,7 @@ final readonly class CatalogPageComposer
                 ($this->listContentSetting)()->productsLimit(),
             ),
             filters: $filters,
+            priceBounds: $this->catalogQuery->findPriceBounds($categorySlug),
         );
     }
 }

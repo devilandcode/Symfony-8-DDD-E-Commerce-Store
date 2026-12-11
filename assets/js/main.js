@@ -397,20 +397,72 @@ $(function () {
         $(this).html(moreValCount);
         $(this).parents('._js-toggler-button-parrent').find('._js-cabinet-order-item-products-parent-counter-val').html(thisVal - 1);
     });
-//filters ui slider http://ghusse.github.io/jQRangeSlider/options.html#optionsUsage
-    $("._range-slider").rangeSlider({
-        bounds: {
-                min: 55, //min value
-                max: 2100 //max value
-            },
-            defaultValues: {
-                min: 55, //max value start
-                max: 2100 //max value start
-            },
-            slide: function(event, ui){
-                $('#val').val(ui.value);
+// jQuery UI 1.8 measures the slider with $.curCSS and $.fn.andSelf, both removed in jQuery 3.
+    if (!$.curCSS) {
+        $.curCSS = function (element, property, extra) {
+            return $.css(element, property, extra);
+        };
+    }
+    if (!$.fn.andSelf) {
+        $.fn.andSelf = $.fn.addBack;
+    }
+    if ($.expr && !$.expr.filters && $.expr.pseudos) {
+        $.expr.filters = $.expr.pseudos;
+    }
+    $('._range-slider').each(function () {
+        var $slider = $(this);
+        var boundsMin = Number($slider.attr('data-bounds-min'));
+        var boundsMax = Number($slider.attr('data-bounds-max'));
+        var valueMin = Number($slider.attr('data-value-min'));
+        var valueMax = Number($slider.attr('data-value-max'));
+        var fractionDigits = Number($slider.attr('data-fraction-digits'));
+        var step = Number($slider.attr('data-step'));
+        var currency = $slider.attr('data-currency') || '';
+        if (!$.fn.rangeSlider || !Number.isFinite(boundsMin) || !Number.isFinite(boundsMax) || boundsMax <= boundsMin) {
+            return;
+        }
+        if (!Number.isFinite(fractionDigits) || fractionDigits < 0) {
+            fractionDigits = 0;
+        }
+        if (!Number.isFinite(step) || step < 1) {
+            step = Math.pow(10, fractionDigits) || 1;
+        }
+        if (!Number.isFinite(valueMin)) {
+            valueMin = boundsMin;
+        }
+        if (!Number.isFinite(valueMax)) {
+            valueMax = boundsMax;
+        }
+        var factor = Math.pow(10, fractionDigits) || 1;
+        var $form = $slider.closest('form');
+        $slider.rangeSlider({
+            bounds: {min: boundsMin, max: boundsMax},
+            defaultValues: {min: valueMin, max: valueMax},
+            step: step,
+            arrows: false,
+            formatter: function (value) {
+                var major = value / factor;
+                var text = fractionDigits === 0 ? String(Math.round(major)) : major.toFixed(fractionDigits);
+                return currency === '' ? text : text + ' ' + currency;
             }
         });
+        // The track is often still 0px wide when the plugin's own 1ms resize runs.
+        var placeSlider = function () {
+            $slider.rangeSlider('resize');
+        };
+        placeSlider();
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(placeSlider);
+        });
+        $(window).on('load', placeSlider);
+        $slider.on('userValuesChanged', function (event, data) {
+            $form.find('input[name="priceMin"]').val(String(Math.round(data.values.min)));
+            $form.find('input[name="priceMax"]').val(String(Math.round(data.values.max)));
+            // The slider emits this event from a timeout inside another jQuery event.
+            // jQuery's trigger('submit') then skips the browser's native submit, so call it directly.
+            HTMLFormElement.prototype.submit.call($form[0]);
+        });
+    });
 //psccontrolls: handled in cart.js (quantity must be validated and saved on the server)
 //Input label top
     $('.input._js-label-top-absolute .val').blur(function(){

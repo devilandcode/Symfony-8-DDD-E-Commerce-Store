@@ -15,9 +15,16 @@ final readonly class CatalogPageFilters
         public array $categoryIds = [],
         public array $brandIds = [],
         public array $characteristicValues = [],
+        public ?int $minimumPriceMinor = null,
+        public ?int $maximumPriceMinor = null,
     ) {
         self::assertPositiveIds($categoryIds, 'Category ids');
         self::assertPositiveIds($brandIds, 'Brand ids');
+        self::assertPrice($minimumPriceMinor, 'Minimum price');
+        self::assertPrice($maximumPriceMinor, 'Maximum price');
+        if (null !== $minimumPriceMinor && null !== $maximumPriceMinor && $minimumPriceMinor > $maximumPriceMinor) {
+            throw new \InvalidArgumentException('Minimum price cannot exceed maximum price.');
+        }
 
         foreach ($characteristicValues as $id => $values) {
             if (!is_int($id) || $id < 1 || !is_array($values) || !array_is_list($values) || [] === $values) {
@@ -29,6 +36,13 @@ final readonly class CatalogPageFilters
                     throw new \InvalidArgumentException('Characteristic filter values cannot be empty.');
                 }
             }
+        }
+    }
+
+    private static function assertPrice(?int $amount, string $label): void
+    {
+        if (null !== $amount && $amount < 0) {
+            throw new \InvalidArgumentException($label.' cannot be negative.');
         }
     }
 

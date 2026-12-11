@@ -9,6 +9,7 @@ use App\Web\Application\CatalogPage\Input\PageNumber;
 use App\Web\Application\CatalogPage\Output\CatalogBrandView;
 use App\Web\Application\CatalogPage\Output\CatalogCategoryView;
 use App\Web\Application\CatalogPage\Output\CatalogCharacteristicFilterView;
+use App\Web\Application\CatalogPage\Output\CatalogPriceBounds;
 use App\Web\Application\CatalogPage\Output\CatalogProductPage;
 
 interface CatalogPageQueryInterface
@@ -21,6 +22,8 @@ interface CatalogPageQueryInterface
 
     /** @return list<CatalogCharacteristicFilterView> */
     public function findFilterableCharacteristics(string $categorySlug): array;
+
+    public function findPriceBounds(?string $categorySlug): ?CatalogPriceBounds;
 
     public function findProducts(
         ?string $categorySlug,
