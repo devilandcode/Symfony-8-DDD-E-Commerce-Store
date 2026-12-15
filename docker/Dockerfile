@@ -8,13 +8,16 @@ RUN apt-get update \
         libicu-dev \
         libmagickwand-dev \
         libpq-dev \
+        librabbitmq-dev \
         libzip-dev \
         unzip \
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip \
     && pecl install imagick-3.8.1 \
     && docker-php-ext-enable imagick \
-    && yes '' | pecl install redis \
+    && yes '' | pecl install redis-6.3.0 \
     && docker-php-ext-enable redis \
+    && yes '' | pecl install amqp-2.2.0 \
+    && docker-php-ext-enable amqp \
     && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 WORKDIR /var/www/html

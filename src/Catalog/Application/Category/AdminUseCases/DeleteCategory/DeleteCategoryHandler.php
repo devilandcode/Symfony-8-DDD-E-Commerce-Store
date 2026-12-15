@@ -7,6 +7,8 @@ namespace App\Catalog\Application\Category\AdminUseCases\DeleteCategory;
 use App\Catalog\Application\Category\AdminUseCases\Exception\CategoryHasProductsException;
 use App\Catalog\Application\Category\AdminUseCases\Exception\CategoryNotFoundException;
 use App\Catalog\Domain\Repository\CategoryRepositoryInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
 
 final readonly class DeleteCategoryHandler
@@ -14,6 +16,7 @@ final readonly class DeleteCategoryHandler
     public function __construct(
         private CategoryRepositoryInterface $categoryRepository,
         private FlusherInterface $flusher,
+        private StorefrontReadCacheInterface $storefrontReadCache,
     ) {
     }
 
@@ -31,5 +34,6 @@ final readonly class DeleteCategoryHandler
 
         $this->categoryRepository->delete($category);
         $this->flusher->commit();
+        $this->storefrontReadCache->invalidate(StorefrontReadCacheKey::MenuCategories);
     }
 }

@@ -8,6 +8,8 @@ use App\Content\Application\SiteMenu\AdminUseCases\Exception\MenuSlugAlreadyInUs
 use App\Content\Application\SiteMenu\AdminUseCases\Input\SiteMenuDataDTO;
 use App\Content\Domain\Entity\SiteMenu;
 use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
@@ -16,6 +18,7 @@ final readonly class CreateMenuHandler
     public function __construct(
         private SiteMenuRepositoryInterface $siteMenuRepository,
         private FlusherInterface $flusher,
+        private StorefrontReadCacheInterface $storefrontReadCache,
     ) {
     }
 
@@ -44,6 +47,8 @@ final readonly class CreateMenuHandler
         } catch (UniqueConstraintViolationException $exception) {
             throw MenuSlugAlreadyInUseException::withSlug($data->slug->toString(), $exception);
         }
+
+        $this->storefrontReadCache->invalidate(StorefrontReadCacheKey::SiteMenus);
     }
 
     private function parentFromId(?int $parentId): ?SiteMenu

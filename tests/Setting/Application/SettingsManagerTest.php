@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Setting\Application;
 
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
+use App\Tests\Shared\Double\ConfigurableFlusher;
+use App\Tests\Shared\Double\RecordingStorefrontReadCache;
+use App\Setting\Domain\ValueObject\PromoSettings;
 use App\Setting\Application\SettingsDataFactory;
 use App\Setting\Application\AdminUseCases\SettingsManager\SettingsManager;
 use App\Setting\Domain\Entity\SettingSection;
@@ -17,7 +22,7 @@ final class SettingsManagerTest extends TestCase
 {
     public function testMissingSettingsReturnAnEmptySection(): void
     {
-        $manager = new SettingsManager(new InMemorySettingSectionRepository(), new SettingsDataFactory(), new NullFlusher());
+        $manager = $this->manager(new InMemorySettingSectionRepository());
 
         self::assertSame(
             (new ContentSettings())->toArray(),
@@ -28,7 +33,7 @@ final class SettingsManagerTest extends TestCase
     public function testUpdateCreatesOrReplacesTheRequestedSection(): void
     {
         $repository = new InMemorySettingSectionRepository();
-        $manager = new SettingsManager($repository, new SettingsDataFactory(), new NullFlusher());
+        $manager = $this->manager($repository);
         $settings = new ContentSettings(privacy: '/privacy', productsCount: '12', brandsCount: '6', newsCount: '4');
 
         $manager->update($settings);
@@ -36,6 +41,53 @@ final class SettingsManagerTest extends TestCase
 
         self::assertSame('/privacy-v2', $manager->get(SettingSectionKey::CONTENT)->toArray()['privacy']);
         self::assertCount(1, $repository->sections);
+    }
+
+    public function testFailedFlushDoesNotInvalidateTheStorefrontCache(): void
+    {
+        $cache = new RecordingStorefrontReadCache();
+        $manager = new SettingsManager(
+            new InMemorySettingSectionRepository(),
+            new SettingsDataFactory(),
+            ConfigurableFlusher::failingWith(new \RuntimeException('flush failed')),
+            $cache,
+        );
+
+        try {
+            $manager->update(new ContentSettings(privacy: '/privacy'));
+            self::fail('Expected the flush failure to propagate.');
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame([], $cache->invalidated);
+    }
+
+    public function testSuccessfulContactsAndContentUpdatesInvalidateOnlyTheSettingsKey(): void
+    {
+        $cache = new RecordingStorefrontReadCache();
+        $manager = new SettingsManager(new InMemorySettingSectionRepository(), new SettingsDataFactory(), new NullFlusher(), $cache);
+
+        $manager->update(new ContentSettings(privacy: '/privacy'));
+        $manager->update(new PromoSettings());
+
+        self::assertSame([StorefrontReadCacheKey::Settings], $cache->invalidated);
+    }
+
+    private function manager(SettingSectionRepositoryInterface $repository): SettingsManager
+    {
+        return new SettingsManager($repository, new SettingsDataFactory(), new NullFlusher(), new PassThroughStorefrontReadCache());
+    }
+}
+
+final class PassThroughStorefrontReadCache implements StorefrontReadCacheInterface
+{
+    public function get(StorefrontReadCacheKey $key, callable $compute): mixed
+    {
+        return $compute();
+    }
+
+    public function invalidate(StorefrontReadCacheKey $key): void
+    {
     }
 }
 

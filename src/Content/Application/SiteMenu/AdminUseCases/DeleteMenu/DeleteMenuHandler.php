@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Content\Application\SiteMenu\AdminUseCases\DeleteMenu;
 
 use App\Content\Domain\Repository\SiteMenuRepositoryInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
 
 final readonly class DeleteMenuHandler
@@ -12,6 +14,7 @@ final readonly class DeleteMenuHandler
     public function __construct(
         private SiteMenuRepositoryInterface $siteMenuRepository,
         private FlusherInterface $flusher,
+        private StorefrontReadCacheInterface $storefrontReadCache,
     ) {
     }
 
@@ -25,5 +28,6 @@ final readonly class DeleteMenuHandler
 
         $this->siteMenuRepository->delete($menu);
         $this->flusher->commit();
+        $this->storefrontReadCache->invalidate(StorefrontReadCacheKey::SiteMenus);
     }
 }

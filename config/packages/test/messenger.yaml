@@ -1,3 +1,4 @@
+# Keep PHPUnit offline from RabbitMQ and the amqp extension.
 framework:
     messenger:
         transports:

@@ -4,7 +4,7 @@
 
 A production-oriented e-commerce modular monolith built with Symfony 8, Doctrine ORM, and PostgreSQL. The application is structured around business domains and follows Domain-Driven Design (DDD) and Clean Architecture principles, with Twig for the storefront and EasyAdmin for back-office operations.
 
-The planned integration roadmap includes a GraphQL API and asynchronous processing with Symfony Messenger and RabbitMQ. These capabilities are planned and are not yet available.
+
 
 ## About the project
 
@@ -24,9 +24,11 @@ docker compose up --build
 
 The storefront is available at [http://localhost:8080](http://localhost:8080). PostgreSQL, Redis, and RabbitMQ ports are exposed on their standard ports; the RabbitMQ management UI is available at [http://localhost:15672](http://localhost:15672) with the default local `hv_store` credentials. Prometheus is at [http://localhost:9090](http://localhost:9090), and Grafana is at [http://localhost:3000](http://localhost:3000) with the default local `admin` / `admin` login. Grafana already uses Prometheus as its data source.
 
-PHP-FPM workers increment `hv_http_requests_total` and `hv_http_request_duration_seconds` in Redis. The storefront exposes the current values at [http://localhost:8080/metrics](http://localhost:8080/metrics). Prometheus scrapes that page every 15 seconds and stores the time series in the `prometheus_data` volume. Query `hv_http_requests_total` in Grafana. Rebuild the PHP image after pulling these changes so the Redis extension is installed: `docker compose up --build`.
+PHP-FPM workers increment `hv_http_requests_total` and `hv_http_request_duration_seconds` in Redis. The storefront exposes the current values at [http://localhost:8080/metrics](http://localhost:8080/metrics). Prometheus scrapes that page every 15 seconds and stores the time series in the `prometheus_data` volume. Query `hv_http_requests_total` in Grafana.
 
-The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `NGINX_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`, `GRAFANA_ADMIN_USER`, and `GRAFANA_ADMIN_PASSWORD`. Change `APP_SECRET` and service credentials before using the setup outside local development.
+The same Redis instance also backs Symfony's application cache. The storefront caches active root site menus, the contact and content settings rendered in the layout, and the active root catalog categories used by the menu. Those entries live for one hour and are deleted when an administrator creates, updates, or deletes the corresponding menu, category, or contact/content settings. Carts, favorites, checkout, stock, and the prices used to place an order are not cached. Cache keys use Symfony's own namespace. Clearing that cache does not flush the database, so the Prometheus counters stored under the `HV_` prefix stay in place.
+
+The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `NGINX_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`, `GRAFANA_ADMIN_USER`, and `GRAFANA_ADMIN_PASSWORD`. Change `APP_SECRET` and service credentials before using the setup outside local development. The RabbitMQ credentials are interpolated into the Messenger DSN, so overridden `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` values must be URL-safe (letters, digits, `-`, `_`, `.`, `~`); percent-encode anything else.
 
 ### Load the provided database dump
 
@@ -45,10 +47,26 @@ Optionally create an administrator after the import:
 docker compose exec php php bin/console app:create-admin-user
 ```
 
-Order notification messages are handled asynchronously. Set `MAILER_DSN` to your SMTP provider, configure a sender address accepted by that provider with `MAILER_FROM`, and configure the callback recipient(s) in Backoffice → Settings → Contacts (`email_callback`, comma-separated). Run a Messenger worker to process queued customer and admin notifications:
+Order notification messages are queued on RabbitMQ. Set `MAILER_DSN` to your SMTP provider, configure a sender address accepted by that provider with `MAILER_FROM`, and configure the callback recipient(s) in Backoffice → Settings → Contacts (`email_callback`, comma-separated). Run a Messenger worker to consume the RabbitMQ async transport:
 
 ```bash
 docker compose exec php php bin/console messenger:consume async -vv
+```
+
+Messages that still fail after retries are stored in the Doctrine `failed` queue, not in RabbitMQ. That queue uses the `messenger_messages` table created by migrations.
+
+### Upgrading from the Doctrine async transport
+
+The `async` transport moved from Doctrine to RabbitMQ. Messages still pending in the Doctrine `default` queue are not read from RabbitMQ and would be stranded. Before deploying this change, drain them with the old DSN (`MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0`):
+
+```bash
+docker compose exec php php bin/console messenger:consume async --stop-when-empty -vv
+```
+
+After the first start with the new DSN, create the RabbitMQ exchange and queues explicitly:
+
+```bash
+docker compose exec php php bin/console messenger:setup-transports
 ```
 
 The local `.env` uses Symfony's null mailer transport, so it does not deliver email until `MAILER_DSN` is configured.

@@ -2,29 +2,25 @@
 
 namespace App\Shared\Infrastructure\Twig;
 
-
-
 use App\Cart\Application\FrontUseCases\GetCartSummary\GetCartSummaryHandler;
 use App\Cart\Application\FrontUseCases\Output\CartSummaryDTO;
 use App\Favorite\Application\FrontUseCases\GetFavoriteSummary\GetFavoriteSummaryHandler;
 use App\Favorite\Application\FrontUseCases\Output\FavoriteSummaryDTO;
-use App\Catalog\Application\Category\FrontUseCases\ListCategory\ListActiveRootCategoryHandler;
-use App\Content\Application\SiteMenu\FrontUseCases\ListActiveRootMenus\ListActiveRootMenusHandler;
-use App\Content\Domain\Entity\SiteMenu;
 use App\Shared\Infrastructure\Image\ImageVariantProcessor;
-use App\Setting\Application\FrontUseCases\ListContactSettings\ListContactSettingsHandler;
-use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
+use App\Shared\Infrastructure\Storefront\CachedStorefrontGlobals;
+use App\Shared\Infrastructure\Storefront\StorefrontCategoryItem;
+use App\Shared\Infrastructure\Storefront\StorefrontMenuItem;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 class ViewShareExtenion extends AbstractExtension
 {
-    /** @var list<SiteMenu>|null */
+    /** @var list<StorefrontMenuItem>|null */
     private ?array $siteMenus = null;
 
     private ?array $settings = null;
 
-    /** @var list<Category>|null */
+    /** @var list<StorefrontCategoryItem>|null */
     private ?array $menuCategories = null;
 
     private ?CartSummaryDTO $cartSummary = null;
@@ -32,10 +28,7 @@ class ViewShareExtenion extends AbstractExtension
     private ?FavoriteSummaryDTO $favoriteSummary = null;
 
     public function __construct(
-        private ListActiveRootMenusHandler $listActiveRootMenus,
-        private ListContactSettingsHandler $listContactSettings,
-        private ListContentSettingHandler $listContentSetting,
-        private ListActiveRootCategoryHandler $listActiveRootCategories,
+        private CachedStorefrontGlobals $storefrontGlobals,
         private readonly ImageVariantProcessor $imageVariantProcessor,
         private readonly GetCartSummaryHandler $getCartSummary,
         private readonly GetFavoriteSummaryHandler $getFavoriteSummary,
@@ -46,7 +39,7 @@ class ViewShareExtenion extends AbstractExtension
         return [
             new TwigFunction('site_menus', function() {
                 if (null === $this->siteMenus) {
-                    $this->siteMenus = ($this->listActiveRootMenus)();
+                    $this->siteMenus = $this->storefrontGlobals->siteMenus();
                 }
 
                 return $this->siteMenus;
@@ -54,10 +47,7 @@ class ViewShareExtenion extends AbstractExtension
 
             new TwigFunction('settings', function() {
                 if (null === $this->settings) {
-                    $this->settings = [
-                        'contacts' => ['payload' => ($this->listContactSettings)()->toArray()],
-                        'content' => ['payload' => ($this->listContentSetting)()->toArray()],
-                    ];
+                    $this->settings = $this->storefrontGlobals->settings();
                 }
 
                 return $this->settings;
@@ -65,9 +55,9 @@ class ViewShareExtenion extends AbstractExtension
 
             new TwigFunction('menu_categories', function() {
                 if (null === $this->menuCategories) {
-                    $this->menuCategories = ($this->listActiveRootCategories)();
+                    $this->menuCategories = $this->storefrontGlobals->menuCategories();
                 }
-            
+
                 return $this->menuCategories;
             }),
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Setting\Application\AdminUseCases\SettingsManager;
 
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
 use App\Setting\Application\SettingsDataFactory;
 use App\Setting\Domain\Entity\SettingSection;
@@ -17,6 +19,7 @@ final readonly class SettingsManager
         private SettingSectionRepositoryInterface $settings,
         private SettingsDataFactory $dataFactory,
         private FlusherInterface $flusher,
+        private StorefrontReadCacheInterface $storefrontReadCache,
     ) {
     }
 
@@ -38,5 +41,9 @@ final readonly class SettingsManager
 
         $this->settings->save($section);
         $this->flusher->commit();
+
+        if (SettingSectionKey::CONTACTS === $settings->sectionKey() || SettingSectionKey::CONTENT === $settings->sectionKey()) {
+            $this->storefrontReadCache->invalidate(StorefrontReadCacheKey::Settings);
+        }
     }
 }

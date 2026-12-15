@@ -9,6 +9,8 @@ use App\Catalog\Application\Category\AdminUseCases\Input\CategoryDataDTO;
 use App\Catalog\Application\Category\AdminUseCases\SyncCategoryCharacteristics;
 use App\Catalog\Domain\Entity\Category;
 use App\Catalog\Domain\Repository\CategoryRepositoryInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheInterface;
+use App\Shared\Application\Cache\StorefrontReadCacheKey;
 use App\Shared\Application\FlusherInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
@@ -18,6 +20,7 @@ final readonly class UpdateCategoryHandler
         private CategoryRepositoryInterface $categoryRepository,
         private SyncCategoryCharacteristics $syncCharacteristics,
         private FlusherInterface $flusher,
+        private StorefrontReadCacheInterface $storefrontReadCache,
     ) {
     }
 
@@ -59,6 +62,8 @@ final readonly class UpdateCategoryHandler
         } catch (UniqueConstraintViolationException $exception) {
             throw CategorySlugAlreadyInUseException::withSlug($data->slug->toString(), $exception);
         }
+
+        $this->storefrontReadCache->invalidate(StorefrontReadCacheKey::MenuCategories);
     }
 
     private function parentFromId(?int $parentId): ?Category
