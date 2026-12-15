@@ -14,7 +14,7 @@ The storefront is assembled from existing frontend markup and styles, which are 
 
 ## Local Docker environment
 
-The project includes a Docker Compose setup for PHP 8.5-FPM, Nginx, PostgreSQL, Redis, and RabbitMQ.
+The project includes a Docker Compose setup for PHP 8.5-FPM, Nginx, PostgreSQL, Redis, RabbitMQ, Prometheus, and Grafana.
 
 Start the services from the project root:
 
@@ -22,9 +22,9 @@ Start the services from the project root:
 docker compose up --build
 ```
 
-The storefront is available at [http://localhost:8080](http://localhost:8080). PostgreSQL, Redis, and RabbitMQ ports are exposed on their standard ports; the RabbitMQ management UI is available at [http://localhost:15672](http://localhost:15672) with the default local `hv_store` credentials.
+The storefront is available at [http://localhost:8080](http://localhost:8080). PostgreSQL, Redis, and RabbitMQ ports are exposed on their standard ports; the RabbitMQ management UI is available at [http://localhost:15672](http://localhost:15672) with the default local `hv_store` credentials. Prometheus is at [http://localhost:9090](http://localhost:9090), and Grafana is at [http://localhost:3000](http://localhost:3000) with the default local `admin` / `admin` login. Grafana already uses Prometheus as its data source.
 
-The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, and `NGINX_PORT`. Change `APP_SECRET` and service credentials before using the setup outside local development.
+The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `NGINX_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`, `GRAFANA_ADMIN_USER`, and `GRAFANA_ADMIN_PASSWORD`. Change `APP_SECRET` and service credentials before using the setup outside local development.
 
 ### Load the provided database dump
 
