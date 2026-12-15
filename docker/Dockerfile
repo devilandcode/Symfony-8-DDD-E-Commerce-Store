@@ -13,6 +13,8 @@ RUN apt-get update \
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip \
     && pecl install imagick-3.8.1 \
     && docker-php-ext-enable imagick \
+    && yes '' | pecl install redis \
+    && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 WORKDIR /var/www/html

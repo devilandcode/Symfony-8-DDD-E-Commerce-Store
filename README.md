@@ -24,6 +24,8 @@ docker compose up --build
 
 The storefront is available at [http://localhost:8080](http://localhost:8080). PostgreSQL, Redis, and RabbitMQ ports are exposed on their standard ports; the RabbitMQ management UI is available at [http://localhost:15672](http://localhost:15672) with the default local `hv_store` credentials. Prometheus is at [http://localhost:9090](http://localhost:9090), and Grafana is at [http://localhost:3000](http://localhost:3000) with the default local `admin` / `admin` login. Grafana already uses Prometheus as its data source.
 
+PHP-FPM workers increment `hv_http_requests_total` and `hv_http_request_duration_seconds` in Redis. The storefront exposes the current values at [http://localhost:8080/metrics](http://localhost:8080/metrics). Prometheus scrapes that page every 15 seconds and stores the time series in the `prometheus_data` volume. Query `hv_http_requests_total` in Grafana. Rebuild the PHP image after pulling these changes so the Redis extension is installed: `docker compose up --build`.
+
 The PostgreSQL database and RabbitMQ default to local-only `hv_store` credentials. Override the defaults with environment variables such as `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PORT`, `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `NGINX_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`, `GRAFANA_ADMIN_USER`, and `GRAFANA_ADMIN_PASSWORD`. Change `APP_SECRET` and service credentials before using the setup outside local development.
 
 ### Load the provided database dump

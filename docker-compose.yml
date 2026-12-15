@@ -10,11 +10,14 @@ services:
             DATABASE_URL: "postgresql://${POSTGRES_USER:-hv_store}:${POSTGRES_PASSWORD:-hv_store}@postgres:5432/${POSTGRES_DB:-hv_store}?serverVersion=18&charset=utf8"
             MAILER_FROM: "${MAILER_FROM:-no-reply@hv-symfony.com}"
             MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+            REDIS_URL: "redis://redis:6379"
         volumes:
             - ./:/var/www/html
             - php_vendor:/var/www/html/vendor
         depends_on:
             postgres:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
 
     nginx:
@@ -78,6 +81,8 @@ services:
         volumes:
             - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
             - prometheus_data:/prometheus
+        depends_on:
+            - nginx
         healthcheck:
             test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:9090/-/healthy"]
             interval: 10s
