@@ -1,0 +1,37 @@
+{% if wasSearched %}
+    <div class="frame">
+        {% if products is empty %}
+            <div class="w-header-search-results-list-item">
+                <div class="w-content">
+                    <div class="name mt-5">Nothing found</div>
+                </div>
+            </div>
+        {% else %}
+            <div class="row md-lg-gutters sm-gutters">
+                {% for product in products %}
+                    <div class="col-xl-6 col-lg-3 col-md-4 col-6 col pb-10">
+                        <div class="w-header-search-results-list-item">
+                            <div class="w-image">
+                                <div class="image">
+                                    <a href="{{ path('product', { slug: product.slug }) }}" class="block__link image__link">
+                                        {% if product.image is not empty %}
+                                            <img src="{{ asset(image_variant(product.image, 400, 400, 'contain')) }}" alt="{{ product.title }}" class="img block">
+                                        {% endif %}
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="w-content">
+                                <div class="color-gray mt-5">{{ product.categoryTitle }}</div>
+                                <div class="name upper bold mt-5"><a href="{{ path('product', { slug: product.slug }) }}" class="name__link nul color-black"><span class="dashed dash">{{ product.title }}</span></a></div>
+                                <div class="row sm-gutters justify-content-between">
+                                    <div class="col-auto mt-5">{{ product.volume }}</div>
+                                    <div class="col-auto mt-5"><b>{{ product.price }}</b></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

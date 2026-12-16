@@ -31,6 +31,7 @@ import './js/main.js';
 import './js/cart.js';
 import './js/favorite.js';
 import './js/register.js';
+import './js/search.js';
 import './js/order.js';
 // import './js/map-dealers.js';
 

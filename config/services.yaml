@@ -84,6 +84,9 @@ services:
     App\Web\Application\FavoritePage\Interface\FavoriteProductCardQueryInterface:
         alias: App\Web\Infrastructure\Persistence\Doctrine\DoctrineFavoriteProductCardQuery
 
+    App\Web\Application\ProductSearch\Interface\ProductSearchQueryInterface:
+        alias: App\Web\Infrastructure\Persistence\Doctrine\DoctrineProductSearchQuery
+
     App\Shared\Application\TransactionInterface:
         alias: App\Shared\Infrastructure\Persistence\DoctrineTransaction
 
