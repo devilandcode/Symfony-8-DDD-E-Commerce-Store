@@ -13,17 +13,13 @@ use App\Catalog\Domain\Entity\Product;
 use App\Catalog\Domain\Repository\ProductRepositoryInterface;
 use App\Catalog\Domain\ValueObject\Balance;
 use App\Catalog\Domain\ValueObject\Price;
-use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
-use App\Setting\Domain\Entity\SettingSection;
-use App\Setting\Domain\Repository\SettingSectionRepositoryInterface;
-use App\Setting\Domain\ValueObject\ContentSettings;
 use App\Shared\Domain\ValueObject\Slug;
 use App\Web\Application\ProductPage\Handler\GetProductPageHandler;
 use PHPUnit\Framework\TestCase;
 
 final class GetProductPageHandlerTest extends TestCase
 {
-    public function testItComposesTheProductAndRelatedProductsOfTheSiblingCategories(): void
+    public function testItComposesTheProductAndRelatedProducts(): void
     {
         $now = new \DateTime();
         $parent = Category::create('Perfumery', new Slug('perfumery'), null, null, 0, null, null, null, null, 0, true, $now);
@@ -40,9 +36,22 @@ final class GetProductPageHandlerTest extends TestCase
             ->method('findBySlug')
             ->with(self::callback(static fn (Slug $slug): bool => 'boss' === $slug->toString()))
             ->willReturn($product);
+        $categoryCalls = 0;
+        $repository->expects(self::exactly(2))
+            ->method('findVisibleInCategory')
+            ->willReturnCallback(function (int $categoryId, int $productId, int $limit) use (&$categoryCalls): array {
+                if (0 === $categoryCalls) {
+                    self::assertSame([5, 9, GetProductPageHandler::RELATED_PRODUCTS_LIMIT], [$categoryId, $productId, $limit]);
+                } else {
+                    self::assertSame([1, 9, GetProductPageHandler::RELATED_PRODUCTS_LIMIT - 1], [$categoryId, $productId, $limit]);
+                }
+                ++$categoryCalls;
+
+                return [];
+            });
         $repository->expects(self::once())
             ->method('findVisibleInSiblingCategories')
-            ->with(1, 5, 4)
+            ->with(1, 5, GetProductPageHandler::RELATED_PRODUCTS_LIMIT)
             ->willReturn([$related]);
 
         $page = $this->handler($repository)('boss');
@@ -90,14 +99,9 @@ final class GetProductPageHandlerTest extends TestCase
 
     private function handler(ProductRepositoryInterface $repository): GetProductPageHandler
     {
-        $settingsRepository = $this->createStub(SettingSectionRepositoryInterface::class);
-        $settingsRepository->method('findByKey')
-            ->willReturn(new SettingSection(new ContentSettings(productsCount: '4')));
-
         return new GetProductPageHandler(
             new FindProductBySlugHandler($repository),
             new ListRelatedProductsHandler($repository),
-            new ListContentSettingHandler($settingsRepository),
         );
     }
 

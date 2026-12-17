@@ -131,23 +131,39 @@ final class ProductFrontUseCasesTest extends TestCase
         (new FindProductBySlugHandler($repository))(new Slug('burberry'));
     }
 
-    public function testListRelatedUsesTheSiblingCategoriesOfAChildCategory(): void
+    public function testListRelatedFillsTheSameCategoryThenSiblingsThenTheParent(): void
     {
         $category = Category::create('Perfume', new Slug('perfume'), null, null, 0, null, null, null, null, 0, true, new \DateTime());
+        $sameCategory = $this->product($category, image: 'uploads/products/main.jpg', oldPrice: new OldPrice(13000), slug: 'same');
+        $sibling = $this->product($category, slug: 'sibling');
+        $parentProduct = $this->product($category, slug: 'parent-product');
 
         $repository = $this->createMock(ProductRepositoryInterface::class);
-        $repository->expects(self::never())->method('findVisibleInCategory');
+        $repository->expects(self::exactly(2))
+            ->method('findVisibleInCategory')
+            ->willReturnCallback(function (int $categoryId, int $excludedProductId, int $limit) use ($sameCategory, $parentProduct): array {
+                self::assertSame(2, $excludedProductId);
+                if (5 === $categoryId) {
+                    self::assertSame(4, $limit);
+
+                    return [$sameCategory];
+                }
+
+                self::assertSame(1, $categoryId);
+                self::assertSame(2, $limit);
+
+                return [$parentProduct];
+            });
         $repository->expects(self::once())
             ->method('findVisibleInSiblingCategories')
-            ->with(1, 5, 4)
-            ->willReturn([$this->product($category, image: 'uploads/products/main.jpg', oldPrice: new OldPrice(13000))]);
+            ->with(1, 5, 3)
+            ->willReturn([$sibling]);
 
         $cards = (new ListRelatedProductsHandler($repository))(
             new ListRelatedProductsDTO(productId: 2, categoryId: 5, parentCategoryId: 1, limit: 4),
         );
 
-        self::assertCount(1, $cards);
-        self::assertSame('burberry', $cards[0]->slug);
+        self::assertSame(['same', 'sibling', 'parent-product'], array_map(static fn ($card): string => $card->slug, $cards));
         self::assertSame('Burberry', $cards[0]->brandTitle);
         self::assertSame('uploads/products/main.jpg', $cards[0]->image);
         self::assertSame(12000, $cards[0]->priceMinorUnits);
@@ -156,7 +172,47 @@ final class ProductFrontUseCasesTest extends TestCase
         self::assertTrue($cards[0]->isNew);
     }
 
-    public function testListRelatedFallsBackToATopLevelCategory(): void
+    public function testListRelatedStopsOnceTheSameCategoryFillsTheLimit(): void
+    {
+        $category = Category::create('Perfume', new Slug('perfume'), null, null, 0, null, null, null, null, 0, true, new \DateTime());
+        $repository = $this->createMock(ProductRepositoryInterface::class);
+        $repository->expects(self::once())
+            ->method('findVisibleInCategory')
+            ->with(5, 2, 2)
+            ->willReturn([
+                $this->product($category, slug: 'first'),
+                $this->product($category, slug: 'second'),
+            ]);
+        $repository->expects(self::never())->method('findVisibleInSiblingCategories');
+
+        $cards = (new ListRelatedProductsHandler($repository))(
+            new ListRelatedProductsDTO(productId: 2, categoryId: 5, parentCategoryId: 1, limit: 2),
+        );
+
+        self::assertSame(['first', 'second'], array_map(static fn ($card): string => $card->slug, $cards));
+    }
+
+    public function testListRelatedStopsAfterSiblingCategoriesFillTheLimit(): void
+    {
+        $category = Category::create('Perfume', new Slug('perfume'), null, null, 0, null, null, null, null, 0, true, new \DateTime());
+        $repository = $this->createMock(ProductRepositoryInterface::class);
+        $repository->expects(self::once())
+            ->method('findVisibleInCategory')
+            ->with(5, 2, 2)
+            ->willReturn([$this->product($category, slug: 'same')]);
+        $repository->expects(self::once())
+            ->method('findVisibleInSiblingCategories')
+            ->with(1, 5, 1)
+            ->willReturn([$this->product($category, slug: 'sibling')]);
+
+        $cards = (new ListRelatedProductsHandler($repository))(
+            new ListRelatedProductsDTO(productId: 2, categoryId: 5, parentCategoryId: 1, limit: 2),
+        );
+
+        self::assertSame(['same', 'sibling'], array_map(static fn ($card): string => $card->slug, $cards));
+    }
+
+    public function testListRelatedOfATopLevelCategoryStaysInThatCategory(): void
     {
         $repository = $this->createMock(ProductRepositoryInterface::class);
         $repository->expects(self::never())->method('findVisibleInSiblingCategories');
@@ -193,12 +249,13 @@ final class ProductFrontUseCasesTest extends TestCase
         ?array $additionalImages = null,
         ?OldPrice $oldPrice = null,
         bool $isActive = true,
+        string $slug = 'burberry',
     ): Product {
         $now = new \DateTime();
 
         return Product::create(
             'Burberry In Motion',
-            new Slug('burberry'),
+            new Slug($slug),
             null,
             null,
             new Price(12000, 'USD'),

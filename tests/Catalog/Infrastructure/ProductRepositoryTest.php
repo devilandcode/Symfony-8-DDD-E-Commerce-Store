@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Catalog\Infrastructure;
 
+use App\Catalog\Application\Product\FrontUseCases\Input\ListRelatedProductsDTO;
+use App\Catalog\Application\Product\FrontUseCases\ListRelated\ListRelatedProductsHandler;
 use App\Catalog\Domain\Entity\Brand;
 use App\Catalog\Domain\Entity\Category;
 use App\Catalog\Domain\Entity\Product;
@@ -79,6 +81,83 @@ final class ProductRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
 
         self::assertSame([], $this->repository->findVisibleInSiblingCategories((int) $parent->getId(), (int) $own->getId(), 10));
+    }
+
+    public function testRelatedProductsPreferTheSameCategoryThenSiblingsThenTheParent(): void
+    {
+        $parent = $this->category('related-fill-parent', null, true);
+        $own = $this->category('related-fill-own', $parent, true);
+        $aloneCategory = $this->category('related-fill-alone-category', $parent, true);
+        $sibling = $this->category('related-fill-sibling', $parent, true);
+        $inactiveSibling = $this->category('related-fill-inactive-sibling', $parent, false);
+        $unrelated = $this->category('related-fill-unrelated', $this->category('related-fill-other-parent', null, true), true);
+
+        $current = $this->product('related-fill-current', $own, title: 'Current', position: 0);
+        $this->product('related-fill-own-b', $own, title: 'B', position: 2);
+        $this->product('related-fill-own-a', $own, title: 'A', position: 2);
+        $this->product('related-fill-own-hidden', $own, title: 'Hidden', position: 0, isActive: false);
+        $this->product('related-fill-sibling', $sibling, title: 'Sibling', position: -5);
+        $this->product('related-fill-parent', $parent, title: 'Parent', position: -10);
+        $this->product('related-fill-inactive-sibling', $inactiveSibling);
+        $this->product('related-fill-unrelated', $unrelated, title: 'Unrelated', position: -20);
+        $alone = $this->product('related-fill-alone', $aloneCategory, title: 'Alone');
+        $this->entityManager->flush();
+
+        $handler = new ListRelatedProductsHandler($this->repository);
+        $slugs = static fn (array $cards): array => array_map(static fn ($card): string => $card->slug, $cards);
+
+        self::assertSame(
+            ['related-fill-own-a', 'related-fill-own-b', 'related-fill-sibling', 'related-fill-alone', 'related-fill-parent'],
+            $slugs($handler(new ListRelatedProductsDTO(
+                productId: (int) $current->getId(),
+                categoryId: (int) $own->getId(),
+                parentCategoryId: (int) $parent->getId(),
+                limit: 5,
+            ))),
+        );
+        self::assertSame(
+            ['related-fill-own-a', 'related-fill-own-b'],
+            $slugs($handler(new ListRelatedProductsDTO(
+                productId: (int) $current->getId(),
+                categoryId: (int) $own->getId(),
+                parentCategoryId: (int) $parent->getId(),
+                limit: 2,
+            ))),
+        );
+        self::assertSame(
+            ['related-fill-sibling'],
+            $slugs($handler(new ListRelatedProductsDTO(
+                productId: (int) $alone->getId(),
+                categoryId: (int) $aloneCategory->getId(),
+                parentCategoryId: (int) $parent->getId(),
+                limit: 1,
+            ))),
+        );
+        self::assertSame([], $handler(new ListRelatedProductsDTO(
+            productId: (int) $current->getId(),
+            categoryId: (int) $own->getId(),
+            parentCategoryId: (int) $parent->getId(),
+            limit: 0,
+        )));
+    }
+
+    public function testRelatedProductsOfATopLevelCategoryStayInThatCategory(): void
+    {
+        $top = $this->category('related-fill-top', null, true);
+        $other = $this->category('related-fill-top-other', null, true);
+        $current = $this->product('related-fill-top-current', $top);
+        $this->product('related-fill-top-other-product', $top);
+        $this->product('related-fill-top-foreign', $other, position: -1);
+        $this->entityManager->flush();
+
+        $cards = (new ListRelatedProductsHandler($this->repository))(new ListRelatedProductsDTO(
+            productId: (int) $current->getId(),
+            categoryId: (int) $top->getId(),
+            parentCategoryId: null,
+            limit: 4,
+        ));
+
+        self::assertSame(['related-fill-top-other-product'], array_map(static fn ($card): string => $card->slug, $cards));
     }
 
     public function testTheOwnCategoryFallbackExcludesTheCurrentProduct(): void

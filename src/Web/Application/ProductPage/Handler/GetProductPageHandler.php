@@ -8,16 +8,17 @@ use App\Catalog\Application\Product\FrontUseCases\Exception\ProductNotFoundExcep
 use App\Catalog\Application\Product\FrontUseCases\FindBySlug\FindProductBySlugHandler;
 use App\Catalog\Application\Product\FrontUseCases\Input\ListRelatedProductsDTO;
 use App\Catalog\Application\Product\FrontUseCases\ListRelated\ListRelatedProductsHandler;
-use App\Setting\Application\FrontUseCases\ListContentSetting\ListContentSettingHandler;
 use App\Shared\Domain\ValueObject\Slug;
 use App\Web\Application\ProductPage\Output\ViewProductPageDTO;
 
 final readonly class GetProductPageHandler
 {
+    /** The recommendations slider shows four cards on a desktop product page. */
+    public const int RELATED_PRODUCTS_LIMIT = 4;
+
     public function __construct(
         private FindProductBySlugHandler $findProductBySlug,
         private ListRelatedProductsHandler $listRelatedProducts,
-        private ListContentSettingHandler $listContentSetting,
     ) {
     }
 
@@ -40,7 +41,7 @@ final readonly class GetProductPageHandler
                 productId: $product->id,
                 categoryId: $product->category->id,
                 parentCategoryId: $product->category->parentId,
-                limit: ($this->listContentSetting)()->productsLimit(),
+                limit: self::RELATED_PRODUCTS_LIMIT,
             )),
         );
     }

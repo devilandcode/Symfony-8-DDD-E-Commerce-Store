@@ -9,8 +9,9 @@ use App\Catalog\Application\Product\FrontUseCases\Output\ViewProductCardDTO;
 use App\Catalog\Domain\Repository\ProductRepositoryInterface;
 
 /**
- * Related products are the visible products of the sibling categories (the other child categories
- * of the parent category), or the other products of the product's own category when it is top-level.
+ * Related products for a product page: other visible products of the same category,
+ * then visible products of the sibling categories, then visible products of the parent category.
+ * The current product is excluded. A product without a parent category stays inside its own category.
  */
 final readonly class ListRelatedProductsHandler
 {
@@ -25,13 +26,31 @@ final readonly class ListRelatedProductsHandler
             return [];
         }
 
-        $products = null === $data->parentCategoryId
-            ? $this->productRepository->findVisibleInCategory($data->categoryId, $data->productId, $data->limit)
-            : $this->productRepository->findVisibleInSiblingCategories(
+        $products = $this->productRepository->findVisibleInCategory($data->categoryId, $data->productId, $data->limit);
+        if (null === $data->parentCategoryId || count($products) >= $data->limit) {
+            return array_map(ViewProductCardDTO::fromProduct(...), $products);
+        }
+
+        $products = [
+            ...$products,
+            ...$this->productRepository->findVisibleInSiblingCategories(
                 $data->parentCategoryId,
                 $data->categoryId,
-                $data->limit,
-            );
+                $data->limit - count($products),
+            ),
+        ];
+        if (count($products) >= $data->limit) {
+            return array_map(ViewProductCardDTO::fromProduct(...), $products);
+        }
+
+        $products = [
+            ...$products,
+            ...$this->productRepository->findVisibleInCategory(
+                $data->parentCategoryId,
+                $data->productId,
+                $data->limit - count($products),
+            ),
+        ];
 
         return array_map(ViewProductCardDTO::fromProduct(...), $products);
     }
