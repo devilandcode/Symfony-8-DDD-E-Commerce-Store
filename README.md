@@ -1,7 +1,5 @@
 # Symfony DDD E-commerce Platform
 
-> **Work in progress**
-
 A production-oriented e-commerce modular monolith built with Symfony 8, Doctrine ORM, and PostgreSQL. The application is structured around business domains and follows Domain-Driven Design (DDD) and Clean Architecture principles, with Twig for the storefront and EasyAdmin for back-office operations.
 
 
