@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Content\Application\Page\FrontUseCases\FindBySlug;
 
 use App\Content\Application\Page\FrontUseCases\Exception\PageNotFoundException;
-use App\Content\Application\Page\FrontUseCases\Output\PageContentView;
 use App\Content\Application\Page\FrontUseCases\Output\ViewPageDTO;
 use App\Content\Domain\Repository\PageContentRepositoryInterface;
 use App\Content\Domain\Repository\PageRepositoryInterface;
