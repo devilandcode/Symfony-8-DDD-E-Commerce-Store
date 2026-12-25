@@ -43,9 +43,16 @@ final readonly class AddToCartHandler
 
         $owner = $this->ownerProvider->resolveCurrent();
 
-        return $this->transaction->run(function () use ($data, $product, $owner): CartSummaryDTO {
+        return $this->transaction->run(function () use ($data, $owner): CartSummaryDTO {
             $now = new \DateTimeImmutable();
             $cart = $this->cartRepository->lockByOwner($owner) ?? Cart::create($owner, $now);
+
+            $product = $this->productProvider->lock($data->productId)
+                ?? throw ProductNotFoundException::withId($data->productId);
+
+            if (!$product->canBePurchased()) {
+                throw ProductNotPurchasableException::withId($data->productId);
+            }
 
             $cart->addProduct($product->id, Quantity::of($data->quantity), StockLimit::ofUnits($product->availableUnits), $now);
 

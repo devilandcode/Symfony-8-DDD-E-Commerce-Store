@@ -51,6 +51,25 @@ final readonly class ProductRepository implements ProductRepositoryInterface
         return $product;
     }
 
+    public function lockById(int $id): ?Product
+    {
+        $product = $this->entityManager->createQueryBuilder()
+            ->select('product')
+            ->from(Product::class, 'product')
+            ->where('product.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
+            
+        if (null !== $product && !$product instanceof Product) {
+            throw new LogicException('The product repository returned an unexpected entity.');
+        }
+
+        return $product;
+    }
+
     public function findBySlug(Slug $slug): ?Product
     {
         $product = $this->entityManager->createQueryBuilder()
@@ -130,17 +149,14 @@ final readonly class ProductRepository implements ProductRepositoryInterface
 
     public function lockByIds(array $ids): array
     {
-        $ids = array_values(array_unique($ids));
         if ([] === $ids) {
             return [];
         }
 
-        sort($ids);
-
-        /** @var list<Product> $products */
+        /** @var array<int, Product> $products */
         $products = $this->entityManager->createQueryBuilder()
             ->select('product')
-            ->from(Product::class, 'product')
+            ->from(Product::class, 'product', 'product.id')
             ->where('product.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->orderBy('product.id', \SortDirection::Ascending)
@@ -149,12 +165,7 @@ final readonly class ProductRepository implements ProductRepositoryInterface
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
 
-        $locked = [];
-        foreach ($products as $product) {
-            $locked[(int) $product->getId()] = $product;
-        }
-
-        return $locked;
+        return $products;
     }
 
     public function save(Product $product): void

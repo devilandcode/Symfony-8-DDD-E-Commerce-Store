@@ -92,6 +92,45 @@ final class AddToCartHandlerTest extends TestCase
         ($this->handler)(new AddToCartDTO(1, 11));
     }
 
+    public function testAddUsesTheLockedStockWhenItDroppedAfterThePreCheck(): void
+    {
+        $handler = new AddToCartHandler(
+            $this->carts,
+            $this->owners,
+            new FakeProductProvider(
+                [1 => new PurchasableProductDTO(1, true, 10)],
+                [1 => new PurchasableProductDTO(1, true, 2)],
+            ),
+            $this->transaction,
+        );
+
+        try {
+            $handler(new AddToCartDTO(1, 3));
+            self::fail('Expected exception.');
+        } catch (InvalidCartQuantityException) {
+        }
+
+        self::assertSame([], $this->carts->all());
+        self::assertSame(0, $this->transaction->committed);
+    }
+
+    public function testAddIsRejectedWhenTheLockedProductIsNoLongerPurchasable(): void
+    {
+        $handler = new AddToCartHandler(
+            $this->carts,
+            $this->owners,
+            new FakeProductProvider(
+                [1 => new PurchasableProductDTO(1, true, 10)],
+                [1 => new PurchasableProductDTO(1, true, 0)],
+            ),
+            $this->transaction,
+        );
+
+        $this->expectException(ProductNotPurchasableException::class);
+
+        $handler(new AddToCartDTO(1, 1));
+    }
+
     public function testSummaryHandlerReadsOnlyTheCurrentOwnersCart(): void
     {
         ($this->handler)(new AddToCartDTO(1));

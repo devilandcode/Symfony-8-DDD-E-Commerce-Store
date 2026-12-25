@@ -14,6 +14,12 @@ interface ProductRepositoryInterface
 
     public function findById(int $id): ?Product;
 
+    /**
+     * Loads the product and locks its row (SELECT ... FOR UPDATE) until the surrounding transaction ends.
+     * Must run inside a transaction.
+     */
+    public function lockById(int $id): ?Product;
+
     public function findBySlug(Slug $slug): ?Product;
 
     /**
@@ -35,7 +41,7 @@ interface ProductRepositoryInterface
     /**
      * Loads the products and locks their rows (SELECT ... FOR UPDATE) until the surrounding transaction ends,
      * in ascending id order so concurrent callers cannot deadlock. Must run inside a transaction.
-     * Missing ids are absent from the result.
+     * Missing ids are absent from the result. Used when an order locks several product rows at once.
      *
      * @param list<int> $ids
      *

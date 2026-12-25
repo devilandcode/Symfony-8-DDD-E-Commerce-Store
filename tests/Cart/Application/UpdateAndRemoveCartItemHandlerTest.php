@@ -83,6 +83,28 @@ final class UpdateAndRemoveCartItemHandlerTest extends TestCase
         self::assertSame(1, $this->carts->all()[0]->getItems()[1]->getQuantity()->getValue());
     }
 
+    public function testUpdateUsesTheLockedStock(): void
+    {
+        $update = new UpdateCartItemQuantityHandler(
+            $this->carts,
+            $this->owners,
+            new FakeProductProvider(
+                [1 => new PurchasableProductDTO(1, true, 10)],
+                [1 => new PurchasableProductDTO(1, true, 3)],
+            ),
+            $this->transaction,
+        );
+
+        try {
+            $update(new UpdateCartItemQuantityDTO(1, 4));
+            self::fail('Expected exception.');
+        } catch (InvalidCartQuantityException) {
+        }
+
+        self::assertSame(0, $this->transaction->committed);
+        self::assertSame(2, $this->carts->all()[0]->getItems()[0]->getQuantity()->getValue());
+    }
+
     public function testUpdateOfAProductNotInTheCartIsRejected(): void
     {
         $this->expectException(ProductNotInCartException::class);

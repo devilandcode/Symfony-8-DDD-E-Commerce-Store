@@ -47,7 +47,7 @@ final readonly class UpdateCartItemQuantityHandler
                 throw ProductNotInCartException::withProductId($data->productId);
             }
 
-            $product = $this->productProvider->find($data->productId)
+            $product = $this->productProvider->lock($data->productId)
                 ?? throw ProductNotFoundException::withId($data->productId);
 
             if (!$product->canBePurchased()) {
